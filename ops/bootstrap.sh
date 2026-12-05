@@ -17,6 +17,12 @@ for t in git php mysql rsync flock; do command -v "$t" >/dev/null || { echo "Mis
 [ -n "${DB_USER:-}" ] || read -r -p "Database user: " DB_USER
 [ -n "${DB_PASS:-}" ] || { read -r -s -p "Database password (typing is hidden): " DB_PASS; echo; }
 
+# check the database details NOW, before anything is written (a typo here must not leave a wrong config behind)
+case "$DB_NAME$DB_USER" in *[!A-Za-z0-9_.-]*) echo "The database name/user may only have letters, numbers, _ . -  (looks like a wrong paste). Run again."; exit 1;; esac
+MYSQL_PWD="$DB_PASS" mysql -h "$DB_HOST" -u "$DB_USER" "$DB_NAME" -e 'SELECT 1' >/dev/null 2>&1 \
+  || { echo "Cannot open database '$DB_NAME' with user '$DB_USER'. Check the name, user and password in CloudPanel > Databases, then run again."; exit 1; }
+echo "Database OK."
+
 echo "1/6 Getting the code (outside the web folder)..."
 mkdir -p "$(dirname "$REPO_DIR")"
 [ -d "$REPO_DIR/.git" ] || git clone -q --depth 1 -b "$BRANCH" "$REPO_URL" "$REPO_DIR"
