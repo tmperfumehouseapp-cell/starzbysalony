@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FF7A2F">
+<meta name="theme-color" content="#8D0B0B">
 <link rel="manifest" href="/admin/manifest.json">
 <link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
-<title>Product - TM Admin</title>
-<link rel="stylesheet" href="../assets/admin.css?v=20261252">
-<link rel="stylesheet" href="../assets/list-tools.css?v=20261274">
-<link rel="stylesheet" href="../assets/ref-picker.css?v=20261158">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Starz Admin">
+<title>Product - Starz Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=starz2">
+<link rel="stylesheet" href="../assets/list-tools.css?v=starz2">
+<link rel="stylesheet" href="../assets/ref-picker.css?v=starz2">
 <style>
   .pv-ro{background:var(--surface-2);color:var(--text)}
   .mf{display:grid;grid-template-columns:minmax(120px,30%) minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
@@ -255,13 +255,13 @@
       </div>
     </div>
   </main>
-<script src="../assets/api.js?v=20261108"></script>
-<script src="../assets/shell.js?v=20261293"></script>
-<script src="../assets/admin.js?v=20261108"></script>
-<script src="../assets/ref-picker.js?v=20261121"></script>
-<script src="../assets/variants-editor.js?v=20261262"></script>
-<script src="../assets/modal.js?v=20261141"></script>
-<script src="../assets/delete-item.js?v=20261226"></script>
+<script src="../assets/api.js?v=starz2"></script>
+<script src="../assets/shell.js?v=starz2"></script>
+<script src="../assets/admin.js?v=starz2"></script>
+<script src="../assets/ref-picker.js?v=starz2"></script>
+<script src="../assets/variants-editor.js?v=starz2"></script>
+<script src="../assets/modal.js?v=starz2"></script>
+<script src="../assets/delete-item.js?v=starz2"></script>
 <script>
 document.addEventListener('tm:ready', function (ev) {
   var $ = function (id) { return document.getElementById(id); };
@@ -365,7 +365,7 @@ document.addEventListener('tm:ready', function (ev) {
   function fill(d) {
     var p = d.product;
     state.id = p.id; state.version = p.version || ''; state.choices = d.choices || { collections: [], types: [], vendors: [], templates: [] };
-    document.title = p.title + ' - TM Admin';
+    document.title = p.title + ' - Starz Admin';
     $('p-title').textContent = p.title; $('title').value = p.title; badge(p.status); $('status').value = p.status;
     $('sh-photos').style.display = p.from_shopify ? '' : 'none';      // .adm-btn sets display, so [hidden] alone does not hide it
     $('desc').innerHTML = clean(p.description);
@@ -660,7 +660,7 @@ document.addEventListener('tm:ready', function (ev) {
       state.media = r.images.map(function (im) { return { id: im.id, alt: im.alt, thumb: im.thumb, full: im.full }; }); state.sel = -1; drawMedia();
       setMeta(r.metafields);
       if (r.variants && state.vx) { state.vx.load({ optionList: r.optionList || [], variants: r.variants }); }
-      $('p-title').textContent = title; document.title = title + ' - TM Admin'; badge($('status').value);
+      $('p-title').textContent = title; document.title = title + ' - Starz Admin'; badge($('status').value);
       window.TMAdmin.setDirty(false);
       toast(r.handleChanged ? 'Saved. The old link now redirects to the new one.' : 'Saved.');
     }, function (e) {
@@ -725,8 +725,8 @@ document.addEventListener('tm:ready', function (ev) {
 
   // ---------- load ----------
   if (state.demo) {
-    fill({ product: { id: 1, handle: 'sample', title: 'Sample product', description: '<p>Sample description</p>', status: 'active', vendor: 'TM Perfume House', type: 'Perfume', template: '', seoTitle: 'Sample', seoDescription: 'Sample', version: '' },
-           choices: { collections: [{ id: 1, title: 'Best Sellers' }, { id: 2, title: 'New Arrivals' }], types: ['Perfume'], vendors: ['TM Perfume House'], templates: [] },
+    fill({ product: { id: 1, handle: 'sample', title: 'Sample product', description: '<p>Sample description</p>', status: 'active', vendor: 'Starz by Salony', type: 'Perfume', template: '', seoTitle: 'Sample', seoDescription: 'Sample', version: '' },
+           choices: { collections: [{ id: 1, title: 'Best Sellers' }, { id: 2, title: 'New Arrivals' }], types: ['Perfume'], vendors: ['Starz by Salony'], templates: [] },
            images: [{ id: 1, alt: '', thumb: null }, { id: 2, alt: '', thumb: null }, { id: 3, alt: '', thumb: null }], options: ['QUANTITY'], variants: [{ title: '50 ml', options: ['50 ml'], sku: 'S-50', price: 899, compareAt: 1299, stock: null }],
            tags: ['sample'], collections: [{ id: 1, title: 'Best Sellers' }], related: [], complementary: [], metafields: [{ key: 'custom.notes', type: 'list.single_line_text_field', kind: 'list', value: ['Oud', 'Amber'] }, { key: 'custom.gender', type: 'single_line_text_field', kind: 'text', value: 'Unisex' }] });
     return;

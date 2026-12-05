@@ -55,10 +55,10 @@
   function sample() {
     var h = ['Handle', 'Title', 'Body (HTML)', 'Vendor', 'Type', 'Tags', 'Status', 'Option1 Name', 'Option1 Value', 'Variant SKU', 'Variant Price', 'Variant Compare At Price', 'Variant Inventory Qty', 'Image Src', 'Image Alt Text', 'Top Notes', 'Middle Notes', 'Base Notes'];
     return tmCsv.build(h, [
-      ['royal-oud-demo', 'Royal Oud (demo)', '<p>Warm oud with amber and vanilla.</p>', 'TM Perfume House', 'Perfume', 'oud, men, bestseller', 'draft', 'Size', '20ml', 'ROUD-20', '549', '799', '50', DEMO_PIC, 'Royal Oud perfume bottle', 'Saffron, Bergamot', 'Oud, Rose', 'Amber, Vanilla, Musk'],
+      ['royal-oud-demo', 'Royal Oud (demo)', '<p>Warm oud with amber and vanilla.</p>', 'Starz by Salony', 'Perfume', 'oud, men, bestseller', 'draft', 'Size', '20ml', 'ROUD-20', '549', '799', '50', DEMO_PIC, 'Royal Oud perfume bottle', 'Saffron, Bergamot', 'Oud, Rose', 'Amber, Vanilla, Musk'],
       ['royal-oud-demo', '', '', '', '', '', '', '', '50ml', 'ROUD-50', '1199', '1499', '30', '', '', '', '', ''],
       ['royal-oud-demo', '', '', '', '', '', '', '', '100ml', 'ROUD-100', '1699', '2199', '20', '', '', '', '', ''],
-      ['', 'Rose Musk (demo)', '<p>Soft rose with white musk.</p>', 'TM Perfume House', 'Perfume', 'rose, women', 'draft', 'Size', '20ml', 'RMUSK-20', '549', '799', '50', DEMO_PIC, 'Rose Musk perfume bottle', 'Pink Pepper, Pear', 'Rose, Jasmine', 'White Musk, Sandalwood'],
+      ['', 'Rose Musk (demo)', '<p>Soft rose with white musk.</p>', 'Starz by Salony', 'Perfume', 'rose, women', 'draft', 'Size', '20ml', 'RMUSK-20', '549', '799', '50', DEMO_PIC, 'Rose Musk perfume bottle', 'Pink Pepper, Pear', 'Rose, Jasmine', 'White Musk, Sandalwood'],
       ['', '', '', '', '', '', '', '', '50ml', 'RMUSK-50', '1199', '1499', '30', '', '', '', '', ''],
       ['', '', '', '', '', '', '', '', '100ml', 'RMUSK-100', '1699', '2199', '20', '', '', '', '', '']
     ]);

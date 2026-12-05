@@ -8,8 +8,8 @@
 <link rel="manifest" href="/admin/manifest.json">
 <link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
 <meta name="robots" content="noindex, nofollow">
-<title>Favicon - TM Admin</title>
-<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<title>Favicon - Starz Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=starz2">
 <style>
   /* Favicon: the shop's picture in the browser tab. Upload, choose white / see-through and big / small border, see it live. */
   .fv-intro{color:var(--text-2);font-size:13.5px;margin:-4px 0 14px;max-width:760px;line-height:1.5}
@@ -47,7 +47,7 @@
   <div class="fv-grid">
     <section class="fv-card">
       <h2>How it looks now</h2>
-      <div class="fv-tab"><img id="p16" alt=""><span>TM Perfume House | Long-lasting…</span></div>
+      <div class="fv-tab"><img id="p16" alt=""><span>Starz by Salony | Long-lasting…</span></div>
       <div class="fv-bar">tmperfumehouse.com</div>
       <div class="fv-sizes">
         <figure><img id="p32" width="32" height="32" alt="">Tab (32 px)</figure>
@@ -63,14 +63,14 @@
       <div class="fv-opt"><span>Size</span><div class="fv-seg" data-k="fill"><button type="button" data-v="big">Big (fills the box)</button><button type="button" data-v="border">With a small border</button></div></div>
       <div class="fv-acts">
         <button class="adm-btn primary" type="button" id="save" disabled>Save</button>
-        <button class="adm-btn" type="button" id="reset">Use the TM PH logo</button>
+        <button class="adm-btn" type="button" id="reset">Use the Starz logo</button>
       </div>
       <p class="fv-note">After saving, open the shop and press Ctrl + F5 (on a phone: close and open the tab). Browsers remember the old picture for a while. Google shows the new one in its results after a few days.</p>
     </section>
   </div>
 </main>
-<script src="../assets/api.js?v=20261108"></script>
-<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/api.js?v=starz2"></script>
+<script src="../assets/shell.js?v=starz2"></script>
 <script>
 document.addEventListener('tm:ready', function () {
   'use strict';
@@ -90,7 +90,7 @@ document.addEventListener('tm:ready', function () {
     var q = '?v=' + d.v;
     $('p16').src = api.asset(d.files['32'] + q); $('p32').src = api.asset(d.files['32'] + q);
     $('p48').src = api.asset(d.files['48'] + q); $('pap').src = api.asset(d.files.apple + q);
-    $('state').textContent = d.custom ? 'Your own logo is in use.' : 'The TM PH mark of the shop logo is in use (default).';
+    $('state').textContent = d.custom ? 'Your own logo is in use.' : 'The Starz mark of the shop logo is in use (default).';
     $('reset').disabled = !d.custom;
     $('save').disabled = true;
     segs();
@@ -102,7 +102,7 @@ document.addEventListener('tm:ready', function () {
       var im = new Image();
       im.onload = function () {               // a wide logo with words becomes tiny in a 16 px tab
         var wide = Math.max(im.width, im.height) / Math.min(im.width, im.height);
-        if (wide > 1.6) { flash('This logo is wide, so it will look small in the tab. A square logo (just the TM PH mark) works best.', true); }
+        if (wide > 1.6) { flash('This logo is wide, so it will look small in the tab. A square logo (just the Starz mark) works best.', true); }
         else { $('err').style.display = 'none'; }
       };
       im.src = r.result;
@@ -134,8 +134,8 @@ document.addEventListener('tm:ready', function () {
       .then(function () { btn.textContent = 'Save'; });
   });
   $('reset').addEventListener('click', function () {
-    if (!window.confirm('Go back to the TM PH mark of the shop logo?')) { return; }
-    api.post('favicon.reset', {}).then(function (d) { paint(d); flash('Back to the TM PH logo.'); }, function (e) { flash(e.message, true); });
+    if (!window.confirm('Go back to the Starz mark of the shop logo?')) { return; }
+    api.post('favicon.reset', {}).then(function (d) { paint(d); flash('Back to the Starz logo.'); }, function (e) { flash(e.message, true); });
   });
   api.get('favicon.get').then(paint, function (e) { flash(e.message, true); });
 });

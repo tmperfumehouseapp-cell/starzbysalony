@@ -24,7 +24,7 @@
 .rp-item:hover{background:var(--surface-2,var(--surface-2))}
 .rp-item.on{background:var(--surface-3);border-color:color-mix(in srgb,#9fd3b0 var(--tintb),var(--surface))}
 .rp-item img,.rp-ph{width:36px;height:36px;border-radius:6px;object-fit:cover;flex:0 0 auto}
-.rp-ph{display:grid;place-items:center;background:color-mix(in srgb,#f3e6da var(--tint),var(--surface));color:color-mix(in srgb,#a0522d var(--tx),#fff);font-weight:700}
+.rp-ph{display:grid;place-items:center;background:color-mix(in srgb,#eadcd6 var(--tint),var(--surface));color:color-mix(in srgb,#a0522d var(--tx),#fff);font-weight:700}
 .rp-item small{margin-left:auto;font-size:11px}
 .rp-wait{padding:16px 8px}
 .rp-dlg-f{display:flex;align-items:center;justify-content:space-between;gap:8px}

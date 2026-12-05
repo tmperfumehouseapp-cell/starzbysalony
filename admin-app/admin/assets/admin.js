@@ -1,4 +1,4 @@
-/* TM Admin - shared behaviour for the admin screens.
+/* Starz Admin - shared behaviour for the admin screens.
    Plain JavaScript, no libraries. Works from a double-clicked .html file
    and later inside the PHP pages (same file, same classes). */
 (function () {

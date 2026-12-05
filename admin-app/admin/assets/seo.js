@@ -15,12 +15,12 @@ document.addEventListener('tm:ready', function () {
   }
 
   // ------------------------------------------------------------------ prompts for Claude
-  var SHOP = 'Shop: TM Perfume House (https://tmperfumehouse.com), India. Long-lasting recreated (inspired) perfumes and attars, 22-25% perfume oil, cash on delivery, free shipping above Rs 999, 30-day returns.\n' +
+  var SHOP = 'Shop: Starz by Salony (https://tmperfumehouse.com), India. Long-lasting recreated (inspired) perfumes and attars, 22-25% perfume oil, cash on delivery, free shipping above Rs 999, 30-day returns.\n' +
     'Rules: simple English; never write an original designer brand name in clear text (keep it the way our own text writes it, e.g. "YS| B|@ck 0p!um"); every product gets its own sentences (no copy-paste between products); no fake claims.';
   function facts(f) { return Object.keys(f || {}).map(function (k) { return '- ' + k.replace(/_/g, ' ') + ': ' + (f[k] === '' ? '(empty)' : f[k]); }).join('\n'); }
   function prompt(t) {
     var F = t.facts || {}, ask = {
-      p_title: 'Write the Google title and Google line for this product page.\nGive me exactly:\nSEO title: (max 60 characters: perfume name + who it is for + main benefit, ends with "| TM Perfume House")\nSEO description: (max 155 characters, complete sentence: smell, how long it lasts, one shop benefit)',
+      p_title: 'Write the Google title and Google line for this product page.\nGive me exactly:\nSEO title: (max 60 characters: perfume name + who it is for + main benefit, ends with "| Starz by Salony")\nSEO description: (max 155 characters, complete sentence: smell, how long it lasts, one shop benefit)',
       p_desc: 'Write a better product description for this product page. Keep anything true from the current text.\nGive me exactly, ready to paste:\n1) 2 short paragraphs (what it smells like, who it is for, when to wear it)\n2) Smells like: ... | Top notes: ... | Heart notes: ... | Base notes: ...\n3) Lasts: ... | Best for: ... | Season: ... | For: men / women / everyone\n4) 3 questions and answers customers ask (long lasting? like the original? COD?)',
       p_alt: 'Write a short description (alt text) for each photo of this product, ' + (F.photos_without_alt || 'each') + ' photos. Each one under 120 characters, different for each photo, describing what is in the photo (bottle, box, notes, model) with the perfume name once. Give me a numbered list.',
       c_desc: 'Write the intro for this collection page.\nGive me exactly:\n1) Intro: 2-3 lines with the words people search for this group of perfumes\n2) 3 questions and answers (short) about this collection\n3) SEO title (max 60 characters) and SEO description (max 155 characters)',

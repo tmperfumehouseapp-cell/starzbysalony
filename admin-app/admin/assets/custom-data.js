@@ -109,7 +109,7 @@ document.addEventListener('tm:ready', function () {
     var t = null; s.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { q = s.value.trim(); page = 1; load(); }, 250); });
     function load() {
       api.get('custom.entries', { type: type, q: q, page: page }).then(function (d) {
-        $('h1').textContent = d.name; document.title = d.name + ' - TM Admin';
+        $('h1').textContent = d.name; document.title = d.name + ' - Starz Admin';
         rows.textContent = '';
         if (!d.items.length) { rows.appendChild(mk('p', 'adm-muted', q ? 'No entry matches.' : 'No entries yet.')); }
         d.items.forEach(function (it) {
@@ -178,7 +178,7 @@ document.addEventListener('tm:ready', function () {
       var app = $('app'); app.textContent = '';
       var back = mk('a', 'cd-back', '← ' + E.type_name); back.href = 'custom-data.html?type=' + encodeURIComponent(E.type); app.appendChild(back);
       $('h1').textContent = id ? E.name : 'New ' + E.type_name;
-      document.title = $('h1').textContent + ' - TM Admin';
+      document.title = $('h1').textContent + ' - Starz Admin';
       var vals = {}, changed = {};
       E.fields.forEach(function (f) { vals[f.key] = f.value; });
 

@@ -1,17 +1,17 @@
-/* TM Admin app helper (service worker). Makes the admin installable and opens fast:
+/* Starz Admin app helper (service worker). Makes the admin installable and opens fast:
    - admin pages: always fresh from the server first; the last copy is used only when there is no internet
    - admin styles / scripts / icons: shown from the phone at once and refreshed in the background
    - nothing else is touched: the API, orders data, logins and the shop are never stored here. */
-var CACHE = 'tm-admin-v1';      // sw v3: website alerts (popup watch)
+var CACHE = 'starz-admin-v1';      // sw v3: website alerts (popup watch)
 var OFFLINE = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title>' +
   '<body style="font:16px/1.5 system-ui,sans-serif;background:#F6F3EF;color:#2B2622;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:20px">' +
-  '<div><div style="font-size:40px">📶</div><h1 style="font-size:20px;margin:8px 0">No internet</h1><p style="color:#6B625A">TM Admin needs the internet. Check your connection and try again.</p>' +
+  '<div><div style="font-size:40px">📶</div><h1 style="font-size:20px;margin:8px 0">No internet</h1><p style="color:#6B625A">Starz Admin needs the internet. Check your connection and try again.</p>' +
   '<button onclick="location.reload()" style="margin-top:8px;padding:10px 18px;border:0;border-radius:10px;background:#C94C0A;color:#fff;font:inherit;font-weight:700">Try again</button></div></body></html>';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf('tm-admin-') === 0; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf('starz-admin-') === 0; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
@@ -44,7 +44,7 @@ self.addEventListener('fetch', function (e) {
    it is shown even when the admin app is closed. A tap opens the order. */
 self.addEventListener('push', function (e) {
   var d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'TM Admin', body: e.data ? e.data.text() : '' }; }
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'Starz Admin', body: e.data ? e.data.text() : '' }; }
   // buttons on the notification ("OK, send AWB" for an order you created): { action, title, url }
   var acts = Array.isArray(d.actions) ? d.actions.slice(0, 2) : [], urls = {};
   acts.forEach(function (a) { urls[a.action] = a.url; });

@@ -13,7 +13,7 @@ document.addEventListener('tm:ready', function (ev) {
     toast(msg || 'Copied');
   }
   var body = $('g-body'), RANGE = '28d', G = null, Q = '', SHOWQ = 25, loaded = false;
-  var SHOP = 'Shop: TM Perfume House (https://tmperfumehouse.com), India. Long-lasting recreated (inspired) perfumes and attars, cash on delivery, free shipping above Rs 999.\n' +
+  var SHOP = 'Shop: Starz by Salony (https://tmperfumehouse.com), India. Long-lasting recreated (inspired) perfumes and attars, cash on delivery, free shipping above Rs 999.\n' +
     'Rules: simple English; never write an original designer brand name in clear text (keep it the way our own text writes it); no fake claims.';
 
   // ------------------------------------------------------------------ not connected yet

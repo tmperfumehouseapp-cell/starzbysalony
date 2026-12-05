@@ -122,7 +122,7 @@ document.addEventListener('tm:ready', function (ev) {
     }
     if (act === 'reply') {
       box.hidden = false;
-      box.innerHTML = '<label class="rva-lab" for="rp' + id + '">Your reply (shows under the review on the website as "TM Perfume House")</label>' +
+      box.innerHTML = '<label class="rva-lab" for="rp' + id + '">Your reply (shows under the review on the website as "Starz by Salony")</label>' +
         '<textarea class="adm-inp" id="rp' + id + '" rows="2" maxlength="1000"></textarea>' +
         '<div class="rva-row"><button class="adm-btn primary" type="button" data-go="reply">Save reply</button><button class="adm-btn" type="button" data-go="cancel">Cancel</button></div>';
       box.querySelector('textarea').value = r.reply || (r.rating >= 4 ? 'Thank you ' + String(r.name || '').split(' ')[0] + '! 🙏' : '');

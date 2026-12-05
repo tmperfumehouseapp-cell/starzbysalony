@@ -90,7 +90,7 @@ document.addEventListener('tm:ready', function () {
 
   // ------------------------------------------------------------------ visit → order steps
   function funnel() {
-    var f = D.funnel, steps = [['Visits', f.visits, '#0E0E10'], ['Opened a product', f.product, '#3a3a42'], ['Added to cart', f.cart, '#e89b0c'], ['Started checkout', f.checkout, '#FF6B1A'], ['Placed an order', f.ordered, '#0f9a4c']];
+    var f = D.funnel, steps = [['Visits', f.visits, '#0E0E10'], ['Opened a product', f.product, '#3a3a42'], ['Added to cart', f.cart, '#e89b0c'], ['Started checkout', f.checkout, '#8D0B0B'], ['Placed an order', f.ordered, '#0f9a4c']];
     if (!f.visits) { $('funnel').innerHTML = '<div class="an-empty">No visits yet for these dates.</div>'; return; }
     $('funnel').innerHTML = '<div class="fn">' + steps.map(function (s, i) {
       var prev = i ? steps[i - 1][1] : s[1], drop = i && prev ? Math.round((prev - s[1]) / prev * 100) : 0;

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FF7A2F">
+<meta name="theme-color" content="#8D0B0B">
 <link rel="manifest" href="/admin/manifest.json">
 <link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
 <meta name="robots" content="noindex, nofollow">
-<title>Order notifications - TM Admin</title>
-<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<title>Order notifications - Starz Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=starz2">
 <style>
   .nt-card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);margin-bottom:16px;padding:16px;max-width:720px}
   .nt-card h2{font-size:15px;margin:0 0 4px}
@@ -85,15 +85,15 @@
   <div class="nt-card">
     <h2>iPhone</h2>
     <ol class="nt-help">
-      <li>Open this admin in <b>Safari</b> and tap <b>Share → Add to Home Screen</b> (or use “Install TM Admin app” in the menu).</li>
-      <li>Open <b>TM Admin</b> from the home screen icon, come to this page and tap <b>Turn on for this phone</b>.</li>
+      <li>Open this admin in <b>Safari</b> and tap <b>Share → Add to Home Screen</b> (or use “Install Starz Admin app” in the menu).</li>
+      <li>Open <b>Starz Admin</b> from the home screen icon, come to this page and tap <b>Turn on for this phone</b>.</li>
       <li>Apple only allows notifications for apps on the home screen (iOS 16.4 or newer).</li>
     </ol>
   </div>
 </main>
-<script src="../assets/api.js?v=20261108"></script>
-<script src="../assets/shell.js?v=20261293"></script>
-<script src="../assets/order-sound.js?v=20261222"></script>
+<script src="../assets/api.js?v=starz2"></script>
+<script src="../assets/shell.js?v=starz2"></script>
+<script src="../assets/order-sound.js?v=starz2"></script>
 <script>
 /* Order sound: choose, hear, download; voice on / off and language. Kept on this phone. */
 document.addEventListener('tm:ready', function (ev) {
@@ -177,7 +177,7 @@ document.addEventListener('tm:ready', function () {
     KEY = d.key; list(d);
     if (!can) {
       paint(false); $('on').disabled = true;
-      warn(/iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, add TM Admin to the home screen first and open it from there (see below).' : 'This browser cannot show notifications. Use Chrome, Edge, Firefox or Safari.');
+      warn(/iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, add Starz Admin to the home screen first and open it from there (see below).' : 'This browser cannot show notifications. Use Chrome, Edge, Firefox or Safari.');
       return;
     }
     if (Notification.permission === 'denied') { warn('Notifications are blocked for this site. Allow them in the browser / phone settings for tmperfumehouse.com, then come back.'); }

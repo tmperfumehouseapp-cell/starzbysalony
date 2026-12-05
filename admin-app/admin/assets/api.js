@@ -1,4 +1,4 @@
-/* TM Admin - talks to the PHP backend. Every page uses this one file.
+/* Starz Admin - talks to the PHP backend. Every page uses this one file.
  *
  *   const data = await api.get('dashboard.stats');
  *   const data = await api.post('auth.login', {email, password});

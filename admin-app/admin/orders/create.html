@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FF7A2F">
+<meta name="theme-color" content="#8D0B0B">
 <link rel="manifest" href="/admin/manifest.json">
 <link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Starz Admin">
 <meta name="robots" content="noindex, nofollow">
-<title>Create order - TM Admin</title>
-<link rel="stylesheet" href="../assets/admin.css?v=20261252">
-<link rel="stylesheet" href="../assets/orders.css?v=20261290">
+<title>Create order - Starz Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=starz2">
+<link rel="stylesheet" href="../assets/orders.css?v=starz2">
 <style>
   .od-pkh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px}
   .od-pk{border:1.5px solid var(--line-2);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
-  .od-pk:hover{border-color:#FF7A2F;color:#C94C0A}
-  .od-pk.on{background:#FF7A2F;border-color:#FF7A2F;color:#fff}
+  .od-pk:hover{border-color:#8D0B0B;color:#C94C0A}
+  .od-pk.on{background:#8D0B0B;border-color:#8D0B0B;color:#fff}
   .od-pknote{margin-top:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#FFF1E6 var(--tint),var(--surface));border:1px dashed #FFB98F;font-size:13px;line-height:1.5}
   .od-pkoff{display:block;margin-top:6px;border:0;background:none;padding:0;color:#C94C0A;text-decoration:underline;font:inherit;font-size:12.5px;cursor:pointer}
 .od-v.od-size{min-width:92px;padding:8px 12px}.od-v.od-size b{display:block;font-size:14px}
@@ -164,9 +164,9 @@
     </div>
   </div>
 </main>
-<script src="../assets/api.js?v=20261108"></script>
-<script src="../assets/shell.js?v=20261293"></script>
-<script src="../assets/admin.js?v=20261108"></script>
+<script src="../assets/api.js?v=starz2"></script>
+<script src="../assets/shell.js?v=starz2"></script>
+<script src="../assets/admin.js?v=starz2"></script>
 <script>
 document.addEventListener('tm:ready', function (ev) {
   var OWNER = !!(ev && ev.detail && (ev.detail.demo || (ev.detail.user && ev.detail.user.role === 'owner')));      // shipping / COD fee: only the owner may type other amounts

@@ -8,8 +8,8 @@
 <link rel="manifest" href="/admin/manifest.json">
 <link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
 <meta name="robots" content="noindex, nofollow">
-<title>Abandoned checkouts - TM Admin</title>
-<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<title>Abandoned checkouts - Starz Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=starz2">
 <style>
   .ab-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
   .ab-head h1{margin:0}.ab-head p{margin:3px 0 0;color:var(--text-2);font-size:13.5px}
@@ -83,7 +83,7 @@
       </div>
       <details class="ab-wa-help"><summary>How to make the template in WhatsApp Manager</summary>
         <ol><li>business.facebook.com → WhatsApp Manager → <b>Message templates</b> → Create template → Category <b>Marketing</b>, name e.g. <b>cart_reminder</b>, language English.</li>
-        <li>Body, for example: <i>Hi {{1}}, your perfumes are still waiting in your cart 🛍️ Complete your order in one tap: {{2}} Thank you, TM Perfume House</i> (sample for {{1}}: Riya, for {{2}}: https://tmperfumehouse.com/o/abc123). Meta does not allow a {{ }} at the very start or the very end of the text, so always keep a word before and after it.</li>
+        <li>Body, for example: <i>Hi {{1}}, your perfumes are still waiting in your cart 🛍️ Complete your order in one tap: {{2}} Thank you, Starz by Salony</i> (sample for {{1}}: Riya, for {{2}}: https://tmperfumehouse.com/o/abc123). Meta does not allow a {{ }} at the very start or the very end of the text, so always keep a word before and after it.</li>
         <li>Or keep the link out of the text and add a <b>Visit website</b> button with a dynamic URL <i>https://tmperfumehouse.com/o/{{1}}</i>, then choose "a Visit website button" above.</li>
         <li>When Meta approves it, type its name here, switch it on and Save.</li></ol>
       </details>
@@ -97,9 +97,9 @@
   <div class="ab-kpis"><div class="ab-k"><span>Abandoned checkouts</span><b id="k-n">–</b></div><div class="ab-k"><span>Value left in carts</span><b id="k-v">–</b></div></div>
   <div class="ab-list" id="list"><div class="ab-empty">Loading…</div></div>
 </main>
-<script src="../assets/api.js?v=20261108"></script>
-<script src="../assets/shell.js?v=20261293"></script>
-<script src="../assets/csv.js?v=20261141"></script>
+<script src="../assets/api.js?v=starz2"></script>
+<script src="../assets/shell.js?v=starz2"></script>
+<script src="../assets/csv.js?v=starz2"></script>
 <script>
 /* Automatic WhatsApp reminder (Services/AbandonedWa.php); shown only to people who may change Settings */
 document.addEventListener('tm:ready', function () {
@@ -166,7 +166,7 @@ document.addEventListener('tm:ready', function () {
       $('list').innerHTML = d.rows.length ? d.rows.map(function (r) {
         var first = (r.name || '').split(' ')[0];
         var items = (r.items || []).map(function (i) { return esc(i.title.replace(/\s*\|\s*TM ?Perfume ?house\s*$/i, '')) + (i.variant ? ' (' + esc(i.variant) + ')' : '') + (i.qty > 1 ? ' × ' + i.qty : ''); }).join(', ');
-        var msg = 'Hi' + (first ? ' ' + first : '') + ', this is TM Perfume House. We saw you were about to order' + (r.items && r.items[0] ? ' ' + r.items[0].title.replace(/\s*\|.*$/, '') : '') + '. Can we help you complete your order?';
+        var msg = 'Hi' + (first ? ' ' + first : '') + ', this is Starz by Salony. We saw you were about to order' + (r.items && r.items[0] ? ' ' + r.items[0].title.replace(/\s*\|.*$/, '') : '') + '. Can we help you complete your order?';
         var cls = r.step.indexOf('failed') >= 0 ? 'f' : (r.step.indexOf('Verified') === 0 ? 'v' : '');
         return '<div class="ab-r"><div class="who"><b>' + esc(r.name || 'Customer') + '</b> · <a class="ab-call" href="tel:+91' + esc(r.phone) + '">+91 ' + esc(r.phone) + '</a>' +
           '<div class="sub">' + esc(when(r.at)) + (r.city ? ' · ' + esc(r.city) : '') + (r.method ? ' · ' + (r.method === 'cod' ? 'COD' : 'Online') : '') + ' · <span class="ab-pill ' + cls + '">' + esc(r.step) + '</span></div>' +

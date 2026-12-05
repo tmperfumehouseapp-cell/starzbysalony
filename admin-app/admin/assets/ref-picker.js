@@ -1,4 +1,4 @@
-/* TM Perfume House admin: editor for "linked item" fields (Shopify-style references).
+/* Starz by Salony admin: editor for "linked item" fields (Shopify-style references).
    window.TMRef.control(field, onChange) -> element
      field = { kind: 'file' | 'object' | 'product', multi: bool, value: [ids], refs: [{gid, name, thumb, url, mime}], otype: 'perfume_note' }
      onChange(newIds, newRefs) is called after every change.

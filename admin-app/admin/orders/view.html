@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FF7A2F">
+<meta name="theme-color" content="#8D0B0B">
 <link rel="manifest" href="/admin/manifest.json">
 <link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Starz Admin">
 <meta name="robots" content="noindex, nofollow">
-<title>Order - TM Admin</title>
-<link rel="stylesheet" href="../assets/admin.css?v=20261252">
-<link rel="stylesheet" href="../assets/orders.css?v=20261290">
+<title>Order - Starz Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=starz2">
+<link rel="stylesheet" href="../assets/orders.css?v=starz2">
 </head>
 <body class="adm pending" data-nav="orders.all">
 <main class="adm-main">
@@ -56,10 +56,10 @@
     </div>
   </div>
 </main>
-<script src="../assets/api.js?v=20261108"></script>
-<script src="../assets/shell.js?v=20261293"></script>
-<script src="../assets/shiprocket-order.js?v=20261116"></script>
-<script src="../assets/admin.js?v=20261108"></script>
+<script src="../assets/api.js?v=starz2"></script>
+<script src="../assets/shell.js?v=starz2"></script>
+<script src="../assets/shiprocket-order.js?v=starz2"></script>
+<script src="../assets/admin.js?v=starz2"></script>
 <script>
 document.addEventListener('tm:ready', function (ev) {
   'use strict';
@@ -160,7 +160,7 @@ document.addEventListener('tm:ready', function (ev) {
   });
   function load() { return api.get('orders.get', { id: id }).then(function (g) {
     var o = g.order; WA = g.whatsapp; LINK = g.link; window.__o = o;
-    document.title = o.number + ' - TM Admin';
+    document.title = o.number + ' - Starz Admin';
     $('title').textContent = o.number;
     if (!o.is_draft) { $('invbtn').hidden = false; $('invbtn').href = 'invoice.html?id=' + o.id; }
     if (!o.is_draft && can('orders.create')) { $('dupbtn').hidden = false; $('dupbtn').href = 'create.html?copy=' + o.id; }

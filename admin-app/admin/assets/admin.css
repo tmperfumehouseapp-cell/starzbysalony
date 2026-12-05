@@ -1,14 +1,14 @@
-/* TM Admin - calm Shopify-style light theme.
+/* Starz Admin - calm Shopify-style light theme.
    Colours and sizes live in the variables below: change them here, not on single pages. */
 :root{
-  /* TM Admin 2026: clean white + black, with the TM orange only as an accent */
-  --brand:#FF6B1A;--brand-2:#FF9A4A;--brand-soft:#FFF1E7;--cream:#F7F7F8;
-  --brand-btn:#0E0E10;--brand-btn-hover:#2A2A30;       /* main buttons are black (white text) */
+  /* Starz Admin 2026: clean white + black, with the TM orange only as an accent */
+  --brand:#8D0B0B;--brand-2:#C25B5B;--brand-soft:#F6E9E6;--cream:#F7F7F8;
+  --brand-btn:#8D0B0B;--brand-btn-hover:#6E0808;       /* main buttons are black (white text) */
   --bg:#F7F7F8;--surface:#fff;--surface-2:#FAFAFB;--side:#FFFFFF;
   --text:#0E0E10;--text-2:#6E6E76;--text-3:#9C9CA6;
   --line:#EBEBEF;--line-2:#DCDCE2;
   --ink:#0E0E10;--ink-hover:#2A2A30;
-  --link:#E0560D;--focus:#FF6B1A;
+  --link:#8D0B0B;--focus:#8D0B0B;
   --ok-bg:#E7F7EE;--ok:#0E7A3D;--warn-bg:#FFF4DB;--warn:#8A5A00;--bad-bg:#FDECEA;--bad:#B42318;--info-bg:#EEF3FF;--info:#1D4ED8;
   --nav-on:#F0F0F3;--hover:#F4F4F6;
   --r:12px;--r-lg:16px;
@@ -22,13 +22,13 @@
 }
 /* Dark mode (button in the top bar, remembered on this device) */
 html[data-theme="dark"]{
-  --brand-soft:#2A1A10;--cream:#0B0B0D;
-  --brand-btn:#FF6B1A;--brand-btn-hover:#FF8233;       /* main buttons turn orange at night (white text stays readable) */
+  --brand-soft:#2A1212;--cream:#0B0B0D;
+  --brand-btn:#8D0B0B;--brand-btn-hover:#A31616;       /* main buttons turn orange at night (white text stays readable) */
   --bg:#0B0B0D;--surface:#151518;--surface-2:#1A1A1F;--surface-3:#222228;--side:#0F0F12;
   --text:#F4F4F5;--text-2:#A1A1AA;--text-3:#71717A;
   --line:#25252B;--line-2:#33333A;
   --ink:#2A2A31;--ink-hover:#34343C;
-  --link:#FF9A5C;--focus:#FF8233;
+  --link:#E58A8A;--focus:#A31616;
   --ok-bg:#0F2A1B;--ok:#3DDC84;--warn-bg:#2B2210;--warn:#F5C451;--bad-bg:#3A1512;--bad:#FF8A80;--info-bg:#121F38;--info:#8AB4FF;
   --nav-on:#1F1F25;--hover:#1A1A1F;
   --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 0 0 1px rgba(255,255,255,.06);
@@ -47,7 +47,7 @@ a:hover{text-decoration:underline}
 h1{font-size:20px;font-weight:650;letter-spacing:-.01em}
 h3{font-size:14px;font-weight:650;margin-bottom:10px}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-::selection{background:color-mix(in srgb,#ffd9bf var(--tint),var(--surface))}
+::selection{background:color-mix(in srgb,#e9c3bf var(--tint),var(--surface))}
 
 /* top bar */
 .adm-top{height:var(--top);background:var(--surface);color:var(--text);display:flex;align-items:center;gap:14px;padding:0 16px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(43,38,34,.02)}
@@ -88,7 +88,7 @@ body[data-nav="store.themes.editor"] .adm-main{max-width:none}
 .adm-item.on .adm-ico .f{opacity:1}
 .adm-subs{margin:1px 0 6px}
 .adm-allset{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;padding:6px 12px 6px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--text-2);font-size:13px;font-weight:600;text-decoration:none!important;transition:border-color .15s,color .15s,transform .15s}
-.adm-allset:hover{color:#E8742F;border-color:#FFB98F;transform:translateX(-2px)}
+.adm-allset:hover{color:#A31616;border-color:#FFB98F;transform:translateX(-2px)}
 .adm-subhead{padding:9px 10px 3px 38px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
 .adm-item.has-kids:after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;transform:rotate(-45deg);transition:transform .15s}
 .adm-item.has-kids.on:after{transform:rotate(45deg);margin-top:-4px;border-color:var(--brand)}
@@ -330,7 +330,7 @@ body.adm.pending,body.adm-bare.pending{visibility:hidden}
 .adm-offline.on{display:block}
 /* "Go to…" button in the top bar + the jump window (Ctrl+K) */
 .adm-jump{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line-2);color:var(--text-3);border-radius:8px;padding:5px 8px 5px 12px;font:inherit;font-size:13px;cursor:pointer;min-width:220px;margin-left:12px}
-.adm-jump:hover{background:var(--brand-soft);border-color:color-mix(in srgb,#f5c9a8 var(--tintb),var(--surface));color:var(--text-2)}
+.adm-jump:hover{background:var(--brand-soft);border-color:color-mix(in srgb,#e3b7b0 var(--tintb),var(--surface));color:var(--text-2)}
 .adm-jump{transition:background .15s,border-color .15s}
 .adm-jump-t{flex:1;text-align:left}
 .adm-jump kbd{font:11px/1 ui-monospace,Menlo,Consolas,monospace;background:var(--surface);border:1px solid var(--line-2);border-radius:5px;padding:3px 5px;color:var(--text-2)}

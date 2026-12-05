@@ -90,7 +90,7 @@ final class Orders
     public static function settings(): array
     {
         self::ensure();
-        $prefix = strtoupper(preg_replace('/[^A-Za-z]/', '', self::get('orders.prefix', 'TM')) ?? '') ?: 'TM';
+        $prefix = strtoupper(preg_replace('/[^A-Za-z]/', '', self::get('orders.prefix', 'SS')) ?? '') ?: 'SS';
         return [
             'prefix'      => $prefix,
             'start'       => max(1, (int) self::get('orders.start', '10001')),
