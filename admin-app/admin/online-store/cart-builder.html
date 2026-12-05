@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Cart Builder - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .cb-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .cb-top h1{margin:0}
+  .cb-live{background:color-mix(in srgb,#d3f5e2 var(--tint),var(--surface));color:color-mix(in srgb,#0d5c3d var(--tx),#fff);border-radius:8px;padding:2px 10px;font-size:12px;font-weight:650}
+  .cb-off{background:var(--surface-3);color:var(--text-2);border-radius:8px;padding:2px 10px;font-size:12px;font-weight:650}
+  .cb-grid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:16px;align-items:start}
+  .cb-panel{background:var(--surface);border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.08);overflow:hidden}
+  .cb-tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+  .cb-tab{flex:1 0 auto;border:0;background:none;padding:11px 12px;font:inherit;font-size:13px;color:var(--text-2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+  .cb-tab.on{color:var(--text);font-weight:700;border-bottom-color:#111}
+  .cb-tab:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+  .cb-body{padding:4px 16px 18px;max-height:calc(100vh - 210px);overflow:auto}
+  .cb-blk{border-bottom:1px solid var(--line);padding:14px 0}
+  .cb-blk:last-child{border-bottom:0}
+  .cb-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .cb-hd h3{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
+  .cb-f{display:grid;gap:4px;margin:9px 0}
+  .cb-f>label,.cb-f>.l{font-size:12.5px;font-weight:600}
+  .cb-f small{color:var(--text-2);font-size:11.5px;font-weight:400}
+  .cb-f.row{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .cb-in{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--text)}
+  .cb-in:focus{outline:2px solid var(--focus);outline-offset:-1px}
+  textarea.cb-in{min-height:64px;resize:vertical}
+  .cb-col{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center}
+  .cb-col input[type=color]{width:44px;height:34px;border:1px solid var(--line-2);border-radius:8px;padding:2px;background:var(--surface);cursor:pointer}
+  .cb-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cb-seg{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
+  .cb-seg button{border:0;background:var(--surface);padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .cb-seg button+button{border-left:1px solid var(--line-2)}
+  .cb-seg button.on{background:var(--brand-btn);color:#fff}
+  .cb-sw{position:relative;width:38px;height:22px;flex:none;display:inline-block}
+  .cb-sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+  .cb-sw i{position:absolute;inset:0;background:#c7c7c7;border-radius:12px;transition:.15s}
+  .cb-sw i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:.15s}
+  .cb-sw input:checked+i{background:var(--brand-btn)}.cb-sw input:checked+i:after{left:19px}
+  .cb-sw input:focus-visible+i{outline:2px solid var(--focus);outline-offset:2px}
+  .cb-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--surface-2)}
+  .cb-item .cb-two{margin-top:6px}
+  .cb-item .x{border:0;background:none;color:color-mix(in srgb,#b42318 var(--tx),#fff);cursor:pointer;font-size:12px;padding:2px 4px}
+  .cb-item .h{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--text-2)}
+  .cb-note{background:color-mix(in srgb,#fff7e8 var(--tint),var(--surface));border:1px solid color-mix(in srgb,#f1d9a6 var(--tintb),var(--surface));border-radius:10px;padding:9px 12px;font-size:12.5px;margin:10px 0}
+  .cb-note.err{background:color-mix(in srgb,#fde2e2 var(--tint),var(--surface));border-color:color-mix(in srgb,#f3b4b4 var(--tintb),var(--surface));color:color-mix(in srgb,#8a1f1f var(--tx),#fff)}
+  .cb-pick{border:1px solid var(--line);border-radius:10px;max-height:190px;overflow:auto;margin-top:6px}
+  .cb-pick button{display:flex;gap:8px;align-items:center;width:100%;border:0;background:var(--surface);padding:6px 8px;text-align:left;cursor:pointer;border-top:1px solid var(--line);font:inherit;font-size:12.5px}
+  .cb-pick button:hover{background:var(--surface-2)}.cb-pick img{width:30px;height:30px;object-fit:cover;border-radius:5px;background:var(--surface-2)}
+  .cb-chosen{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .cb-chosen span{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);border:1px solid color-mix(in srgb,#cbd9ff var(--tintb),var(--surface));border-radius:16px;padding:3px 4px 3px 10px;font-size:12px}
+  .cb-chosen button{border:0;background:color-mix(in srgb,#dbe5ff var(--tint),var(--surface));border-radius:50%;width:18px;height:18px;cursor:pointer;line-height:1;font-size:12px}
+  .cb-pv{position:sticky;top:112px}
+  .cb-pvbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .cb-pvbar .grow{flex:1}
+  .cb-stage{border-radius:14px;overflow:hidden;background:#d8d8d8;display:flex;justify-content:center;padding:14px}
+  .cb-site{position:relative;height:min(760px,calc(100vh - 220px));min-height:560px;width:100%;max-width:100%;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#7a1313,#2a0808)}
+  .cb-site.mobile{width:390px}
+  .cb-site .fake{position:absolute;inset:0;color:#f0d28a;text-align:center;padding-top:60px;font:700 30px Georgia,serif;opacity:.55}
+  .cb-site .fake small{display:block;font:12px sans-serif;margin-top:6px;opacity:.8}
+  .cb-msg{padding:60px 20px;text-align:center;color:var(--text-2)}
+  @media (max-width:1100px){.cb-grid{grid-template-columns:minmax(0,1fr)}.cb-pv{position:static}.cb-body{max-height:none}}
+</style>
+</head>
+<body class="adm pending" data-nav="store.cart">
+<main class="adm-main">
+  <div class="cb-top">
+    <h1>Cart drawer</h1><span id="status" class="cb-off">Not live</span>
+    <span class="adm-sp"></span>
+    <label class="adm-muted" style="display:inline-flex;gap:8px;align-items:center"><span class="cb-sw"><input type="checkbox" id="enabled" aria-label="Use my own cart on the website"><i></i></span>Use this cart on the website</label>
+    <button class="adm-btn" type="button" id="reset">Back to starting design</button>
+    <button class="adm-btn primary" type="button" id="save">Save &amp; publish</button>
+  </div>
+  <div class="adm-flash error" id="err" style="display:none" role="alert"></div>
+  <div class="adm-flash success" id="ok" style="display:none" role="status"></div>
+  <div class="adm-savebar"><span>Unsaved changes</span><span class="adm-sp"></span><button class="adm-btn sm" type="button" id="discard">Discard</button><button class="adm-btn sm primary" type="button" id="save2" style="background:var(--surface);color:var(--text);border-color:var(--surface)">Save &amp; publish</button></div>
+
+  <div id="msg" class="cb-msg" hidden></div>
+  <div class="cb-grid" id="main" hidden>
+    <section class="cb-panel" aria-label="Cart settings">
+      <div class="cb-tabs" role="tablist" id="tabs"></div>
+      <div class="cb-body" id="body"></div>
+    </section>
+    <aside class="cb-pv" aria-label="Live preview">
+      <div class="cb-pvbar">
+        <div class="cb-seg" id="dev" role="group" aria-label="Preview size"><button type="button" data-d="mobile" class="on">Mobile</button><button type="button" data-d="desktop">Desktop</button></div>
+        <div class="cb-seg" id="state" role="group" aria-label="Preview cart"><button type="button" data-s="full" class="on">With items</button><button type="button" data-s="empty">Empty cart</button></div>
+        <label class="adm-muted" style="display:inline-flex;gap:6px;align-items:center">Test total &#8377;<input class="cb-in" id="tot" type="number" min="0" step="100" placeholder="real" style="width:92px;padding:5px 8px"></label>
+        <label class="adm-muted" style="display:inline-flex;gap:6px;align-items:center"><span class="cb-sw"><input type="checkbox" id="pc" aria-label="Show a coupon applied"><i></i></span>Coupon applied</label>
+        <span class="grow"></span>
+        <a class="adm-btn sm" id="site" href="#" target="_blank" rel="noopener">Open website</a>
+      </div>
+      <div class="cb-stage"><div class="cb-site mobile" id="site-box"><div class="fake">Your website<small>The cart opens over your pages like this</small></div><div id="mount" style="position:absolute;inset:0"></div></div></div>
+      <p class="adm-muted" style="margin-top:8px">The preview uses your real products. Buttons in the preview do not change anything. Click <b>Save &amp; publish</b> and the website shows it within seconds.</p>
+    </aside>
+  </div>
+</main>
+
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script>
+document.addEventListener('tm:ready', function (ev) {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var FONTS = { theme: 'inherit', 'Poppins': "'Poppins',sans-serif", 'Montserrat': "'Montserrat',sans-serif", 'Inter': "'Inter',sans-serif", 'DM Sans': "'DM Sans',sans-serif", 'Playfair Display': "'Playfair Display',serif", 'Cormorant Garamond': "'Cormorant Garamond',serif", 'Lora': "'Lora',serif" };
+  var cfg = null, base = '', baseOn = false, defaults = null, data = null, enabled = false;
+  var sample = { cart: null, upsell: [], deals: [] }, widget = null, pv = { dev: 'mobile', state: 'full' }, tab = 'top', names = {};
+  var timers = {};
+
+  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
+  function showErr(m) { var e = $('err'); e.textContent = m || ''; e.style.display = m ? 'block' : 'none'; if (m) { $('ok').style.display = 'none'; window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+  function showOk(m) { var e = $('ok'); e.textContent = m || ''; e.style.display = m ? 'block' : 'none'; if (m) { $('err').style.display = 'none'; clearTimeout(showOk.t); showOk.t = setTimeout(function () { $('ok').style.display = 'none'; }, 4000); } }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function dirty(on) { window.TMAdmin.setDirty(on); }
+  function get(o, p) { return p.split('.').reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
+  function set(o, p, v) { var a = p.split('.'), l = a.pop(); a.reduce(function (x, k) { return x[k]; }, o)[l] = v; }
+  function debounce(name, fn, ms) { clearTimeout(timers[name]); timers[name] = setTimeout(fn, ms); }
+  function snapshot() { return JSON.stringify(cfg) + '|' + enabled; }
+  function checkDirty() { dirty(snapshot() !== base); }
+
+  // ---------------------------------------------------------------- what the screen is made of
+  var ICONS = [['truck', 'Truck'], ['gift', 'Gift'], ['star', 'Star'], ['tag', 'Tag']];
+  var TABS = [
+    { id: 'top', name: 'Top & Progress', blocks: [
+      { title: 'Cart title', fields: [
+        { k: 'header.title', l: 'Title with items', t: 'text', max: 60, h: 'Write {count} where the number of items goes.' },
+        { k: 'header.title_one', l: 'Title with 1 item', t: 'text', max: 60 },
+        { k: 'header.title_empty', l: 'Title when empty', t: 'text', max: 60 }] },
+      { title: 'Top strip', on: 'strip.on', fields: [
+        { k: 'strip.text', l: 'Text', t: 'text', max: 120 },
+        { k: 'strip.link', l: 'Link (optional)', t: 'text', max: 300, ph: 'https://wa.me/91XXXXXXXXXX', h: 'Customers who tap the strip go here. Use https:// or a page of your site like /pages/contact.' },
+        { k: 'strip.bg', l: 'Background', t: 'color' }, { k: 'strip.color', l: 'Text color', t: 'color' }] },
+      { title: 'Free-shipping progress bar', on: 'progress.on', fields: [
+        { k: 'progress.confetti', l: 'Celebration when a step is reached', t: 'bool' }], custom: 'tiers' }
+    ] },
+    { id: 'items', name: 'Items', blocks: [
+      { title: 'Cart lines', fields: [
+        { k: 'items.image', l: 'Picture size (pixels)', t: 'num', min: 48, max: 120 },
+        { k: 'items.show_variant', l: 'Show the size / variant under the name', t: 'bool' },
+        { k: 'items.show_props', l: 'Show extra details (for example what is inside a gift box)', t: 'bool' },
+        { k: 'items.qty_style', l: 'Quantity buttons', t: 'seg', o: [['pill', 'Round'], ['box', 'Square']] },
+        { k: 'items.remove', l: 'Remove button', t: 'seg', o: [['icon', 'Bin icon'], ['text', 'Word "Remove"']] }] },
+      { title: 'Order note', fields: [
+        { k: 'items.note', l: 'Let customers write a note to you', t: 'bool' },
+        { k: 'items.note_label', l: 'Note label', t: 'text', max: 60 }] },
+      { title: 'Empty cart screen', fields: [
+        { k: 'empty.text', l: 'Title', t: 'text', max: 60 }, { k: 'empty.sub', l: 'Text under the title', t: 'text', max: 120 },
+        { k: 'empty.button', l: 'Button text', t: 'text', max: 30 }, { k: 'empty.link', l: 'Button goes to', t: 'text', max: 300, ph: '/collections/all' },
+        { k: 'empty.show_products', l: 'Show products to shop', t: 'bool' },
+        { k: 'empty.collection', l: 'Products come from', t: 'coll', blank: 'Best sellers' }] }
+    ] },
+    { id: 'upsell', name: 'Upsell', blocks: [
+      { title: 'You may also like', on: 'upsell.on', fields: [
+        { k: 'upsell.title', l: 'Title', t: 'text', max: 40 }, { k: 'upsell.add', l: 'Button text', t: 'text', max: 20 },
+        { k: 'upsell.limit', l: 'How many products', t: 'num', min: 1, max: 12 },
+        { k: 'upsell.quick_add', l: 'One-tap ADD for perfumes with sizes too (adds the first size; off = VIEW button)', t: 'bool' },
+        { k: 'upsell.meta', l: 'Show rating and "sold" under each product', t: 'bool' },
+        { k: 'upsell.source', l: 'Which products', t: 'seg', o: [['auto', 'Automatic'], ['collection', 'A collection'], ['products', 'Pick products']] }], custom: 'upsell' }
+    ] },
+    { id: 'combo', name: 'Combo', blocks: [
+      { title: 'Combo push (from Discounts > Bundle deals)', on: 'combo.on', fields: [
+        { k: 'combo.push', l: 'Message when 1 or 2 items are missing', t: 'text', max: 100, h: 'Words in { } are filled in: {missing} how many, {noun} perfume(s), {title} the deal, {saving} the saving.' },
+        { k: 'combo.button', l: 'Button (goes to the products below)', t: 'text', max: 30, h: '{noun} = perfume. Leave empty for no button.' },
+        { k: 'combo.unlocked', l: 'Message when the combo works', t: 'text', max: 80, h: '{title} = the deal, {saving} = the saving.' },
+        { k: 'combo.ups_title', l: 'Products title while a combo is missing items', t: 'text', max: 40 }] },
+      { title: 'Combo offers list', on: 'combo.deals_on', fields: [
+        { k: 'combo.deals_title', l: 'Title', t: 'text', max: 40 }, { k: 'combo.deals_sub', l: 'Small text', t: 'text', max: 80 }] }
+    ] },
+    { id: 'coupon', name: 'Coupon & Offers', blocks: [
+      { title: 'Coupon box', on: 'coupon.on', fields: [
+        { k: 'coupon.title', l: 'Title', t: 'text', max: 40 }, { k: 'coupon.placeholder', l: 'Input hint', t: 'text', max: 40 },
+        { k: 'coupon.apply', l: 'Button text', t: 'text', max: 20 }, { k: 'coupon.applied', l: 'Text when applied', t: 'text', max: 60, h: 'Write {code} where the code goes.' },
+        { k: 'coupon.mode', l: 'How codes are checked', t: 'seg', o: [['store', 'Against my discount codes'], ['checkout', 'Only at checkout']] }], custom: 'couponnote' },
+      { title: 'Offers list', on: 'offers.on', fields: [
+        { k: 'offers.title', l: 'Row title', t: 'text', max: 40 }, { k: 'offers.sub', l: 'Small text', t: 'text', max: 30 }], custom: 'offers' }
+    ] },
+    { id: 'bottom', name: 'Bottom', blocks: [
+      { title: 'Total', fields: [{ k: 'bottom.total_label', l: 'Label', t: 'text', max: 30 }] },
+      { title: 'Saving line', on: 'bottom.saving_on', fields: [{ k: 'bottom.saving', l: 'Text', t: 'text', max: 80, h: '{amount} = what the customer saves (combo + coupon).' }] },
+      { title: 'Green chips under the total', custom: 'chips', fields: [] },
+      { title: 'Checkout button', fields: [
+        { k: 'bottom.checkout_text', l: 'Button text', t: 'text', max: 24, h: 'Tip: the GoKwik script turns any button that says "Checkout" into its own button. "Buy Now", "Pay Now" or "Place order" are safe.' },
+        { k: 'bottom.checkout_mode', l: 'When tapped', t: 'seg', o: [['gokwik', 'Open GoKwik checkout'], ['link', 'Go to a link']] },
+        { k: 'bottom.checkout_url', l: 'Link (used when GoKwik is not available)', t: 'text', max: 300, ph: '/checkout' },
+        { k: 'bottom.pay_on', l: 'Show payment labels under the button', t: 'bool' },
+        { k: 'bottom.pay_badges', l: 'Payment labels (separate with commas)', t: 'list', max: 6 },
+        { k: 'bottom.trust', l: 'Trust labels under the button (separate with commas, up to 4)', t: 'list', max: 4 },
+        { k: 'bottom.foot', l: 'Small text under the button (optional)', t: 'text', max: 120 }] }
+    ] },
+    { id: 'design', name: 'Design', blocks: [
+      { title: 'Shape and size', fields: [
+        { k: 'design.width', l: 'Drawer width', t: 'seg', o: [['slim', 'Slim'], ['normal', 'Normal'], ['wide', 'Wide']] },
+        { k: 'design.position', l: 'Opens from', t: 'seg', o: [['right', 'Right'], ['left', 'Left']] },
+        { k: 'design.radius', l: 'Corner roundness of boxes', t: 'num', min: 0, max: 28 },
+        { k: 'design.btn_radius', l: 'Corner roundness of buttons', t: 'num', min: 0, max: 40 },
+        { k: 'design.overlay', l: 'Dark layer behind the cart (0 to 90)', t: 'num', min: 0, max: 90 },
+        { k: 'design.font', l: 'Font', t: 'font' }] },
+      { title: 'Colors', fields: [
+        { k: 'design.bg', l: 'Cart background', t: 'color' }, { k: 'design.card', l: 'Boxes', t: 'color' },
+        { k: 'design.text', l: 'Text', t: 'color' }, { k: 'design.muted', l: 'Soft text', t: 'color' }, { k: 'design.line', l: 'Lines', t: 'color' },
+        { k: 'design.head_bg', l: 'Header background', t: 'color' }, { k: 'design.head_text', l: 'Header text', t: 'color' },
+        { k: 'design.bar', l: 'Progress bar', t: 'color' }, { k: 'design.bar_track', l: 'Progress bar track', t: 'color' },
+        { k: 'design.btn_bg', l: 'Checkout button', t: 'color' }, { k: 'design.btn_text', l: 'Checkout button text', t: 'color' },
+        { k: 'design.add_bg', l: 'Upsell ADD button', t: 'color' }, { k: 'design.add_text', l: 'Upsell ADD text', t: 'color' },
+        { k: 'design.chip_bg', l: 'Chips', t: 'color' }, { k: 'design.chip_text', l: 'Chip text', t: 'color' }] },
+      { title: 'Extra CSS (advanced)', fields: [
+        { k: 'custom_css', l: 'Your own CSS for the cart', t: 'area', h: 'Optional. Example: .tmcw-nm{font-size:15px}. Links to other websites and @import are not allowed.' }] }
+    ] }
+  ];
+
+  // ---------------------------------------------------------------- drawing the settings
+  function colorVal(v) {
+    v = String(v || '').trim();
+    if (/^#[0-9a-f]{6}$/i.test(v)) { return v.toLowerCase(); }
+    if (/^#[0-9a-f]{3}$/i.test(v)) { return '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3]; }
+    return '#000000';
+  }
+
+  function field(f) {
+    var wrap = mk('div', 'cb-f'), id = 'f-' + f.k.replace(/\./g, '-'), v = get(cfg, f.k), inp;
+    var lab = mk('label', null, f.l); lab.setAttribute('for', id);
+    if (f.t === 'bool') {
+      wrap.className = 'cb-f row'; wrap.appendChild(lab);
+      var s = mk('span', 'cb-sw'); inp = mk('input'); inp.type = 'checkbox'; inp.id = id; inp.checked = !!v; s.appendChild(inp); s.appendChild(mk('i')); wrap.appendChild(s);
+      inp.onchange = function () { set(cfg, f.k, inp.checked); changed(f.k); };
+      return wrap;
+    }
+    wrap.appendChild(lab);
+    if (f.t === 'color') {
+      var c = mk('div', 'cb-col'), pk = mk('input'); pk.type = 'color'; pk.value = colorVal(v); pk.setAttribute('aria-label', f.l + ' color picker');
+      inp = mk('input', 'cb-in'); inp.id = id; inp.value = v; inp.maxLength = 40; inp.spellcheck = false;
+      pk.oninput = function () { inp.value = pk.value; set(cfg, f.k, pk.value); changed(f.k); };
+      inp.oninput = function () { set(cfg, f.k, inp.value.trim()); if (/^#[0-9a-f]{6}$/i.test(inp.value.trim())) { pk.value = inp.value.trim(); } changed(f.k); };
+      c.appendChild(pk); c.appendChild(inp); wrap.appendChild(c);
+    } else if (f.t === 'seg') {
+      var g = mk('div', 'cb-seg'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', f.l);
+      f.o.forEach(function (o) {
+        var b = mk('button', v === o[0] ? 'on' : '', o[1]); b.type = 'button';
+        b.onclick = function () { set(cfg, f.k, o[0]); g.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); changed(f.k); if (/upsell\.source/.test(f.k)) { drawBody(); } };
+        g.appendChild(b);
+      });
+      wrap.appendChild(g);
+    } else if (f.t === 'font') {
+      inp = mk('select', 'cb-in'); inp.id = id;
+      data.fonts.forEach(function (n) { var o = mk('option', null, n === 'theme' ? 'Same as the website' : n); o.value = n; inp.appendChild(o); });
+      inp.value = v; inp.onchange = function () { set(cfg, f.k, inp.value); changed(f.k); }; wrap.appendChild(inp);
+    } else if (f.t === 'coll') {
+      inp = mk('select', 'cb-in'); inp.id = id; var o0 = mk('option', null, f.blank || 'Choose...'); o0.value = ''; inp.appendChild(o0);
+      data.collections.forEach(function (c2) { var o = mk('option', null, c2.title); o.value = c2.handle; inp.appendChild(o); });
+      inp.value = v; inp.onchange = function () { set(cfg, f.k, inp.value); changed(f.k); }; wrap.appendChild(inp);
+    } else if (f.t === 'area') {
+      inp = mk('textarea', 'cb-in'); inp.id = id; inp.value = v || ''; inp.maxLength = 6000; inp.spellcheck = false; inp.style.fontFamily = 'monospace';
+      inp.oninput = function () { set(cfg, f.k, inp.value); changed(f.k); }; wrap.appendChild(inp);
+    } else if (f.t === 'list') {
+      inp = mk('input', 'cb-in'); inp.id = id; inp.value = (v || []).join(', ');
+      inp.oninput = function () { set(cfg, f.k, inp.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, f.max || 6)); changed(f.k); }; wrap.appendChild(inp);
+    } else {
+      inp = mk('input', 'cb-in'); inp.id = id; inp.type = f.t === 'num' ? 'number' : 'text'; inp.value = v == null ? '' : v;
+      if (f.t === 'num') { inp.min = f.min; inp.max = f.max; } else { inp.maxLength = f.max || 100; }
+      if (f.ph) { inp.placeholder = f.ph; }
+      inp.oninput = function () { set(cfg, f.k, f.t === 'num' ? (inp.value === '' ? f.min : Number(inp.value)) : inp.value); changed(f.k); };
+      wrap.appendChild(inp);
+    }
+    if (f.h) { wrap.appendChild(mk('small', null, f.h)); }
+    return wrap;
+  }
+
+  function blockHead(b) {
+    var h = mk('div', 'cb-hd'); h.appendChild(mk('h3', null, b.title));
+    if (b.on) {
+      var s = mk('span', 'cb-sw'), i = mk('input'); i.type = 'checkbox'; i.checked = !!get(cfg, b.on); i.setAttribute('aria-label', 'Show: ' + b.title);
+      s.appendChild(i); s.appendChild(mk('i')); h.appendChild(s);
+      i.onchange = function () { set(cfg, b.on, i.checked); changed(b.on); };
+    }
+    return h;
+  }
+
+  function drawBody() {
+    var body = $('body'), top = body.scrollTop; body.innerHTML = '';
+    var t = TABS.filter(function (x) { return x.id === tab; })[0];
+    t.blocks.forEach(function (b) {
+      var blk = mk('div', 'cb-blk'); blk.appendChild(blockHead(b));
+      (b.fields || []).forEach(function (f) {
+        if (f.k === 'upsell.add' || f.k === 'upsell.limit') { /* always shown */ }
+        blk.appendChild(field(f));
+      });
+      if (b.custom === 'tiers') { tiers(blk); }
+      if (b.custom === 'upsell') { upsell(blk); }
+      if (b.custom === 'offers') { offers(blk); }
+      if (b.custom === 'chips') { chips(blk); }
+      if (b.custom === 'couponnote') { blk.appendChild(mk('div', 'cb-note', 'Your discount codes are checked in the store. If your codes live in GoKwik and are not in this store, choose "Only at checkout": the code is kept and checked when the customer pays. The saving shown here is an estimate for percent and fixed codes.')); }
+      body.appendChild(blk);
+    });
+    body.scrollTop = top;
+  }
+
+  function drawTabs() {
+    var box = $('tabs'); box.innerHTML = '';
+    TABS.forEach(function (t) {
+      var b = mk('button', 'cb-tab' + (t.id === tab ? ' on' : ''), t.name); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', t.id === tab ? 'true' : 'false');
+      b.onclick = function () { tab = t.id; drawTabs(); drawBody(); if (t.id === 'bottom' || t.id === 'coupon') { $('state').querySelector('[data-s="full"]').click(); } };
+      box.appendChild(b);
+    });
+  }
+
+  function item(title, onDel) {
+    var d = mk('div', 'cb-item'), h = mk('div', 'h'); h.appendChild(mk('span', null, title));
+    if (onDel) { var x = mk('button', 'x', 'Remove'); x.type = 'button'; x.onclick = onDel; h.appendChild(x); }
+    d.appendChild(h); return d;
+  }
+  function mini(label, val, max, on, type) {
+    var w = mk('div', 'cb-f'), id = 'm' + Math.random().toString(36).slice(2, 8), l = mk('label', null, label); l.setAttribute('for', id);
+    var i = mk('input', 'cb-in'); i.id = id; i.value = val == null ? '' : val; i.type = type || 'text'; if (max && !type) { i.maxLength = max; }
+    i.oninput = function () { on(i.value); }; w.appendChild(l); w.appendChild(i); return w;
+  }
+
+  function tiers(blk) {
+    var list = cfg.progress.tiers;
+    list.forEach(function (t, n) {
+      var d = item('Step ' + (n + 1), list.length > 1 ? function () { list.splice(n, 1); changed('progress.tiers'); drawBody(); } : null);
+      var two = mk('div', 'cb-two');
+      two.appendChild(mini('Cart total needed (₹)', t.amount, 0, function (v) { t.amount = Number(v) || 0; changed('progress.tiers'); }, 'number'));
+      two.appendChild(mini('Name', t.label, 30, function (v) { t.label = v; changed('progress.tiers'); }));
+      d.appendChild(two);
+      var sw = mk('div', 'cb-f'), sl = mk('label', null, 'Icon'); var sel = mk('select', 'cb-in');
+      ICONS.forEach(function (ic) { var o = mk('option', null, ic[1]); o.value = ic[0]; sel.appendChild(o); }); sel.value = t.icon; sel.onchange = function () { t.icon = sel.value; changed('progress.tiers'); };
+      sw.appendChild(sl); sw.appendChild(sel); d.appendChild(sw);
+      d.appendChild(mini('Message before ({left} = amount still needed)', t.before, 100, function (v) { t.before = v; changed('progress.tiers'); }));
+      d.appendChild(mini('Message when reached', t.after, 100, function (v) { t.after = v; changed('progress.tiers'); }));
+      blk.appendChild(d);
+    });
+    if (list.length < 3) {
+      var add = mk('button', 'adm-btn sm', '+ Add a step (for example a free gift)'); add.type = 'button'; add.style.marginTop = '10px';
+      add.onclick = function () { var last = list[list.length - 1]; list.push({ amount: (last ? last.amount : 0) + 1000, label: 'Free gift', icon: 'gift', before: 'Add {left} more to get a FREE gift', after: 'You unlocked a FREE gift!' }); changed('progress.tiers'); drawBody(); };
+      blk.appendChild(add);
+    }
+  }
+
+  function offers(blk) {
+    var list = cfg.offers.list;
+    list.forEach(function (o, n) {
+      var d = item('Offer ' + (n + 1), function () { list.splice(n, 1); changed('offers.list'); drawBody(); });
+      d.appendChild(mini('Title', o.title, 60, function (v) { o.title = v; changed('offers.list'); }));
+      d.appendChild(mini('Text', o.text, 140, function (v) { o.text = v; changed('offers.list'); }));
+      d.appendChild(mini('Coupon code (optional)', o.code, 40, function (v) { o.code = v.toUpperCase(); changed('offers.list'); }));
+      blk.appendChild(d);
+    });
+    var row = mk('div', null); row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+    if (list.length < 12) {
+      var add = mk('button', 'adm-btn sm', '+ Add an offer'); add.type = 'button';
+      add.onclick = function () { list.push({ title: 'New offer', text: '', code: '' }); changed('offers.list'); drawBody(); }; row.appendChild(add);
+      var dc = mk('button', 'adm-btn sm', 'Add from my discount codes'); dc.type = 'button';
+      dc.onclick = function () {
+        dc.disabled = true;
+        api.get('cartbuilder.discounts').then(function (r) {
+          dc.disabled = false;
+          if (!r.discounts.length) { showErr('You have no active discount codes in this store yet.'); return; }
+          r.discounts.forEach(function (d2) {
+            if (list.length >= 12 || list.some(function (x) { return x.code === d2.code; })) { return; }
+            var what = d2.type === 'percent' ? d2.value + '% off' : d2.type === 'fixed' ? '₹' + d2.value + ' off' : d2.type === 'free_shipping' ? 'Free shipping' : 'Special offer';
+            list.push({ title: what, text: d2.min ? 'On orders above ₹' + d2.min : '', code: d2.code });
+          });
+          changed('offers.list'); drawBody();
+        }, function (e) { dc.disabled = false; showErr(e.message); });
+      };
+      row.appendChild(dc);
+    }
+    blk.appendChild(row);
+    if (!list.length) { blk.appendChild(mk('div', 'cb-note', 'Add at least one offer to show the "View all offers" row.')); }
+  }
+
+  function chips(blk) {
+    var list = cfg.bottom.chips;
+    list.forEach(function (c, n) {
+      var d = item('Chip ' + (n + 1), function () { list.splice(n, 1); changed('bottom.chips'); drawBody(); });
+      var sw = mk('div', 'cb-f'), sl = mk('label', null, 'Shows'); var sel = mk('select', 'cb-in');
+      [['free_shipping', 'Only when free shipping is unlocked'], ['prepaid', 'Prepaid saving (a % of the total)'], ['custom', 'Always']].forEach(function (o) { var op = mk('option', null, o[1]); op.value = o[0]; sel.appendChild(op); });
+      sel.value = c.type; sel.onchange = function () { c.type = sel.value; if (c.type === 'prepaid' && !c.pct) { c.pct = 2; } changed('bottom.chips'); drawBody(); };
+      sw.appendChild(sl); sw.appendChild(sel); d.appendChild(sw);
+      d.appendChild(mini(c.type === 'prepaid' ? 'Text ({amount} = the saving)' : 'Text', c.text, 60, function (v) { c.text = v; changed('bottom.chips'); }));
+      if (c.type === 'prepaid') { d.appendChild(mini('Saving percent', c.pct, 0, function (v) { c.pct = Math.max(1, Math.min(50, Number(v) || 2)); changed('bottom.chips'); }, 'number')); }
+      blk.appendChild(d);
+    });
+    if (list.length < 3) {
+      var add = mk('button', 'adm-btn sm', '+ Add a chip'); add.type = 'button'; add.style.marginTop = '10px';
+      add.onclick = function () { list.push({ type: 'custom', text: 'Cash on Delivery available', pct: 0 }); changed('bottom.chips'); drawBody(); }; blk.appendChild(add);
+    }
+  }
+
+  function upsell(blk) {
+    var u = cfg.upsell;
+    if (u.source === 'auto') { blk.appendChild(mk('div', 'cb-note', 'Automatic: products linked to what is in the cart (your related and complementary products). If there are none, your best sellers are shown.')); }
+    if (u.source === 'collection') {
+      var f = field({ k: 'upsell.collection', l: 'Collection', t: 'coll', blank: 'Choose a collection...' }); blk.appendChild(f);
+    }
+    if (u.source === 'products') {
+      var q = mk('div', 'cb-f'); q.appendChild(mk('label', null, 'Search products to add'));
+      var inp = mk('input', 'cb-in'); inp.placeholder = 'Type a product name'; q.appendChild(inp); blk.appendChild(q);
+      var res = mk('div', 'cb-pick'); res.hidden = true; blk.appendChild(res);
+      var chosen = mk('div', 'cb-chosen'); blk.appendChild(chosen);
+      var paint = function () {
+        chosen.innerHTML = '';
+        u.product_ids.forEach(function (id) {
+          var s = mk('span', null, names[id] || ('Product ' + id)), b = mk('button', null, '×'); b.type = 'button'; b.setAttribute('aria-label', 'Remove ' + (names[id] || id));
+          b.onclick = function () { u.product_ids = u.product_ids.filter(function (x) { return x !== id; }); paint(); changed('upsell.product_ids'); };
+          s.appendChild(b); chosen.appendChild(s);
+        });
+        if (!u.product_ids.length) { chosen.appendChild(mk('span', 'adm-muted', 'No product picked yet.')); }
+      };
+      paint();
+      var need = u.product_ids.filter(function (id) { return !names[id]; });
+      if (need.length) { api.get('cartbuilder.names', { ids: need.join(',') }).then(function (r) { r.products.forEach(function (p) { names[p.id] = p.title; }); paint(); }); }
+      inp.oninput = function () {
+        debounce('pq', function () {
+          if (inp.value.trim().length < 2) { res.hidden = true; return; }
+          api.get('cartbuilder.products', { q: inp.value.trim() }).then(function (r) {
+            res.innerHTML = ''; res.hidden = false;
+            if (!r.products.length) { res.appendChild(mk('div', 'adm-muted', 'No product found.')); res.lastChild.style.padding = '8px'; }
+            r.products.forEach(function (p) {
+              var b = mk('button'); b.type = 'button';
+              var im = mk('img'); im.alt = ''; if (p.thumb) { im.src = api.asset(p.thumb); } b.appendChild(im); b.appendChild(mk('span', null, p.title));
+              b.onclick = function () { if (u.product_ids.indexOf(p.id) < 0 && u.product_ids.length < 24) { u.product_ids.push(p.id); names[p.id] = p.title; paint(); changed('upsell.product_ids'); } };
+              res.appendChild(b);
+            });
+          }, function (e) { showErr(e.message); });
+        }, 250);
+      };
+    }
+  }
+
+  // ---------------------------------------------------------------- preview
+  function fullCfg() {
+    var c = JSON.parse(JSON.stringify(cfg));
+    c.fontCss = FONTS[c.design.font] || 'inherit';
+    c.fontUrl = c.design.font !== 'theme' ? 'https://fonts.googleapis.com/css2?family=' + c.design.font.replace(/ /g, '+') + ':wght@400;500;600;700&display=swap' : '';
+    return c;
+  }
+
+  function previewCart() {
+    var c = JSON.parse(JSON.stringify(sample.cart || { items: [], item_count: 0, total_price: 0 }));
+    if (pv.state === 'empty') { c.items = []; c.item_count = 0; c.total_price = 0; return c; }
+    var t = Number($('tot').value);
+    if (c.items.length && t > 0) {                 // pretend the cart is worth this much
+      var paise = Math.round(t * 100), rest = 0;
+      c.items.forEach(function (it, i) { if (i > 0) { rest += it.final_line_price; } });
+      c.items[0].final_line_price = Math.max(100, paise - rest); c.total_price = c.items[0].final_line_price + rest;
+    }
+    return c;
+  }
+  function previewExtra() {
+    var cart = previewCart(), extra = { upsell: sample.upsell, coupon: null, deals: sample.deals || [] };
+    if ($('pc').checked && cart.items.length && cfg.coupon.on) { extra.coupon = { code: 'DIWALI10', amount: Math.round(cart.total_price * 0.1), free_shipping: false, note: '' }; }
+    return extra;
+  }
+  function paintPreview() {
+    if (!window.TMCart) { return; }
+    var box = $('mount');
+    if (!widget) { widget = window.TMCart.mount(box, fullCfg(), previewCart(), previewExtra()); return; }
+    widget.cart = previewCart(); widget.extra = previewExtra(); widget.setCfg(fullCfg());
+  }
+  function loadSample() {
+    var empty = pv.state === 'empty';
+    return api.post('cartbuilder.sample', { config: cfg, empty: empty ? 1 : 0 }).then(function (r) {
+      sample = { cart: pv.state === 'empty' && sample.cart ? sample.cart : r.cart, upsell: r.upsell, deals: r.deals || [] };
+      if (empty && !sample.cart) { sample.cart = r.cart; }
+      paintPreview();
+    }, function (e) { showErr(e.message); });
+  }
+  function loadEngine() {
+    return new Promise(function (res, rej) {
+      if (window.TMCart) { res(); return; }
+      var s = document.createElement('script'); s.src = api.asset('/tm-cart/engine') + '?t=' + Date.now();
+      s.onload = function () { window.TMCart ? res() : rej(new Error('The preview file is missing on the server. Upload backend/app/Theme/cart-drawer.js and CartDrawerFront.php, then reload this page.')); };
+      s.onerror = function () { rej(new Error('Could not load the preview from the server. Upload backend/app/Theme/CartDrawerFront.php, Front.php and cart-drawer.js, then reload this page.')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function changed(key) {
+    checkDirty();
+    debounce('pv', paintPreview, 120);
+    if (/^upsell\./.test(key) || /^empty\./.test(key) || key === 'upsell.product_ids') { debounce('smp', loadSample, 450); }
+  }
+
+  // ---------------------------------------------------------------- saving
+  function save() {
+    showErr('');
+    ['save', 'save2'].forEach(function (id) { $(id).disabled = true; });
+    api.post('cartbuilder.save', { enabled: $('enabled').checked, config: cfg }).then(function (r) {
+      load(r); dirty(false);
+      showOk($('enabled').checked ? 'Saved. Your cart is live on the website.' : 'Saved. The cart is switched off, so the website keeps its old cart.');
+    }, function (e) { showErr(e.message); }).then(function () { ['save', 'save2'].forEach(function (id) { $(id).disabled = false; }); });
+  }
+
+  function load(d) {
+    data = d; defaults = d.defaults; cfg = JSON.parse(JSON.stringify(d.config)); enabled = !!d.enabled;
+    $('enabled').checked = enabled; base = snapshot();
+    var st = $('status'); st.className = d.enabled ? 'cb-live' : 'cb-off'; st.textContent = d.enabled ? 'Live on website' : 'Not live';
+    $('site').href = api.asset('/');
+    drawTabs(); drawBody();
+  }
+
+  $('enabled').onchange = function () { enabled = this.checked; checkDirty(); };
+  $('save').onclick = save; $('save2').onclick = save;
+  $('discard').onclick = function () { cfg = JSON.parse(base.split('|')[0]); enabled = base.split('|')[1] === 'true'; $('enabled').checked = enabled; drawBody(); dirty(false); loadSample(); };
+  $('reset').onclick = function () {
+    cfg = JSON.parse(JSON.stringify(defaults)); drawBody(); checkDirty(); loadSample();
+    showOk('Back to the starting design. Click Save & publish to keep it.');
+  };
+  $('dev').onclick = function (e) { var b = e.target.closest('button'); if (!b) { return; } pv.dev = b.getAttribute('data-d'); this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); $('site-box').classList.toggle('mobile', pv.dev === 'mobile'); };
+  $('state').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) { return; } pv.state = b.getAttribute('data-s'); this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    if (pv.state === 'empty') { api.post('cartbuilder.sample', { config: cfg, empty: 1 }).then(function (r) { sample.upsell = r.upsell; paintPreview(); }); } else { loadSample(); }
+  };
+  $('tot').oninput = function () { debounce('pv', paintPreview, 150); };
+  $('pc').onchange = paintPreview;
+  window.addEventListener('beforeunload', function (e) { if (window.__dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------------------------------------------------------------- start
+  if (ev.detail.demo) {
+    $('msg').hidden = false; $('msg').textContent = 'Open this page through Live Server (127.0.0.1:5500) after logging in. The Cart Builder needs your store to show your real products.'; return;
+  }
+  api.get('cartbuilder.get').then(function (d) {
+    $('main').hidden = false; load(d);
+    if (!d.engine_ready) { showErr('The file backend/app/Theme/cart-drawer.js is not on the server yet. Upload it (and CartDrawerFront.php), then reload this page. You can design the cart, but the preview and saving need it.'); }
+    return loadEngine().then(function () { return loadSample(); }).catch(function (e) { showErr(e.message); });
+  }, function (e) { $('msg').hidden = false; $('msg').textContent = e.message; });
+});
+</script>
+</body>
+</html>

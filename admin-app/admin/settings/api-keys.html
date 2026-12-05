@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>API keys - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .ak-note{background:var(--surface-2);color:color-mix(in srgb,#7a3d0d var(--tx),#fff);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;margin-bottom:14px}
+  .ak-base{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .ak-base code,.ak-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--surface-2);border-radius:6px;padding:6px 9px;word-break:break-all}
+  .ak-base code{flex:1;min-width:0}
+  .ak-list{display:grid;gap:10px}
+  .ak-key{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+  .ak-key.off{background:var(--surface-2)}
+  .ak-key h3{margin:0 0 2px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ak-key .sub{color:var(--text-2);font-size:12.5px;line-height:1.5}
+  .ak-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .ak-chip{font-size:11.5px;font-weight:650;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:color-mix(in srgb,#1e3a8a var(--tx),#fff);white-space:nowrap}
+  .ak-chip.w{background:color-mix(in srgb,#fff1e6 var(--tint),var(--surface));color:color-mix(in srgb,#9a3a06 var(--tx),#fff)}
+  .ak-st{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,#d3f5e2 var(--tint),var(--surface));color:color-mix(in srgb,#0d5c3d var(--tx),#fff)}
+  .ak-st.paused{background:var(--surface-3);color:var(--text-2)}
+  .ak-st.expired{background:color-mix(in srgb,#fde2e2 var(--tint),var(--surface));color:color-mix(in srgb,#8a1f1f var(--tx),#fff)}
+  .ak-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .ak-acts .del{color:color-mix(in srgb,#b42318 var(--tx),#fff)}
+  .ak-empty{padding:30px 12px;text-align:center;color:var(--text-2)}
+  /* the form (a panel over the page) */
+  .ak-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:200;overflow-y:auto}
+  .ak-ov.on{display:flex}
+  .ak-box{background:var(--surface);border-radius:14px;width:100%;max-width:640px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .ak-box h2{margin:0 0 12px;font-size:18px}
+  .ak-f{display:block;margin-bottom:12px}
+  .ak-f>span{display:block;font-size:12.5px;color:var(--text-2);margin-bottom:4px;font-weight:600}
+  .ak-scopes{display:grid;gap:8px;margin-bottom:12px}
+  .ak-sc{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line-2);border-radius:10px;padding:10px 12px;cursor:pointer}
+  .ak-sc input{margin-top:3px;width:18px;height:18px;accent-color:#1fb855;flex:none}
+  .ak-sc b{display:block;font-size:13.5px}
+  .ak-sc small{display:block;color:var(--text-2);font-size:12px;line-height:1.35;margin-top:1px}
+  .ak-sc code{font-size:11px;color:var(--text-3)}
+  .ak-sc.on{border-color:#1fb855;background:var(--surface-2)}
+  .ak-sc:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+  .ak-row{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+  .ak-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+  .ak-new{background:color-mix(in srgb,#fffbe6 var(--tint),var(--surface));border:1.5px solid color-mix(in srgb,#f5c400 var(--tintb),var(--surface));border-radius:10px;padding:12px;margin:6px 0 4px}
+  .ak-new .ak-code{display:block;margin:8px 0;font-size:14px;background:var(--surface);border:1px solid color-mix(in srgb,#e6d58a var(--tintb),var(--surface))}
+  .ak-warn{color:color-mix(in srgb,#7a3d0d var(--tx),#fff);font-size:12.5px;font-weight:600}
+  .ak-tab{width:100%;border-collapse:collapse;font-size:12.5px}
+  .ak-tab th,.ak-tab td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  .ak-tab td.p{word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+  .ak-tab .bad{color:color-mix(in srgb,#b42318 var(--tx),#fff);font-weight:700}
+  .ak-tab .good{color:color-mix(in srgb,#0d5c3d var(--tx),#fff);font-weight:700}
+  .ak-tabwrap{max-height:60vh;overflow:auto}
+  details.ak-help summary{cursor:pointer;font-weight:700;font-size:14px}
+  .ak-ep{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+  .ak-ep td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  .ak-ep td:first-child{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+  .ak-ep td:last-child{white-space:nowrap}
+  pre.ak-pre{background:#1e1e1e;color:#eaeaea;border-radius:8px;padding:10px 12px;font-size:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+  @media (max-width:700px){
+    .ak-key{grid-template-columns:minmax(0,1fr)}
+    .ak-acts{justify-content:flex-start}
+    .ak-ep td:last-child{white-space:normal}
+  }
+</style>
+</head>
+<body class="adm pending" data-nav="settings.api">
+<main class="adm-main">
+  <div class="adm-head">
+    <h1 style="margin:0;flex:1">API keys</h1>
+    <button class="adm-btn primary" id="add" type="button">+ Create API key</button>
+  </div>
+  <div class="adm-flash error" id="err" style="display:none" role="alert"></div>
+  <div class="adm-flash success" id="ok" style="display:none" role="status"></div>
+
+  <p class="ak-note">Give a key to another company (courier, ERP, accounting, marketing tool …) so their software can read or update your store.
+    For each key, tick <b>only</b> what that company needs. You can pause or delete a key at any time, and it stops working at once.</p>
+
+  <div class="adm-card">
+    <b style="font-size:13px;display:block;margin-bottom:6px">Your API address</b>
+    <div class="ak-base"><code id="base">…</code><button class="adm-btn sm" type="button" id="copyBase">Copy</button></div>
+    <p class="adm-muted" style="margin:8px 0 0">They send the key in the header <code class="ak-code">Authorization: Bearer tmph_…</code> &nbsp;·&nbsp; up to <span id="rate">120</span> requests per minute per key (a safety brake; you can raise it per key with Edit access).</p>
+  </div>
+
+  <div class="ak-list" id="list"><div class="adm-card adm-muted">Loading…</div></div>
+
+  <div class="adm-card" style="margin-top:14px">
+    <details class="ak-help" id="help">
+      <summary>How the other company uses it (send them this)</summary>
+      <table class="ak-ep" id="eps"></table>
+      <p class="adm-muted" style="margin:12px 0 4px">Example: <button class="adm-btn sm" type="button" id="copyEx">Copy all</button></p>
+      <pre class="ak-pre" id="example"></pre>
+    </details>
+  </div>
+</main>
+
+<div class="ak-ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="ak-box" id="box"></div>
+</div>
+
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var D = { keys: [], scopes: [], base: '' }, flashT = null, lastFocus = null;
+  var EPS = [
+    ['GET', '/products?page=1&limit=50&status=active', 'read_products', 'All products with variants, price, stock, pictures'],
+    ['GET', '/products/{id or handle}', 'read_products', 'One product, with description and metafields'],
+    ['PATCH', '/variants/{id}  {"price":999,"compare_at_price":1499,"inventory_qty":20,"sku":"X"}', 'write_products', 'Change price / stock / SKU'],
+    ['PATCH', '/products/{id}  {"status":"draft"}', 'write_products', 'Show or hide a product'],
+    ['GET', '/collections', 'read_collections', 'All collections'],
+    ['GET', '/collections/{id or handle}', 'read_collections', 'One collection and its products'],
+    ['GET', '/orders?since=2026-11-01&fulfillment_status=unfulfilled', 'read_orders', 'Orders with items and address'],
+    ['GET', '/orders/{id or TM number}', 'read_orders', 'One order'],
+    ['POST', '/orders/{id or TM number}/fulfillment  {"status":"shipped","courier":"Delhivery","awb":"123"}', 'write_orders', 'Update shipping status'],
+    ['POST', '/orders  (body: see the example below)', 'create_orders', 'Create an order (COD, paid, pay later or payment link)'],
+    ['POST', '/orders/preview  (same body)', 'create_orders', 'Check the total and problems first. Nothing is created'],
+    ['GET', '/salespeople', 'create_orders', 'Salespeople names and ids (to send in "salesperson")'],
+    ['GET', '/orders/{id or TM number}/payment-link', 'create_orders', 'The payment link and WhatsApp message'],
+    ['GET', '/orders?reference=HR-1001', 'read_orders', 'Find an order by your own order id'],
+    ['GET', '/customers?q=98250', 'read_customers', 'Customers'],
+    ['GET', '/customers/{id}', 'read_customers', 'One customer with addresses']
+  ];
+  var ORDER_EXAMPLE = {
+    reference: 'HR-1001',
+    items: [{ sku: 'PAKO-50', quantity: 2 }, { variant_id: 12, quantity: 1 }],
+    customer: { name: 'Ravi Patel', phone: '9825012345', email: 'ravi@example.com' },
+    shipping_address: { address1: '12 Shanti Nagar', address2: 'Near bus stand', city: 'Surat', state: 'Gujarat', pincode: '395007' },
+    payment: { method: 'cod' },
+    salesperson: 'Riya',
+    note: 'Gift wrap'
+  };
+  var DAYS = [[0, 'Never (works until you pause or delete it)'], [7, 'After 7 days'], [30, 'After 30 days'], [90, 'After 90 days'], [180, 'After 6 months'], [365, 'After 1 year']];
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function flash(msg, type) {
+    var ok = type !== 'err';
+    $('err').style.display = ok ? 'none' : 'block'; $('ok').style.display = ok ? 'block' : 'none';
+    (ok ? $('ok') : $('err')).textContent = msg;
+    clearTimeout(flashT); if (ok) { flashT = setTimeout(function () { $('ok').style.display = 'none'; }, 4000); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function fail(e) { flash(e && e.message ? e.message : 'Something went wrong.', 'err'); }
+  function when(s) {
+    if (!s) { return 'never'; }
+    var d = new Date(String(s).replace(' ', 'T') + '+05:30'); if (isNaN(d)) { return s; }
+    return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+  function label(k) { var s = D.scopes.filter(function (x) { return x.key === k; })[0]; return s ? s.label : k; }
+  function copy(text, btn) {
+    function done() { var t = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(function () { btn.textContent = t; }, 1600); }
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, function () { fallback(); }); } else { fallback(); }
+    function fallback() { var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (x) {} t.remove(); }
+  }
+
+  /* ---------- list ---------- */
+  function paint() {
+    $('base').textContent = D.base; $('rate').textContent = D.rate || 120;
+    $('list').innerHTML = D.keys.length ? D.keys.map(function (k) {
+      var st = k.status === 'active' ? 'Active' : k.status === 'paused' ? 'Paused' : 'Expired';
+      return '<div class="ak-key' + (k.status === 'active' ? '' : ' off') + '" data-id="' + k.id + '">' +
+        '<div><h3>' + esc(k.name) + ' <span class="ak-st ' + k.status + '">' + st + '</span></h3>' +
+        '<div class="sub">Key <code>' + esc(k.start) + '…</code> · made ' + esc(when(k.created_at)) + (k.created_by ? ' by ' + esc(k.created_by) : '') +
+        (k.expires_at ? ' · ' + (k.status === 'expired' ? 'expired ' : 'stops ') + esc(when(k.expires_at)) : '') + '<br>' +
+        'Last used: ' + esc(when(k.last_used_at)) + (k.last_ip ? ' (from ' + esc(k.last_ip) + ')' : '') + ' · ' + k.today + ' calls today · ' + k.uses + ' in total · up to ' + (k.rate || 120) + ' a minute' +
+        (k.note ? '<br>Note: ' + esc(k.note) : '') + '</div>' +
+        '<div class="ak-chips">' + k.scopes.map(function (s) { return '<span class="ak-chip' + (/^(write|create)_/.test(s) ? ' w' : '') + '">' + esc(label(s)) + '</span>'; }).join('') + '</div></div>' +
+        '<div class="ak-acts">' +
+          '<button class="adm-btn sm" type="button" data-edit>Edit access</button>' +
+          '<button class="adm-btn sm" type="button" data-log>History</button>' +
+          '<button class="adm-btn sm" type="button" data-pause>' + (k.status === 'paused' ? 'Turn on' : 'Pause') + '</button>' +
+          '<button class="adm-btn sm del" type="button" data-del>Delete</button>' +
+        '</div></div>';
+    }).join('') : '<div class="adm-card ak-empty">No API keys yet. Press <b>+ Create API key</b> to make one.</div>';
+  }
+
+  $('list').addEventListener('click', function (e) {
+    var row = e.target.closest('.ak-key'); if (!row) { return; }
+    var k = D.keys.filter(function (x) { return x.id === +row.getAttribute('data-id'); })[0]; if (!k) { return; }
+    if (e.target.closest('[data-edit]')) { form(k); }
+    if (e.target.closest('[data-log]')) { history(k); }
+    if (e.target.closest('[data-pause]')) {
+      var on = k.status === 'paused';
+      if (!on && !confirm('Pause "' + k.name + '"? Their software stops working until you turn it on again.')) { return; }
+      api.post('apikeys.set_active', { id: k.id, active: on }).then(function (r) { replace(r.item); flash(on ? 'Key turned on.' : 'Key paused. It does not work now.'); }, fail);
+    }
+    if (e.target.closest('[data-del]')) {
+      if (!confirm('Delete "' + k.name + '" for ever? Their software stops working at once. This cannot be undone.')) { return; }
+      api.post('apikeys.delete', { id: k.id }).then(function () { D.keys = D.keys.filter(function (x) { return x.id !== k.id; }); paint(); flash('Key deleted.'); }, fail);
+    }
+  });
+  function replace(item) { D.keys = D.keys.map(function (x) { return x.id === item.id ? item : x; }); paint(); }
+
+  /* ---------- panel ---------- */
+  function openPanel(html) {
+    lastFocus = document.activeElement;
+    $('box').innerHTML = html; $('ov').classList.add('on'); document.body.style.overflow = 'hidden';
+    var f = $('box').querySelector('input:not([type=checkbox]),button'); if (f) { f.focus(); }
+  }
+  function closePanel() { $('ov').classList.remove('on'); document.body.style.overflow = ''; $('box').innerHTML = ''; if (lastFocus && lastFocus.focus) { lastFocus.focus(); } }
+  $('ov').addEventListener('click', function (e) { if (e.target === $('ov') || e.target.closest('[data-close]')) { closePanel(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('ov').classList.contains('on')) { closePanel(); } });
+
+  function form(k) {
+    var edit = !!k, sc = edit ? k.scopes : [];
+    openPanel('<h2 id="ovTitle">' + (edit ? 'Edit access: ' + esc(k.name) : 'Create API key') + '</h2>' +
+      '<label class="ak-f"><span>Who is this key for?</span><input class="adm-inp" id="fName" maxlength="100" placeholder="e.g. Shiprocket, Tally ERP, Marketing agency" value="' + esc(edit ? k.name : '') + '"></label>' +
+      '<div class="ak-row" style="margin-bottom:6px"><b style="font-size:13px">What may this key do?</b><span><button class="adm-btn sm" type="button" id="all">Tick all</button> <button class="adm-btn sm" type="button" id="none">Clear</button></span></div>' +
+      '<div class="ak-scopes">' + D.scopes.map(function (s) {
+        var on = sc.indexOf(s.key) !== -1;
+        return '<label class="ak-sc' + (on ? ' on' : '') + '"><input type="checkbox" value="' + esc(s.key) + '"' + (on ? ' checked' : '') + '><span><b>' + esc(s.label) + ' <code>' + esc(s.key) + '</code></b><small>' + esc(s.about) + '</small></span></label>';
+      }).join('') + '</div>' +
+      '<label class="ak-f"><span>Stops working</span><select class="adm-inp" id="fDays">' + (edit ? '<option value="keep" selected>Keep as it is (' + (k.expires_at ? esc(when(k.expires_at)) : 'never') + ')</option>' : '') +
+        DAYS.map(function (d) { return '<option value="' + d[0] + '">' + d[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label class="ak-f"><span>Calls per minute (safety limit)</span><select class="adm-inp" id="fRate">' + [60, 120, 300, 600, 1000].map(function (n) { var cur = edit ? (k.rate || 120) : 120; return '<option value="' + n + '"' + (n === cur ? ' selected' : '') + '>' + n + (n === 120 ? ' (normal)' : n === 600 ? ' (many users on one key, e.g. HRMS)' : '') + '</option>'; }).join('') + '</select></label>' +
+      '<label class="ak-f"><span>Note (only you see it)</span><input class="adm-inp" id="fNote" maxlength="500" placeholder="e.g. Given to Rahul for order sync" value="' + esc(edit ? k.note : '') + '"></label>' +
+      '<div class="ak-btns"><button class="adm-btn" type="button" data-close>Cancel</button><button class="adm-btn primary" type="button" id="fSave">' + (edit ? 'Save' : 'Create key') + '</button></div>');
+    var box = $('box');
+    function sync() { box.querySelectorAll('.ak-sc').forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); }); }
+    box.querySelector('.ak-scopes').addEventListener('change', sync);
+    $('all').onclick = function () { box.querySelectorAll('.ak-sc input').forEach(function (i) { i.checked = true; }); sync(); };
+    $('none').onclick = function () { box.querySelectorAll('.ak-sc input').forEach(function (i) { i.checked = false; }); sync(); };
+    $('fSave').onclick = function () {
+      var body = { name: $('fName').value.trim(), note: $('fNote').value.trim(), days: $('fDays').value, rate: +$('fRate').value,
+        scopes: [].map.call(box.querySelectorAll('.ak-sc input:checked'), function (i) { return i.value; }) };
+      if (!body.name) { $('fName').focus(); alert('Write who this key is for.'); return; }
+      if (!body.scopes.length) { alert('Tick at least one thing this key may do.'); return; }
+      if (edit) { body.id = k.id; }
+      this.disabled = true; var btn = this;
+      api.post(edit ? 'apikeys.update' : 'apikeys.create', body).then(function (r) {
+        if (edit) { replace(r.item); closePanel(); flash('Saved. The new access works at once.'); return; }
+        D.keys.unshift(r.item); paint(); showNew(r.key, r.item);
+      }, function (e) { btn.disabled = false; alert(e && e.message ? e.message : 'Something went wrong.'); });
+    };
+  }
+
+  function showNew(key, item) {
+    openPanel('<h2 id="ovTitle">Key created: ' + esc(item.name) + '</h2>' +
+      '<div class="ak-new"><span class="ak-warn">⚠ Copy this key now and send it to them safely. For your safety it is shown only once.</span>' +
+      '<code class="ak-code" id="newKey">' + esc(key) + '</code>' +
+      '<button class="adm-btn primary" type="button" id="copyKey">Copy key</button></div>' +
+      '<p class="adm-muted">API address: <code>' + esc(D.base) + '</code><br>If the key is lost, delete it and create a new one.</p>' +
+      '<div class="ak-btns"><button class="adm-btn" type="button" data-close>Done</button></div>');
+    $('copyKey').onclick = function () { copy(key, this); };
+  }
+
+  function history(k) {
+    openPanel('<h2 id="ovTitle">History: ' + esc(k.name) + '</h2><p class="adm-muted">The last 100 calls (kept 30 days).</p><div class="ak-tabwrap" id="logBox">Loading…</div>' +
+      '<div class="ak-btns"><button class="adm-btn" type="button" data-close>Close</button></div>');
+    api.get('apikeys.log', { id: k.id }).then(function (r) {
+      $('logBox').innerHTML = r.rows.length ? '<table class="ak-tab"><thead><tr><th>When</th><th>Call</th><th>Result</th><th>From</th></tr></thead><tbody>' + r.rows.map(function (x) {
+        return '<tr><td>' + esc(when(x.at)) + '</td><td class="p">' + esc(x.method + ' ' + x.path) + '</td><td class="' + (x.status < 300 ? 'good' : 'bad') + '">' + x.status + '</td><td>' + esc(x.ip) + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<p class="adm-muted">Not used yet.</p>';
+    }, function (e) { $('logBox').textContent = e.message || 'Could not load.'; });
+  }
+
+  /* ---------- help ---------- */
+  function paintHelp() {
+    $('eps').innerHTML = EPS.map(function (e) { return '<tr><td>' + e[0] + ' ' + esc(D.base + e[1]) + '</td><td>' + esc(e[3]) + '</td><td><span class="ak-chip' + (/^(write|create)_/.test(e[2]) ? ' w' : '') + '">' + esc(e[2]) + '</span></td></tr>'; }).join('');
+    $('example').textContent = 'curl ' + D.base + '/orders?limit=10 \\\n  -H "Authorization: Bearer tmph_YOUR_KEY"\n\n' +
+      'curl -X PATCH ' + D.base + '/variants/123 \\\n  -H "Authorization: Bearer tmph_YOUR_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"inventory_qty": 25}\'\n\n' +
+      'Create an order (needs "Orders: create"):\n' +
+      'curl -X POST ' + D.base + '/orders \\\n  -H "Authorization: Bearer tmph_YOUR_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'' + JSON.stringify(ORDER_EXAMPLE, null, 2) + '\'\n\n' +
+      'payment.method: cod | paid (send amount_received) | pending | link (link_type full / advance, link_hours 24 / 48 / 72 / 168)\n' +
+      'discount: {"code":"DIWALI10"} or {"amount":100} or {"percent":10}  (above Rs. 500 only the owner can give, in the admin)\n' +
+      'reference: your own order id. Sending the same reference again never makes a second order.\n' +
+      'Prices always come from your catalogue. Try it first with POST /orders/preview.\n\n' +
+      'Answer: {"ok":true,"data":{...}}  or  {"ok":false,"error":"..."}';
+  }
+
+  $('add').addEventListener('click', function () { form(null); });
+  $('copyBase').addEventListener('click', function () { copy(D.base, this); });
+  $('copyEx').addEventListener('click', function () { copy($('example').textContent, this); });
+  api.get('apikeys.list').then(function (r) { D = r; paint(); paintHelp(); }, fail);
+});
+</script>
+</body>
+</html>

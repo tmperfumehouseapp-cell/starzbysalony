@@ -1,0 +1,14 @@
+# Never commit: passwords, keys, server-made data (different on every server)
+admin-app/backend/config/config.php
+admin-app/config/
+.env
+*.env
+*.pem
+*.key
+admin-app/uploads/
+admin-app/cdn/
+admin-app/backend/storage/
+admin-app/admin_backup_*/
+*.sql.gz
+*.zip
+*.tar.gz

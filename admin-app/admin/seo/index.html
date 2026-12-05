@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E0E10">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>SEO Center - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="../assets/seo.css?v=20261254">
+</head>
+<body class="adm pending" data-nav="marketing.seo">
+<main class="adm-main seo">
+  <div class="seo-head">
+    <div><h1>SEO Center</h1><p class="seo-sub">Google, ChatGPT &amp; AI answers: your numbers, today's work and a full check, in one place.</p></div>
+    <span class="seo-sp"></span>
+    <button type="button" class="seo-btn primary" id="diag-run">🩺 Diagnose</button>
+  </div>
+  <div class="adm-flash" id="err" style="display:none"></div>
+  <div class="adm-tabs" role="tablist">
+    <button type="button" class="adm-tab on" data-tab="tasks">Today's tasks <span class="seo-pill" id="t-count"></span></button>
+    <button type="button" class="adm-tab" data-tab="google">Google</button>
+    <button type="button" class="adm-tab" data-tab="dash">Dashboard</button>
+    <button type="button" class="adm-tab" data-tab="diag">Diagnose</button>
+    <button type="button" class="adm-tab" data-tab="redirects">Redirects <span class="seo-pill" id="r-count"></span></button>
+  </div>
+
+  <section class="adm-pane on" data-pane="tasks">
+    <div class="seo-progress card"><div><b id="t-done-today">0</b> done today · <b id="t-done-week">0</b> this week · <b id="t-open">0</b> open in total</div><div class="seo-bar"><i id="t-bar"></i></div>
+      <p class="seo-help">Each day the shop picks the most useful tasks (best sellers and most-visited pages first). Tap <b>Copy prompt for Claude</b>, paste it in the Claude chat, put Claude's answer where <b>Open to fix</b> takes you, then tap <b>Done</b>. A task closes by itself when the shop sees it is fixed.</p></div>
+    <div id="today"></div>
+    <h3 class="seo-h3">All open tasks <small id="open-n"></small></h3>
+    <div class="seo-chips" id="kinds"></div>
+    <div id="open"></div>
+    <button type="button" class="seo-btn" id="more" hidden>Show more</button>
+    <h3 class="seo-h3">Done recently</h3>
+    <div id="done"></div>
+  </section>
+
+  <section class="adm-pane" data-pane="google">
+    <div id="g-body"><div class="card seo-empty">Loading Google numbers...</div></div>
+  </section>
+
+  <section class="adm-pane" data-pane="dash">
+    <div class="seo-seg" id="range"><button type="button" data-r="7d">7 days</button><button type="button" data-r="30d" class="on">30 days</button><button type="button" data-r="90d">90 days</button></div>
+    <div class="seo-kpis" id="kpis"></div>
+    <div class="seo-grid">
+      <section class="card"><h3>Products: most clicked</h3><div id="d-products"></div></section>
+      <section class="card"><h3>Where customers stop</h3><div id="d-funnel"></div></section>
+      <section class="card"><h3>Most searched</h3><div id="d-search"></div></section>
+      <section class="card"><h3>Searched, nothing found</h3><div id="d-nores"></div></section>
+      <section class="card"><h3>WhatsApp buttons</h3><div id="d-wa"></div></section>
+      <section class="card"><h3>Banners &amp; pictures</h3><div id="d-banners"></div></section>
+      <section class="card"><h3>Where visitors come from</h3><div id="d-sources"></div></section>
+      <section class="card"><h3>Broken links &amp; slow pages</h3><div id="d-problems"></div></section>
+    </div>
+    <p class="seo-help">The owner sees every detail in Analytics. Google search words are in the <b>Google</b> tab.</p>
+  </section>
+
+  <section class="adm-pane" data-pane="redirects">
+    <div class="card"><div class="seo-head" style="margin:0"><div><h3 style="margin:0">Broken links visitors opened <small class="seo-sub" id="r-sub"></small></h3>
+      <p class="seo-help">Each old address gets a suggested new page. Change it if you like, then <b>Save</b>. "Temporary" (302) is used when there is no real match.</p></div><span class="seo-sp"></span>
+      <button type="button" class="seo-btn primary" id="r-auto">Save all good matches</button></div>
+      <div id="r-broken"></div></div>
+    <div class="card"><h3 style="margin:0 0 8px">Add a redirect</h3>
+      <div class="seo-form"><input class="adm-inp" id="r-from" placeholder="Old address, e.g. /products/old-name"><input class="adm-inp" id="r-to" placeholder="New page, e.g. /products/new-name">
+      <select class="adm-inp" id="r-code"><option value="301">Permanent (301)</option><option value="302">Temporary (302)</option></select><button type="button" class="seo-btn primary" id="r-add">Save</button></div></div>
+    <div class="card"><div class="seo-head" style="margin:0 0 8px"><h3 style="margin:0">Saved redirects <small class="seo-sub" id="r-n"></small></h3><span class="seo-sp"></span><input class="adm-inp" id="r-q" placeholder="Search" style="max-width:220px"></div>
+      <div id="r-list"></div></div>
+  </section>
+
+  <section class="adm-pane" data-pane="diag">
+    <div id="diag"><div class="card seo-empty">Tap <b>🩺 Diagnose</b> to check the whole shop: titles, descriptions, photos, collections, broken links, searches, speed. Takes a few seconds.</div></div>
+  </section>
+</main>
+<div class="seo-toast" id="toast" hidden></div>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/seo-google.js?v=20261254"></script>
+<script src="../assets/seo.js?v=20261254"></script>
+</body>
+</html>

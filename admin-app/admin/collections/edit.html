@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<title>Collection - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="../assets/list-tools.css?v=20261274">
+</head>
+<body class="adm pending" data-nav="products.collections">
+<main class="adm-main">
+    <div class="adm-flash info" id="demo-note" style="display:none">Sample data: open this page from your server (or Live Server) to see your real collection.</div>
+    <div class="adm-flash" id="err" style="display:none;background:color-mix(in srgb,#fee4e2 var(--tint),var(--surface));color:color-mix(in srgb,#7a1b12 var(--tx),#fff)"></div>
+    <div class="adm-head">
+      <a class="adm-back" href="index.html" aria-label="Back">&larr;</a>
+      <h1 id="c-title">Collection</h1><span class="adm-badge" id="c-badge" style="display:none"></span><span class="adm-sp"></span>
+      <button class="adm-btn" type="button" id="delItem" data-kind="collection" hidden style="color:var(--bad)">Delete</button>
+      <button class="adm-btn primary" type="button" data-save data-real id="save-top">Save order</button>
+    </div>
+    <div class="adm-savebar"><span>Unsaved changes</span><span class="adm-sp"></span><button class="adm-btn sm" type="button" data-discard>Discard</button><button class="adm-btn sm primary" type="button" data-save data-real style="background:var(--surface);color:var(--text);border-color:var(--surface)">Save order</button></div>
+    <div data-track>
+    <div class="adm-tabs">
+      <button class="adm-tab on" type="button" data-tab="pane-products">Products (<span id="count">0</span>)</button>
+      <button class="adm-tab" type="button" data-tab="pane-details">Details</button>
+      <button class="adm-tab" type="button" data-tab="pane-seo">SEO</button>
+      <button class="adm-tab" type="button" data-tab="pane-rules">Rules</button>
+    </div>
+
+    <div id="pane-products" class="adm-pane on">
+      <div class="adm-card">
+        <div class="adm-toolbar">
+          <input class="adm-inp" id="pfilter" type="search" placeholder="Find in this collection">
+          <span class="adm-sp"></span>
+        </div>
+        <div class="adm-help" style="margin:0 0 10px">Drag a product to a new position. Hover a product for: move to top, move to bottom, remove from collection. Then press Save order.</div>
+        <div class="adm-pgrid" id="pgrid"></div>
+        <div class="adm-muted" id="empty" style="display:none;padding:20px;text-align:center">No products in this collection.</div>
+      </div>
+    </div>
+
+    <div id="pane-details" class="adm-pane">
+      <div class="adm-card">
+        <div class="adm-help" style="margin:0 0 10px">View only for now. Editing these details comes in the next step.</div>
+        <div class="adm-lab" style="margin-top:0">Title</div><input class="adm-inp" id="d-title" readonly>
+        <div class="adm-lab">Description (HTML)</div><textarea class="adm-inp" id="d-desc" rows="6" readonly></textarea>
+        <div class="adm-lab">URL handle</div><input class="adm-inp" id="d-handle" readonly>
+        <div class="adm-lab">Collection image</div><div id="d-image"></div>
+        <div class="adm-lab">Theme template</div><input class="adm-inp" id="d-template" readonly>
+        <div class="adm-lab">Status</div><input class="adm-inp" id="d-status" readonly>
+      </div>
+    </div>
+
+    <div id="pane-seo" class="adm-pane">
+      <div class="adm-card">
+        <div class="adm-lab" style="margin-top:0">Page title</div><input class="adm-inp" id="s-title" readonly>
+        <div class="adm-lab">Meta description</div><textarea class="adm-inp" id="s-desc" rows="3" readonly></textarea>
+      </div>
+    </div>
+
+    <div id="pane-rules" class="adm-pane">
+      <div class="adm-card">
+        <h3>Collection type</h3>
+        <div id="r-type"></div>
+        <div class="adm-help">Collections from Shopify are copied with their exact product lists. Smart-collection rules are not copied yet, so every imported collection is a fixed list.</div>
+      </div>
+    </div>
+    </div>
+  </main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script src="../assets/modal.js?v=20261141"></script>
+<script src="../assets/delete-item.js?v=20261226"></script>
+<script>
+document.addEventListener('tm:ready', function (ev) {
+  var $ = function (id) { return document.getElementById(id); };
+  var inr = new Intl.NumberFormat('en-IN');
+  var grid = $('pgrid');
+  var colId = 0;
+
+  function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+  function money(a, b) { return a === b ? '₹' + inr.format(a) : '₹' + inr.format(a) + '+'; }
+
+  function card(p, n) {
+    var img = p.thumb
+      ? '<img class="im" src="' + esc(api.asset(p.thumb)) + '" alt="" loading="lazy" draggable="false" style="width:100%;object-fit:cover;display:block">'
+      : '<div class="im g' + (1 + p.id % 6) + '"></div>';
+    return '<div class="adm-pc" draggable="true" data-id="' + p.id + '"><span class="pos">' + n + '</span>' +
+      '<div class="tools"><span data-act="top" title="Move to top">&#8613;</span><span data-act="bottom" title="Move to bottom">&#8615;</span><span data-act="remove" title="Remove from collection">×</span></div>' +
+      img + '<div class="t">' + esc(p.title) + (p.status !== 'active' ? ' <small class="adm-muted">(' + esc(p.status) + ')</small>' : '') + '</div><div class="p">' + money(p.priceMin, p.priceMax) + '</div></div>';
+  }
+
+  function fill(d) {
+    var c = d.collection;
+    $('c-title').textContent = c.title;
+    var b = $('c-badge'); b.style.display = ''; b.className = 'adm-badge ' + (c.published ? 'ok' : 'gray'); b.textContent = c.published ? 'Published' : 'Hidden';
+    document.title = c.title + ' - TM Admin';
+    grid.innerHTML = d.products.map(function (p, i) { return card(p, i + 1); }).join('');
+    $('count').textContent = d.products.length;
+    $('empty').style.display = d.products.length ? 'none' : 'block';
+    $('d-title').value = c.title; $('d-desc').value = c.description; $('d-handle').value = c.handle;
+    $('d-template').value = c.template || 'Default'; $('d-status').value = c.published ? 'Published' : 'Hidden';
+    $('d-image').innerHTML = c.image ? '<img src="' + esc(api.asset(c.image)) + '" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:8px">' : '<span class="adm-muted">No image</span>';
+    $('s-title').value = c.seoTitle; $('s-desc').value = c.seoDescription;
+    $('r-type').innerHTML = '<span class="adm-badge">' + (c.type === 'smart' ? 'Smart' : 'Manual') + '</span> &nbsp; Sort order: <b>' + esc(c.sortOrder.replace('_', ' ')) + '</b>';
+  }
+
+  if (ev.detail.demo) {
+    $('demo-note').style.display = 'block';
+    fill({ collection: { title: 'Best Sellers', published: true, description: '', handle: 'best-sellers', template: '', image: null, seoTitle: '', seoDescription: '', type: 'manual', sortOrder: 'manual' },
+           products: [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return { id: i, title: 'Sample product ' + i, status: 'active', priceMin: 499 + i * 45, priceMax: 499 + i * 45, thumb: null }; }) });
+    return;
+  }
+
+  colId = parseInt(new URLSearchParams(location.search).get('id'), 10) || 0;
+  if (!colId) { location.replace('index.html'); return; }
+
+  api.get('collections.get', { id: colId }).then(fill, function (e) {
+    var er = $('err'); er.textContent = e.message; er.style.display = 'block';
+  });
+
+  function saveOrder() {
+    var ids = Array.prototype.map.call(grid.querySelectorAll('.adm-pc'), function (c) { return parseInt(c.getAttribute('data-id'), 10); });
+    var btns = document.querySelectorAll('[data-save]');
+    btns.forEach(function (b) { b.disabled = true; });
+    api.post('collections.save_products', { id: colId, ids: ids }).then(function (r) {
+      window.TMAdmin.setDirty(false);
+      window.TMAdmin.toast('Saved. ' + r.saved + ' products in order' + (r.removed ? ', ' + r.removed + ' removed.' : '.'));
+    }, function (e) {
+      window.TMAdmin.toast('Not saved: ' + e.message);
+    }).then(function () { btns.forEach(function (b) { b.disabled = false; }); });
+  }
+  document.querySelectorAll('[data-save]').forEach(function (b) { b.addEventListener('click', saveOrder); });
+});
+</script>
+</body>
+</html>

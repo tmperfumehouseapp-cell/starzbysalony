@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Speed - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .od-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .od-head h1{margin:0}
+  .od-card{background:var(--surface);border-radius:12px;padding:16px 18px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+  .od-card h3{margin:0 0 10px;font-size:14px}
+  .od-in{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--text)}
+  .od-in:focus{outline:2px solid var(--focus);outline-offset:-1px}
+  .od-btn{display:inline-block;padding:8px 14px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);font:inherit;font-weight:600;cursor:pointer;color:var(--text)}
+  .od-btn:hover{background:var(--surface-2)}
+  .od-btn.primary{background:var(--brand-btn);border-color:var(--brand-btn);color:#fff}
+  .od-btn.primary:hover{background:var(--brand-btn-hover)}
+  .od-btn:disabled{opacity:.5;cursor:not-allowed}
+  .od-flash{border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:13px;display:none}
+  .od-flash.on{display:block}
+  .od-flash.err{background:color-mix(in srgb,#fde2e2 var(--tint),var(--surface));color:color-mix(in srgb,#8a1f1f var(--tx),#fff)}
+  .od-flash.ok{background:color-mix(in srgb,#d4f0dd var(--tint),var(--surface));color:color-mix(in srgb,#0d5c2a var(--tx),#fff)}
+  .sp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:760px}
+  .sp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .sp-stat{background:var(--surface-2);border-radius:10px;padding:12px 14px}
+  .sp-stat b{display:block;font-size:22px}
+  .sp-stat span{font-size:12px;color:var(--text-2)}
+  .sp-sw{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .sp-sw:last-of-type{border-bottom:0}
+  .sp-sw input{margin-top:3px;width:18px;height:18px;flex:none}
+  .sp-help{color:var(--text-2);font-size:12px;margin-top:2px;line-height:1.4}
+  .sp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .sp-out{background:#111;color:#d7f7df;border-radius:10px;padding:12px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin-top:12px;max-height:240px;overflow:auto}
+  .sp-note{background:color-mix(in srgb,#fff4e5 var(--tint),var(--surface));border:1px solid color-mix(in srgb,#f1c27d var(--tintb),var(--surface));border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+</style>
+</head>
+<body class="adm pending" data-nav="store.speed">
+<main class="adm-main">
+  <div class="od-head"><h1>Speed</h1><span class="adm-sp" style="flex:1"></span><button class="od-btn primary" id="save" type="button">Save</button></div>
+  <div class="od-flash" id="flash" role="alert"></div>
+  <div class="sp-out" id="diag" hidden style="margin:0 0 14px;max-width:760px"></div>
+
+  <div class="sp-grid">
+    <div class="od-card">
+      <h3>Saved on your server</h3>
+      <div class="sp-stats">
+        <div class="sp-stat"><b id="n_sheets">-</b><span>Font styles</span></div>
+        <div class="sp-stat"><b id="n_fonts">-</b><span>Font files</span></div>
+        <div class="sp-stat"><b id="n_pics">-</b><span>Pictures</span></div>
+      </div>
+      <div class="sp-help" style="margin-top:10px">Fonts and pictures are served from your own server instead of Google and Shopify. Click the button after you change the theme or add pictures.</div>
+      <div class="sp-row"><button class="od-btn" id="warm" type="button">Save all fonts and pictures now</button><span class="sp-help" id="warmHint">Can take 1 to 2 minutes. Keep this page open.</span></div>
+      <div class="sp-out" id="out" hidden></div>
+    </div>
+
+    <div class="od-card">
+      <h3>Speed switches</h3>
+      <label class="sp-sw"><input type="checkbox" id="strip_gokwik"><span><b>Remove GoKwik scripts</b><div class="sp-help">Your own checkout replaces GoKwik, so its scripts are not loaded.</div></span></label>
+      <label class="sp-sw"><input type="checkbox" id="lean_filters"><span><b>Short filter lists</b><div class="sp-help">Long filter lists show the first 24 values and a "Show all" button. The page becomes much smaller.</div></span></label>
+      <label class="sp-sw"><input type="checkbox" id="local_fonts"><span><b>Fonts from your server</b><div class="sp-help">Used only after a font is saved here. Until then the page uses Google as before.</div></span></label>
+      <label class="sp-sw"><input type="checkbox" id="local_images"><span><b>Pictures from your server</b><div class="sp-help">Shopify pictures are saved here, resized and sent as WebP. Used only after a picture is saved.</div></span></label>
+      <label class="sp-sw"><input type="checkbox" id="cart_cache"><span><b>Fast pages for visitors with a cart</b><div class="sp-help">They get the saved page too. The cart count in the header is filled in by a small script.</div></span></label>
+      <label class="sp-sw"><input type="checkbox" id="prerender"><span><b>Open next page in the background</b><div class="sp-help">Chrome opens the page a visitor is likely to click next. Faster, but uses more data. Keep it off until you have tested.</div></span></label>
+    </div>
+
+    <div class="od-card">
+      <h3>How long pages are kept</h3>
+      <label class="sp-help" for="s_maxage" style="display:block;margin-bottom:4px">Seconds Varnish may keep a page</label>
+      <input class="od-in" id="s_maxage" type="number" min="60" max="86400" step="60" style="max-width:200px">
+      <div class="sp-help">Changes you make in the admin clear saved pages at once. This is only a safety limit. 900 = 15 minutes.</div>
+      <div class="sp-note">Saving any switch clears all saved pages. The first visitor after that sees a slightly slower page.</div>
+    </div>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); }, flashT = null;
+  var KEYS = ['strip_gokwik', 'lean_filters', 'local_fonts', 'local_images', 'cart_cache', 'prerender'];
+  function flash(msg, kind) { var f = $('flash'); f.textContent = msg; f.className = 'od-flash on ' + (kind || 'ok'); clearTimeout(flashT); flashT = setTimeout(function () { f.className = 'od-flash'; }, kind === 'err' ? 8000 : 3500); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  // When the server answers with something that is not data, show what it really said (so the cause can be read, not guessed).
+  function probe() {
+    var live = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && location.port === '5500';
+    var ep = window.TM_API || (live ? 'https://shopifyclone.fourpirates.space/backend/api.php' : '/backend/api.php');
+    var cross = /^https?:\/\//i.test(ep) && ep.indexOf(location.origin + '/') !== 0;
+    return fetch(ep + '?a=speed.get', { credentials: cross ? 'include' : 'same-origin' }).then(function (r) {
+      return r.text().then(function (t) { return 'HTTP ' + r.status + ' - the server said:\n' + t.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 900); });
+    }).catch(function () { return 'Could not reach the server.'; });
+  }
+  function diag(e) {
+    if (!e || !/unexpected reply/.test(e.message || '')) { return; }
+    probe().then(function (t) { var d = $('diag'); d.hidden = false; d.textContent = t + '\n\nSend a screenshot of this box.'; });
+  }
+  function fail(e) {
+    diag(e);
+    flash(e && e.message ? e.message : 'Something went wrong.', 'err');
+  }
+  function stats(s) { $('n_sheets').textContent = s.font_sheets; $('n_fonts').textContent = s.font_files; $('n_pics').textContent = s.pictures; }
+  function fill(r) {
+    KEYS.forEach(function (k) { $(k).checked = r.switches[k] === '1'; });
+    $('s_maxage').value = r.switches.s_maxage;
+    stats(r.stats);
+  }
+  $('save').addEventListener('click', function () {
+    var b = this, body = { s_maxage: +$('s_maxage').value }; b.disabled = true;
+    KEYS.forEach(function (k) { body[k] = $(k).checked ? 1 : 0; });
+    api.post('speed.save', body).then(function (r) { fill(r); flash('Saved. It is live right away.'); }, fail).then(function () { b.disabled = false; });
+  });
+  $('warm').addEventListener('click', function () {
+    var b = this, out = $('out'); b.disabled = true; b.textContent = 'Working...';
+    out.hidden = false; out.textContent = 'Saving fonts and pictures. Please wait...';
+    api.post('speed.warm', {}).then(function (r) { out.textContent = r.report; stats(r.stats); flash('Done.'); }, function (e) {
+      diag(e);
+      out.textContent = (e && e.message ? e.message : 'It took too long to answer.') + '\nIt may still be running. Wait a minute, then click again to continue.';
+    }).then(function () { b.disabled = false; b.textContent = 'Save all fonts and pictures now'; });
+  });
+  api.get('speed.get').then(fill, fail);
+});
+</script>
+</body>
+</html>

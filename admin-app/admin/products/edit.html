@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<title>Product - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="../assets/list-tools.css?v=20261274">
+<link rel="stylesheet" href="../assets/ref-picker.css?v=20261158">
+<style>
+  .pv-ro{background:var(--surface-2);color:var(--text)}
+  .mf{display:grid;grid-template-columns:minmax(120px,30%) minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+  .mf:first-child{border-top:0}
+  .mf .l{font-size:13px;font-weight:600;color:var(--text);word-break:break-word}
+  .mf .l code{display:block;font-weight:400;font-size:11px;color:var(--text-3);font-family:ui-monospace,Consolas,monospace;margin-top:2px}
+  .mf .l .ty{display:block;font-weight:400;font-size:11px;color:var(--text-3)}
+  .mf textarea.adm-inp{resize:vertical;min-height:64px}
+  .mf textarea.js{font-family:ui-monospace,Consolas,monospace;font-size:12px;min-height:110px}
+  .mf .ro{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--text-2);word-break:break-word}
+  .mf .ro img{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--line-2);margin:0 6px 6px 0;vertical-align:middle}
+  .mf .ro small{display:block;color:var(--text-3);margin-top:4px;font-size:11px}
+  .mf .rm{border:0;background:none;color:color-mix(in srgb,#b42318 var(--tx),#fff);cursor:pointer;font-size:12px;padding:6px 4px}
+  .mf .rm:hover{text-decoration:underline}
+  .mf.mt .l{color:var(--text-2);font-weight:500}
+  .mf .mt-tag{display:inline-block;font-size:11px;color:var(--text-3);padding:6px 2px}
+  .mf.gone .l,.mf.gone .c{opacity:.45;text-decoration:line-through}
+  .mf .undo{font-size:12px;color:var(--text-2)}
+  .mf.chg .l::after{content:'edited';display:inline-block;margin-left:6px;font-size:10px;font-weight:600;color:color-mix(in srgb,#8a5a00 var(--tx),#fff);background:color-mix(in srgb,#fff1cc var(--tint),var(--surface));border-radius:8px;padding:0 6px;vertical-align:middle}
+  .mf-chips{display:flex;flex-wrap:wrap;gap:6px;border:1px solid var(--line-2);border-radius:8px;padding:6px;background:var(--surface);min-height:40px;align-items:center}
+  .mf-chips input{border:0;outline:0;flex:1;min-width:120px;font:inherit;font-size:13px;padding:4px}
+  .mf-add{display:grid;grid-template-columns:minmax(0,1fr) 200px auto;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  @media (max-width:700px){.mf{grid-template-columns:1fr}.mf-add{grid-template-columns:1fr}}
+  .adm-m{background-color:var(--surface-2)}
+  .adm-m.sel{outline:3px solid #005bd3;outline-offset:1px}
+  .adm-m .x{display:block;opacity:0;transition:opacity .12s}
+  .adm-m:hover .x,.adm-m.sel .x{opacity:1}
+  .pv-add{aspect-ratio:1;border:2px dashed var(--line-2);border-radius:10px;display:grid;place-items:center;text-align:center;color:var(--text-2);font-size:12px;cursor:pointer;background:var(--surface-2);padding:6px}
+  .pv-add:hover,.pv-drop .pv-add{border-color:#005bd3;color:color-mix(in srgb,#005bd3 var(--tx),#fff);background:var(--surface-2)}
+  .pv-add b{display:block;font-size:22px;line-height:1}
+  .pv-add.busy{cursor:progress;opacity:.6}
+  .pv-med{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .pv-med img{width:120px;height:120px;object-fit:cover;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2)}
+  .pv-med .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .pv-err{color:color-mix(in srgb,#b42318 var(--tx),#fff)}
+  @media (max-width:700px){.pv-med{grid-template-columns:1fr}}
+  .adm-editor img{max-width:100%;height:auto}
+  .adm-editor{max-height:460px;overflow:auto}
+  .pv-count{font-size:12px;color:var(--text-2);margin-top:3px}
+  .pv-count.bad{color:color-mix(in srgb,#b42318 var(--tx),#fff)}
+  .pv-hint{font-size:12px;color:var(--text-2);margin-top:4px}
+  .pv-later{font-size:12px;color:var(--text-2);font-weight:400;margin-left:6px}
+  .pv-v{width:100%;min-width:84px;padding:7px 8px;border:1px solid var(--line-2);border-radius:8px;font:inherit;font-size:14px;background:var(--surface)}
+  .pv-v:focus{outline:0;border-color:#111;box-shadow:0 0 0 2px rgba(0,0,0,.08)}
+  .pv-v.chg{background:color-mix(in srgb,#fff8e6 var(--tint),var(--surface));border-color:#e0a400}
+  .pv-v.sku{min-width:110px}
+  .vx-opts{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  .vx-opt{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+  .vx-opts > .adm-btn{align-self:flex-start}
+  .vx-none{margin:0}
+  .vx-cv{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;white-space:nowrap}
+  .vx-link{border:0;background:none;color:var(--text-2);text-decoration:underline;cursor:pointer;font:inherit;font-size:12px;padding:6px 4px}
+  .vx-del{color:color-mix(in srgb,#b42318 var(--tx),#fff)}
+  .vx-tw{overflow-x:auto}
+  .vx-t td,.vx-t th{white-space:nowrap}
+  .vx-t .vx-ov{font-weight:600;font-size:13px}
+  .vx-t tr.vx-new td{background:color-mix(in srgb,#e8f6ec var(--tint),var(--surface))}
+  .vx-pic{width:44px;height:44px;border:1px dashed var(--line-2);border-radius:8px;background:var(--surface);cursor:pointer;font-size:18px;color:var(--text-3);padding:0;overflow:hidden}
+  .vx-pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .vx-t td{position:relative}
+  .vx-pop{position:absolute;z-index:30;top:52px;left:0;width:248px;max-height:260px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+  .vx-pop button{width:52px;height:52px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer;background:none}
+  .vx-pop button.on{border-color:#111}
+  .vx-pop button img{width:100%;height:100%;object-fit:cover;display:block}
+  .vx-pop .vx-link{width:auto;height:auto}
+.vx-where{white-space:nowrap}
+.vx-ch{display:inline-block;border:1px solid var(--line-2);background:var(--surface);color:var(--text-3);border-radius:999px;padding:3px 9px;font:inherit;font-size:11.5px;font-weight:700;margin-right:4px;cursor:pointer;text-decoration:line-through}
+.vx-ch.on{background:color-mix(in srgb,#d3f5e2 var(--tint,100%),var(--surface));color:color-mix(in srgb,#0d5c3d var(--tx,100%),#fff);border-color:transparent;text-decoration:none}
+.vx-ch.mix{text-decoration:none;color:var(--text-2)}
+.vx-ch.fixed{cursor:default}
+  .vx-t tr.vx-grp td{background:var(--surface-2);border-top:1px solid var(--line-2)}
+  .vx-tg{border:0;background:none;font:inherit;font-weight:700;font-size:14px;color:inherit;cursor:pointer;padding:6px 2px}
+  .vx-tg small{font-weight:400;color:var(--text-2);font-size:12px;margin-left:4px}
+  .vx-ar{display:inline-block;width:14px;color:var(--text-2)}
+  .vx-t tr.vx-sub td:first-child{padding-left:22px}
+  .vx-x{border:0;background:none;font-size:20px;line-height:1;color:var(--text-3);cursor:pointer;padding:4px 6px}
+  .vx-x:hover{color:#b42318}
+  .vx-bulk{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .vx-bulk .adm-inp{max-width:130px}
+  .vx-skip{margin-top:10px;font-size:12px;color:var(--text-2)}
+  @media (max-width:640px){ .vx-opt{grid-template-columns:1fr} }
+  /* variants: fit the box on a computer, cards on a phone (owner, 30 Nov 2026: Stock and Shown on were cut off) */
+  .vx-tw{container-type:inline-size}
+  .vx-t td,.vx-t th{padding:8px 6px}
+  .vx-t .pv-v{min-width:0;width:84px}
+  .vx-t .pv-v.sku{min-width:0;width:118px}
+  .vx-t .pv-v[data-k="stock"]{width:72px}
+  .vx-where .vx-ch{display:block;margin:0 0 4px;text-align:center;min-width:70px}
+  .vx-where .vx-ch:last-child{margin-bottom:0}
+  .vx-vals .adm-chip{gap:2px;flex:0 0 auto}
+  .vx-vals .adm-chip .vx-cv{flex:0 0 auto;width:auto;height:auto;border-radius:0;line-height:1.4;font-size:12.5px;color:var(--text)}
+  .vx-vals .adm-chip > button:last-child{border:0;background:none;padding:0 4px;font-size:15px;line-height:1;color:var(--text-2);cursor:pointer}
+  .vx-vals .adm-chip > button:last-child:hover{color:#b42318}
+  @container (max-width:640px){
+    .vx-t thead{display:none}
+    .vx-t,.vx-t tbody{display:block;width:100%}
+    .vx-t tr{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 36px;gap:10px 10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+    .vx-t td{display:block;padding:0;border:0;white-space:normal;min-width:0}
+    .vx-t td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:600;color:var(--text-2);margin-bottom:4px}
+    .vx-t td:first-child{grid-column:1;grid-row:1}
+    .vx-t .vx-ov{grid-column:2/4;align-self:center}
+    .vx-t .vx-xc{grid-column:4;grid-row:1;text-align:right;align-self:center}
+    .vx-t td[data-l^="Price"],.vx-t td[data-l^="SKU"]{grid-column:1/3}
+    .vx-t td[data-l^="Compare"],.vx-t td[data-l^="Stock"]{grid-column:3/5}
+    .vx-t .vx-where{grid-column:1/5}
+    .vx-t .vx-where .vx-ch{display:inline-block;margin:0 6px 0 0;padding:6px 14px;font-size:12.5px}
+    .vx-t .vx-tot{font-size:14px;color:var(--text)}
+    .vx-t .vx-e{display:none}
+    .vx-t .pv-v,.vx-t .pv-v.sku,.vx-t .pv-v[data-k="stock"]{width:100%}
+    .vx-t tr.vx-sub td:first-child{padding-left:0}
+    .vx-t tr.vx-sub{padding-left:14px;border-left:3px solid var(--line-2)}
+  }
+  .pv-dup p{margin:0 0 10px}
+  .pv-dup ul{margin:0 0 12px 18px;padding:0;color:var(--text-2);font-size:13.5px;line-height:1.6}
+  .adm-chip button{border:0;background:none;cursor:pointer;width:18px;height:18px;border-radius:50%;line-height:16px;color:var(--text-2);font-size:14px;padding:0}
+  .adm-chip button:hover{background:#cfcfcf}
+</style>
+</head>
+<body class="adm pending" data-nav="products.all">
+<main class="adm-main">
+    <div class="adm-flash" id="err" style="display:none;background:color-mix(in srgb,#fee4e2 var(--tint),var(--surface));color:color-mix(in srgb,#7a1b12 var(--tx),#fff)"></div>
+    <div class="adm-head">
+      <a class="adm-back" href="index.html" aria-label="Back to products">&larr;</a>
+      <h1 id="p-title">Product</h1><span class="adm-badge" id="p-badge" style="display:none"></span><span class="adm-sp"></span>
+      <button class="adm-btn" type="button" id="dup" data-real>Duplicate</button>
+      <button class="adm-btn" type="button" id="delItem" data-kind="product" hidden style="color:var(--bad)">Delete</button>
+      <button class="adm-btn primary" type="button" data-save data-real>Save</button>
+    </div>
+    <div class="adm-savebar"><span>Unsaved changes</span><span class="adm-sp"></span><button class="adm-btn sm" type="button" data-discard>Discard</button><button class="adm-btn sm primary" type="button" data-save data-real style="background:var(--surface);color:var(--text);border-color:var(--surface)">Save</button></div>
+    <div class="adm-cols">
+      <div>
+        <div class="adm-card">
+          <div class="adm-lab" style="margin-top:0">Title</div>
+          <input class="adm-inp" id="title" maxlength="500" autocomplete="off">
+          <div class="adm-lab">Description</div>
+          <div class="adm-editor-tools">
+            <button type="button" data-cmd="bold">B</button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="underline"><u>U</u></button>
+            <button type="button" data-cmd="h2">H2</button><button type="button" data-cmd="insertUnorderedList">List</button><button type="button" data-cmd="link">Link</button>
+          </div>
+          <div class="adm-editor" id="desc" contenteditable="true"></div>
+        </div>
+
+        <div class="adm-card" id="media-card">
+          <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Media <small id="media-n"></small><span style="flex:1"></span><button class="adm-btn sm" type="button" id="sh-photos" style="display:none">Update photos from Shopify</button></h3>
+          <div class="adm-media" id="pmedia"></div>
+          <input type="file" id="media-file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+          <div class="pv-med" id="media-ed" hidden>
+            <img id="med-img" alt="">
+            <div>
+              <div class="adm-lab" style="margin-top:0">Picture description (alt text)</div>
+              <input class="adm-inp" id="med-alt" maxlength="500" autocomplete="off" placeholder="Describe the picture for people who cannot see it">
+              <div class="acts">
+                <button class="adm-btn sm" type="button" id="med-main">Make main picture</button>
+                <button class="adm-btn sm" type="button" id="med-del" style="color:color-mix(in srgb,#b42318 var(--tx),#fff)">Remove picture</button>
+              </div>
+            </div>
+          </div>
+          <div class="adm-help" id="media-help">Drag pictures to change the order. The first one is the main picture. Click a picture to edit its description or remove it. You can also drop picture files here. New pictures are added right away; order, descriptions and removals are saved with the Save button.</div>
+          <div class="adm-help" id="media-msg" role="status"></div>
+        </div>
+
+        <div class="adm-card">
+          <h3>Variants <span class="pv-later">Add options and values, change prices, SKU, stock or picture, then Save</span></h3>
+          <div id="vx"></div>
+        </div>
+
+        <div class="adm-card">
+          <h3>Metafields <small id="meta-n"></small></h3>
+          <input class="adm-inp" id="meta-q" type="search" placeholder="Find a field (for example notes, gender, hsn)" style="margin-bottom:6px">
+          <div id="meta-rows" style="max-height:640px;overflow:auto"></div>
+          <div class="mf-add">
+            <input class="adm-inp" id="mf-key" placeholder="New field name, like custom.notes" autocomplete="off" maxlength="170">
+            <select class="adm-inp" id="mf-type">
+              <option value="single_line_text_field">Text (one line)</option>
+              <option value="multi_line_text_field">Text (many lines)</option>
+              <option value="list.single_line_text_field">List of text</option>
+              <option value="number_integer">Whole number</option>
+              <option value="number_decimal">Decimal number</option>
+              <option value="boolean">Yes / No</option>
+              <option value="url">Link</option>
+              <option value="color">Colour</option>
+              <option value="date">Date</option>
+              <option value="json">JSON</option>
+              <option value="file_reference">File (picture, voice note, video)</option>
+              <option value="list.file_reference">List of files</option>
+              <option value="metaobject_reference">One entry</option>
+              <option value="list.metaobject_reference">Entries (e.g. perfume notes)</option>
+              <option value="list.product_reference">Products</option>
+            </select>
+            <button class="adm-btn" type="button" id="mf-add">Add field</button>
+          </div>
+          <div class="adm-help">All product fields are listed, like in Shopify. Empty ones are saved as soon as you fill them in. Field names and order come from Shopify (Settings &gt; Custom data &gt; Copy custom data from Shopify).</div>
+        </div>
+
+        <div class="adm-card">
+          <h3>Search engine listing</h3>
+          <div class="adm-seo"><div class="u" id="seo_pu"></div><div class="t" id="seo_pt"></div><div class="d" id="seo_pd"></div></div>
+          <div class="adm-lab">Page title</div><input class="adm-inp" id="seo_title" maxlength="500" autocomplete="off">
+          <div class="pv-count" id="seo_tc"></div>
+          <div class="adm-lab">Meta description</div><textarea class="adm-inp" id="seo_desc" rows="3" maxlength="5000"></textarea>
+          <div class="pv-count" id="seo_dc"></div>
+          <div class="adm-lab">URL handle</div><input class="adm-inp" id="seo_handle" maxlength="255" autocomplete="off">
+          <div class="pv-hint">Only small letters, numbers and dashes. If you change it, the old link keeps working (it redirects to the new one).</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="adm-card"><h3>Status</h3>
+          <select class="adm-inp" id="status"><option value="active">Active</option><option value="draft">Draft</option><option value="archived">Archived</option></select>
+        </div>
+
+        <div class="adm-card">
+          <h3>Collections <small id="col-n"></small></h3>
+          <input class="adm-inp" id="col-in" list="collist" placeholder="Search or add collection" autocomplete="off">
+          <datalist id="collist"></datalist>
+          <div class="adm-chips" id="cols"></div>
+        </div>
+
+        <div class="adm-card">
+          <h3>Tags <small id="tag-n"></small></h3>
+          <input class="adm-inp" id="tag-in" placeholder="Type a tag and press Enter" autocomplete="off">
+          <div class="adm-chips" id="tags"></div>
+        </div>
+
+        <div class="adm-card">
+          <h3>Product organization</h3>
+          <div class="adm-lab" style="margin-top:0">Type</div><input class="adm-inp" id="p-type" list="typelist" maxlength="255" autocomplete="off"><datalist id="typelist"></datalist>
+          <div class="adm-lab">Vendor</div><input class="adm-inp" id="p-vendor" list="vendorlist" maxlength="255" autocomplete="off"><datalist id="vendorlist"></datalist>
+          <div class="adm-lab">Theme template</div><select class="adm-inp" id="p-template"></select>
+        </div>
+
+        <div class="adm-card">
+          <h3>Related products <span class="pv-later">Editing comes in a later step</span></h3>
+          <div id="related"></div>
+        </div>
+
+        <div class="adm-card">
+          <h3>Complementary products <span class="pv-later">Editing comes in a later step</span></h3>
+          <div id="comp"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script src="../assets/ref-picker.js?v=20261121"></script>
+<script src="../assets/variants-editor.js?v=20261262"></script>
+<script src="../assets/modal.js?v=20261141"></script>
+<script src="../assets/delete-item.js?v=20261226"></script>
+<script>
+document.addEventListener('tm:ready', function (ev) {
+  var $ = function (id) { return document.getElementById(id); };
+  var inr = new Intl.NumberFormat('en-IN');
+  var state = { id: 0, version: '', tags: [], cols: [], media: [], sel: -1, mf: [], busy: 0, choices: { collections: [] }, demo: !!ev.detail.demo };
+
+  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
+  function money(n) { return n == null ? '' : '₹' + inr.format(n); }
+  function dirty() { window.TMAdmin.setDirty(true); }
+
+  // Shopify descriptions are HTML. Show them, but drop anything that could run code (the server cleans again on save).
+  function clean(html) {
+    var doc = new DOMParser().parseFromString('<body>' + html, 'text/html');
+    doc.querySelectorAll('script,style,iframe,frame,frameset,object,embed,applet,link,meta,form,input,button,textarea,select,base,noscript,template,svg,math').forEach(function (n) { n.remove(); });
+    doc.body.querySelectorAll('*').forEach(function (el) {
+      Array.prototype.slice.call(el.attributes).forEach(function (a) {
+        var n = a.name.toLowerCase(), v = a.value.replace(/\s/g, '').toLowerCase();
+        if (n.indexOf('on') === 0 || n === 'srcdoc' || n === 'style' && /expression|url\(|javascript:/.test(v) || (/^(href|src|xlink:href|action|formaction|srcset|poster|background)$/.test(n) && /^(javascript|data|vbscript):/.test(v.replace(/[\x00-\x20]/g, '')))) { el.removeAttribute(a.name); }
+      });
+    });
+    return doc.body.innerHTML;
+  }
+
+  function badge(status) {
+    var b = $('p-badge'); b.style.display = '';
+    b.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+    b.className = 'adm-badge ' + (status === 'active' ? 'ok' : (status === 'draft' ? 'warn' : 'gray'));
+  }
+
+  // ---------- chips (collections, tags) ----------
+  function drawChips(box, items, label, onRemove) {
+    box.textContent = '';
+    if (!items.length) { box.appendChild(mk('span', 'adm-muted', 'None')); return; }
+    items.forEach(function (it, i) {
+      var c = mk('span', 'adm-chip', label(it)), x = mk('button', null, '×');
+      x.type = 'button'; x.title = 'Remove'; x.setAttribute('aria-label', 'Remove ' + label(it));
+      x.addEventListener('click', function () { onRemove(i); });
+      c.appendChild(x); box.appendChild(c);
+    });
+  }
+  function drawCols() {
+    drawChips($('cols'), state.cols, function (c) { return c.title; }, function (i) { state.cols.splice(i, 1); drawCols(); dirty(); });
+    $('col-n').textContent = state.cols.length;
+  }
+  function drawTags() {
+    drawChips($('tags'), state.tags, function (t) { return t; }, function (i) { state.tags.splice(i, 1); drawTags(); dirty(); });
+    $('tag-n').textContent = state.tags.length;
+  }
+  function addTags(text) {
+    String(text).split(/[,\n]/).forEach(function (t) {
+      t = t.replace(/\s+/g, ' ').trim();
+      if (!t) { return; }
+      if (state.tags.some(function (x) { return x.toLowerCase() === t.toLowerCase(); })) { return; }
+      state.tags.push(t.slice(0, 255));
+    });
+    state.tags.sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
+    drawTags(); dirty();
+  }
+  function addCollection() {
+    var v = $('col-in').value.trim().toLowerCase();
+    if (!v) { return; }
+    var hit = state.choices.collections.filter(function (c) { return c.title.toLowerCase() === v; })[0];
+    if (!hit) { return; }
+    if (!state.cols.some(function (c) { return c.id === hit.id; })) { state.cols.push(hit); drawCols(); dirty(); }
+    $('col-in').value = '';
+  }
+
+  // ---------- SEO preview ----------
+  function seoPreview() {
+    var t = $('seo_title').value, d = $('seo_desc').value, h = $('seo_handle').value;
+    $('seo_pu').textContent = 'tmperfumehouse.com › products › ' + h;
+    $('seo_pt').textContent = t || $('title').value; $('seo_pd').textContent = d;
+    var tl = (t || $('title').value).length, dl = d.length;
+    $('seo_tc').textContent = tl + ' characters (Google shows about 60)'; $('seo_tc').className = 'pv-count' + (tl > 70 ? ' bad' : '');
+    $('seo_dc').textContent = dl + ' characters (Google shows about 160)'; $('seo_dc').className = 'pv-count' + (dl > 170 ? ' bad' : '');
+  }
+
+  function options(sel, list, current, firstLabel) {
+    sel.textContent = '';
+    var seen = {};
+    [['', firstLabel]].concat(list.map(function (x) { return [x, x]; })).forEach(function (o) {
+      if (seen[o[0]]) { return; } seen[o[0]] = 1;
+      var e = mk('option', null, o[1]); e.value = o[0]; sel.appendChild(e);
+    });
+    if (current && !seen[current]) { var e2 = mk('option', null, current); e2.value = current; sel.appendChild(e2); }
+    sel.value = current || '';
+  }
+  function datalist(id, list) { var d = $(id); d.textContent = ''; list.forEach(function (v) { var o = document.createElement('option'); o.value = v; d.appendChild(o); }); }
+
+  function productList(box, list) {
+    box.textContent = '';
+    if (!list.length) { box.appendChild(mk('span', 'adm-muted', 'None')); return; }
+    list.forEach(function (p) {
+      var a = mk('a', 'adm-list-item'); a.href = 'edit.html?id=' + p.id; a.style.cursor = 'pointer'; a.style.color = 'inherit'; a.style.textDecoration = 'none';
+      var th = p.thumb ? mk('img', 'adm-thumb sm') : mk('span', 'adm-thumb sm g' + (1 + p.id % 6));
+      if (p.thumb) { th.src = api.asset(p.thumb); th.alt = ''; th.loading = 'lazy'; th.style.objectFit = 'cover'; }
+      a.appendChild(th); a.appendChild(mk('span', 't', p.title)); box.appendChild(a);
+    });
+  }
+
+  function fill(d) {
+    var p = d.product;
+    state.id = p.id; state.version = p.version || ''; state.choices = d.choices || { collections: [], types: [], vendors: [], templates: [] };
+    document.title = p.title + ' - TM Admin';
+    $('p-title').textContent = p.title; $('title').value = p.title; badge(p.status); $('status').value = p.status;
+    $('sh-photos').style.display = p.from_shopify ? '' : 'none';      // .adm-btn sets display, so [hidden] alone does not hide it
+    $('desc').innerHTML = clean(p.description);
+
+    state.media = d.images.map(function (im) { return { id: im.id, alt: im.alt, thumb: im.thumb, full: im.full }; }); state.sel = -1;
+    drawMedia();
+
+    var vxData = { optionList: d.optionList || [], variants: d.variants };
+    if (state.vx) { state.vx.load(vxData); }
+    else {
+      state.vx = window.TMVariants.mount($('vx'), vxData, {
+        images: function () { return state.media; }, asset: function (u) { return api.asset(u); }, onChange: dirty
+      });
+    }
+    if (!d.variants.length) { var e = mk('tr'); e.appendChild(mk('td', 'adm-muted', 'No variants')); vb.appendChild(e); }
+
+    setMeta(d.metafields);
+
+    $('seo_title').value = p.seoTitle; $('seo_desc').value = p.seoDescription; $('seo_handle').value = p.handle; seoPreview();
+
+    state.cols = d.collections.slice(); state.tags = d.tags.slice();
+    datalist('collist', state.choices.collections.map(function (c) { return c.title; }));
+    drawCols(); drawTags();
+    productList($('related'), d.related); productList($('comp'), d.complementary);
+
+    datalist('typelist', state.choices.types || []); datalist('vendorlist', state.choices.vendors || []);
+    $('p-type').value = p.type; $('p-vendor').value = p.vendor;
+    options($('p-template'), state.choices.templates || [], p.template, 'Default product');
+  }
+
+  // ---------- media ----------
+  var sortApi = null;
+  function tileUrl(im, full) { var u = full ? (im.full || im.thumb) : im.thumb; return u ? api.asset(u) : ''; }
+  function drawMedia() {
+    var box = $('pmedia'); box.textContent = '';
+    state.media.forEach(function (im, i) {
+      var t = mk('div', 'adm-m' + (i === state.sel ? ' sel' : '')); t.dataset.id = im.id; t.title = im.alt || 'Picture ' + (i + 1);
+      var url = tileUrl(im, false);
+      if (url) { t.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")'; } else { t.classList.add('g' + (1 + i % 6)); }
+      t.appendChild(mk('span', 'n', i + 1));
+      var x = mk('span', 'x', '×'); x.title = 'Remove picture'; x.setAttribute('role', 'button');
+      x.addEventListener('click', function (e) { e.stopPropagation(); removeMedia(i); });
+      t.appendChild(x);
+      t.addEventListener('click', function () { selectMedia(state.sel === i ? -1 : i); });
+      box.appendChild(t);
+    });
+    var add = mk('div', 'pv-add' + (state.busy ? ' busy' : '')); add.setAttribute('role', 'button'); add.tabIndex = 0;
+    add.appendChild(mk('b', null, '+')); add.appendChild(document.createTextNode(state.busy ? 'Uploading...' : 'Add pictures'));
+    add.addEventListener('click', function () { if (!state.busy) { $('media-file').click(); } });
+    add.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !state.busy) { e.preventDefault(); $('media-file').click(); } });
+    box.appendChild(add);
+    $('media-n').textContent = state.media.length ? state.media.length + (state.media.length === 1 ? ' picture' : ' pictures') : 'No pictures yet';
+    if (sortApi) { sortApi.refresh(); }
+    showEditor();
+  }
+  function selectMedia(i) { state.sel = i; drawMedia(); }
+  function showEditor() {
+    var im = state.media[state.sel], ed = $('media-ed');
+    if (!im) { ed.hidden = true; return; }
+    ed.hidden = false;
+    $('med-img').src = tileUrl(im, true);
+    $('med-alt').value = im.alt;
+    $('med-main').disabled = state.sel === 0;
+  }
+  function removeMedia(i) {
+    state.media.splice(i, 1);
+    state.sel = -1; drawMedia(); dirty();
+  }
+  function mediaMsg(text, bad) { var m = $('media-msg'); m.textContent = text || ''; m.className = 'adm-help' + (bad ? ' pv-err' : ''); }
+
+  function uploadFiles(files) {
+    var list = Array.prototype.slice.call(files).filter(function (f) { return /^image\/(jpeg|png|webp|gif)$/.test(f.type); });
+    var skipped = files.length - list.length;
+    if (!list.length) { mediaMsg('Only JPG, PNG, WEBP or GIF pictures can be added.', true); return; }
+    if (state.demo) { mediaMsg('Preview only: open this page from your server to upload.', true); return; }
+    if (state.busy) { return; }
+    var errors = skipped ? [skipped + ' file(s) skipped (not JPG, PNG, WEBP or GIF).'] : [], done = 0;
+    state.busy = 1; drawMedia();
+    (function next(i) {
+      if (i >= list.length) {
+        state.busy = 0; drawMedia();
+        mediaMsg(done + ' picture(s) added.' + (errors.length ? ' ' + errors.join(' ') : ''), errors.length > 0 && !done);
+        return;
+      }
+      var f = list[i];
+      mediaMsg('Uploading ' + (i + 1) + ' of ' + list.length + ': ' + f.name + ' ...');
+      if (f.size > 15 * 1024 * 1024) { errors.push(f.name + ': bigger than 15 MB.'); return next(i + 1); }
+      api.upload('products.media_upload', { id: state.id, version: state.version }, f).then(function (r) {
+        state.version = r.version; state.media.push(r.image); done++; drawMedia();
+      }, function (e) {
+        errors.push(f.name + ': ' + e.message);
+        if (e.status === 409) { i = list.length; }          // product changed elsewhere: stop
+      }).then(function () { next(i + 1); });
+    })(0);
+  }
+
+  // ---------- metafields ----------
+  var KINDS = { text: 1, textarea: 1, number: 1, bool: 1, list: 1, json: 1, file: 1, object: 1, product: 1 };
+  var REF = { file: 1, object: 1, product: 1 };
+  function pretty(key) {
+    var n = key.slice(key.indexOf('.') + 1).replace(/[_-]+/g, ' ').trim();
+    return n.charAt(0).toUpperCase() + n.slice(1);
+  }
+  function setMeta(list) {
+    state.mf = list.map(function (f) {
+      var v = f.value;
+      return { key: f.key, name: f.name || '', type: f.type, kind: KINDS[f.kind] ? f.kind : 'ref', value: Array.isArray(v) ? v.slice() : v, orig: JSON.stringify(v), thumbs: f.thumbs || [], refs: f.refs || [], multi: !!f.multi, otype: f.otype || '', removed: false, isNew: false, empty: !!f.empty };
+    });
+    drawMeta();
+  }
+  function mfFilled(f) { var v = f.value; return Array.isArray(v) ? v.length > 0 : (typeof v === 'boolean' ? true : String(v == null ? '' : v).trim() !== ''); }
+  function mfChanged(f) {
+    if (f.empty) { return f.kind !== 'ref' && JSON.stringify(f.value) !== f.orig && mfFilled(f); }   // an empty field counts once something is filled in
+    return f.isNew || f.removed || (f.kind !== 'ref' && JSON.stringify(f.value) !== f.orig);
+  }
+  function mfLabel(f) { return f.name || pretty(f.key); }
+
+  function mfControl(f, row) {
+    function upd(val) { f.value = val; row.classList.toggle('chg', mfChanged(f)); dirty(); }
+    var c;
+    if (REF[f.kind]) {          // linked items: upload a file / choose entries or products
+      c = window.TMRef.control(f, function (ids, refs) { f.refs = refs; upd(ids); });
+      return c;
+    }
+    if (f.kind === 'text' || f.kind === 'number') {
+      c = mk('input', 'adm-inp'); c.value = f.value; c.maxLength = 2048; c.autocomplete = 'off';
+      if (f.kind === 'number') { c.inputMode = 'decimal'; }
+      if (f.type === 'date') { c.placeholder = 'YYYY-MM-DD'; } else if (f.type === 'color') { c.placeholder = '#1a2b3c'; } else if (f.type === 'url') { c.placeholder = 'https://'; }
+      c.addEventListener('input', function () { upd(c.value); });
+    } else if (f.kind === 'textarea' || f.kind === 'json') {
+      c = mk('textarea', 'adm-inp' + (f.kind === 'json' ? ' js' : '')); c.value = f.value; c.rows = f.kind === 'json' ? 5 : 3; c.spellcheck = f.kind !== 'json';
+      c.addEventListener('input', function () { upd(c.value); });
+    } else if (f.kind === 'bool') {
+      c = mk('select', 'adm-inp');
+      [['true', 'Yes'], ['false', 'No']].forEach(function (o) { var e = mk('option', null, o[1]); e.value = o[0]; c.appendChild(e); });
+      c.value = f.value ? 'true' : 'false';
+      c.addEventListener('change', function () { upd(c.value === 'true'); });
+    } else if (f.kind === 'list') {
+      c = mk('div', 'mf-chips');
+      var inp = mk('input'); inp.placeholder = 'Type and press Enter'; inp.maxLength = 255;
+      var draw = function () {
+        Array.prototype.slice.call(c.querySelectorAll('.adm-chip')).forEach(function (n) { n.remove(); });
+        f.value.forEach(function (t, i) {
+          var chip = mk('span', 'adm-chip', t), x = mk('button', null, '×'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + t);
+          x.addEventListener('click', function () { f.value.splice(i, 1); draw(); upd(f.value); });
+          chip.appendChild(x); c.insertBefore(chip, inp);
+        });
+      };
+      var add = function () {
+        inp.value.split(/[,\n]/).forEach(function (t) { t = t.replace(/\s+/g, ' ').trim(); if (t && f.value.indexOf(t) === -1) { f.value.push(t.slice(0, 255)); } });
+        inp.value = ''; draw(); upd(f.value);
+      };
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(); } else if (e.key === 'Backspace' && !inp.value && f.value.length) { f.value.pop(); draw(); upd(f.value); } });
+      inp.addEventListener('blur', function () { if (inp.value.trim()) { add(); } });
+      c.appendChild(inp); draw();
+    } else {
+      c = mk('div', 'ro');
+      f.thumbs.forEach(function (t) { var im = mk('img'); im.src = api.asset(t); im.alt = ''; im.loading = 'lazy'; c.appendChild(im); });
+      c.appendChild(document.createTextNode(f.value));
+      c.appendChild(mk('small', null, f.empty ? 'This kind of field cannot be filled here yet.' : 'Linked item - editing it comes later. You can remove the field.'));
+    }
+    if (f.kind !== 'ref') { c.setAttribute('aria-label', mfLabel(f)); }
+    return c;
+  }
+
+  function drawMeta() {
+    var q = $('meta-q').value.trim().toLowerCase(), box = $('meta-rows'), shown = 0;
+    box.textContent = '';
+    state.mf.forEach(function (f, idx) {
+      var hay = (f.key + ' ' + f.name + ' ' + (typeof f.value === 'string' ? f.value : JSON.stringify(f.value))).toLowerCase();
+      if (q && hay.indexOf(q) === -1) { return; }
+      shown++;
+      var row = mk('div', 'mf' + (f.removed ? ' gone' : '') + (f.empty ? ' mt' : '') + (mfChanged(f) && !f.removed ? ' chg' : ''));
+      var l = mk('div', 'l', mfLabel(f)); l.appendChild(mk('code', null, f.key)); l.appendChild(mk('span', 'ty', f.type));
+      var c = mk('div', 'c'); c.appendChild(mfControl(f, row));
+      var r = mk('div');
+      if (f.empty) { row.appendChild(l); row.appendChild(c); r.appendChild(mk('span', 'mt-tag', 'Empty')); row.appendChild(r); box.appendChild(row); return; }
+      var b = mk('button', 'rm', f.removed ? 'Undo' : 'Remove'); b.type = 'button';
+      b.addEventListener('click', function () {
+        if (f.isNew) { state.mf.splice(idx, 1); } else { f.removed = !f.removed; }
+        drawMeta(); dirty();
+      });
+      r.appendChild(b);
+      if (f.removed) { var u = mk('div', 'undo', 'Removed when you save'); r.appendChild(u); }
+      row.appendChild(l); row.appendChild(c); row.appendChild(r); box.appendChild(row);
+    });
+    if (!shown) { box.appendChild(mk('div', 'adm-muted', state.mf.length ? 'No field matches.' : 'No fields yet. Add one below.')); }
+    var filled = state.mf.filter(function (f) { return !f.empty; }).length;
+    $('meta-n').textContent = filled + ' filled · ' + (state.mf.length - filled) + ' empty';
+  }
+  function addMetaField() {
+    var key = $('mf-key').value.trim(), type = $('mf-type').value;
+    if (key.indexOf('.') === -1) { key = 'custom.' + key; }
+    if (!/^[a-zA-Z0-9_-]{2,100}\.[a-zA-Z0-9_-]{1,64}$/.test(key)) { toast('Field name: letters, numbers, dashes or underscores, like custom.notes'); $('mf-key').focus(); return; }
+    var ex = state.mf.filter(function (f) { return f.key === key; })[0];
+    if (ex) { $('meta-q').value = key; drawMeta(); toast(ex.empty ? 'That field is already in the list: fill it in there.' : 'That field already exists.'); return; }
+    var kind = { multi_line_text_field: 'textarea', number_integer: 'number', number_decimal: 'number', boolean: 'bool', 'list.single_line_text_field': 'list', json: 'json',
+      file_reference: 'file', 'list.file_reference': 'file', 'list.metaobject_reference': 'object', 'list.product_reference': 'product' }[type] || 'text';
+    var val = kind === 'list' || REF[kind] ? [] : (kind === 'bool' ? false : '');
+    state.mf.unshift({ key: key, type: type, kind: kind, value: val, orig: JSON.stringify(val), thumbs: [], refs: [], multi: type.indexOf('list.') === 0, otype: '', removed: false, isNew: true });
+    $('mf-key').value = ''; $('meta-q').value = ''; drawMeta(); dirty();
+    var first = $('meta-rows').querySelector('input,textarea,select'); if (first) { first.focus(); }
+    $('meta-rows').scrollTop = 0;
+  }
+  function metaPayload() {
+    var set = {}, add = [], remove = [], any = false;
+    state.mf.forEach(function (f) {
+      if (f.empty) { if (mfChanged(f)) { add.push({ key: f.key, type: f.type, value: f.value }); any = true; } }
+      else if (f.isNew) { if (!f.removed) { add.push({ key: f.key, type: f.type, value: f.value }); any = true; } }
+      else if (f.removed) { remove.push(f.key); any = true; }
+      else if (f.kind !== 'ref' && JSON.stringify(f.value) !== f.orig) { set[f.key] = f.value; any = true; }
+    });
+    return any ? { set: set, add: add, remove: remove } : null;
+  }
+
+  // ---------- events ----------
+  ['title', 'status', 'p-type', 'p-vendor', 'p-template', 'seo_title', 'seo_desc', 'seo_handle'].forEach(function (id) {
+    $(id).addEventListener('input', function () { dirty(); if (id.indexOf('seo') === 0 || id === 'title') { seoPreview(); } });
+    $(id).addEventListener('change', dirty);
+  });
+  $('desc').addEventListener('input', dirty);
+  $('desc').addEventListener('paste', function (e) {            // paste as clean text: no hidden styles from other pages
+    e.preventDefault();
+    var t = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, t);
+  });
+  sortApi = window.TMAdmin.sortable($('pmedia'), '.adm-m', {
+    axis: 'grid',
+    onChange: function (box) {
+      var byId = {}; state.media.forEach(function (m) { byId[m.id] = m; });
+      var order = Array.prototype.filter.call(box.children, function (c) { return c.classList.contains('adm-m'); }).map(function (c) { return byId[c.dataset.id]; });
+      var selected = state.media[state.sel];
+      state.media = order; state.sel = selected ? order.indexOf(selected) : -1;
+      drawMedia();
+    }
+  });
+  $('media-file').addEventListener('change', function () { var f = this.files; if (f && f.length) { uploadFiles(f); } this.value = ''; });
+  var mc = $('media-card');
+  mc.addEventListener('dragover', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') > -1) { e.preventDefault(); mc.classList.add('pv-drop'); } });
+  mc.addEventListener('dragleave', function (e) { if (!mc.contains(e.relatedTarget)) { mc.classList.remove('pv-drop'); } });
+  mc.addEventListener('drop', function (e) {
+    mc.classList.remove('pv-drop');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); uploadFiles(e.dataTransfer.files); }
+  });
+  $('med-alt').addEventListener('input', function () { var im = state.media[state.sel]; if (im) { im.alt = this.value; dirty(); } });
+  $('med-main').addEventListener('click', function () {
+    if (state.sel > 0) { var im = state.media.splice(state.sel, 1)[0]; state.media.unshift(im); state.sel = 0; drawMedia(); dirty(); }
+  });
+  $('med-del').addEventListener('click', function () { if (state.sel > -1) { removeMedia(state.sel); } });
+  $('meta-q').addEventListener('input', drawMeta);
+  $('mf-add').addEventListener('click', addMetaField);
+  $('mf-key').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addMetaField(); } });
+  $('tag-in').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addTags(this.value); this.value = ''; }
+  });
+  $('tag-in').addEventListener('blur', function () { if (this.value.trim()) { addTags(this.value); this.value = ''; } });
+  $('col-in').addEventListener('change', addCollection);
+  $('col-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addCollection(); } });
+  $('seo_handle').addEventListener('blur', function () {
+    this.value = this.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); seoPreview();
+  });
+
+  function toast(msg) { window.TMAdmin.toast(msg); }
+
+  function save() {
+    var title = $('title').value.trim();
+    if (!title) { toast('Title cannot be empty.'); $('title').focus(); return; }
+    var handle = $('seo_handle').value.trim();
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(handle)) { toast('URL handle: only small letters, numbers and dashes.'); $('seo_handle').focus(); return; }
+    if (state.demo) { toast('Preview only: open this page from your server to save.'); return; }
+
+    if (state.busy) { toast('Wait for the picture upload to finish.'); return; }
+    var btns = document.querySelectorAll('[data-save]');
+    btns.forEach(function (b) { b.disabled = true; });
+    var body = {
+      id: state.id, version: state.version, title: title, description: $('desc').innerHTML, status: $('status').value,
+      type: $('p-type').value, vendor: $('p-vendor').value, template: $('p-template').value, handle: handle,
+      seoTitle: $('seo_title').value, seoDescription: $('seo_desc').value,
+      tags: state.tags, collections: state.cols.map(function (c) { return c.id; }),
+      images: state.media.map(function (m) { return { id: m.id, alt: m.alt }; })
+    };
+    var mp = metaPayload(); if (mp) { body.metafields = mp; }
+    var vp = state.vx && state.vx.payload(); if (vp) { body.structure = vp; }
+    send(body);
+  }
+  function send(body) {
+    var btns = document.querySelectorAll('[data-save]');
+    btns.forEach(function (b) { b.disabled = true; });
+    api.post('products.save', body).then(function (r) {
+      state.version = r.version;
+      $('seo_handle').value = r.handle;
+      state.media = r.images.map(function (im) { return { id: im.id, alt: im.alt, thumb: im.thumb, full: im.full }; }); state.sel = -1; drawMedia();
+      setMeta(r.metafields);
+      if (r.variants && state.vx) { state.vx.load({ optionList: r.optionList || [], variants: r.variants }); }
+      $('p-title').textContent = title; document.title = title + ' - TM Admin'; badge($('status').value);
+      window.TMAdmin.setDirty(false);
+      toast(r.handleChanged ? 'Saved. The old link now redirects to the new one.' : 'Saved.');
+    }, function (e) {
+      var m = String(e.message || '');
+      // prices that look wrong (10 ml not Rs 99, a big size cheaper than a small one, Rs 0 ...): ask before saving
+      if (m.indexOf('PRICE CHECK:') === 0 && !body.confirmPrices) {
+        var list = m.slice(12).split(' | ').map(function (x) { return '• ' + x.trim(); }).join('\n');
+        if (window.confirm('Please check these prices:\n\n' + list + '\n\nSave anyway?')) {
+          btns.forEach(function (b) { b.disabled = false; });
+          body.confirmPrices = true; send(body); return;
+        }
+        toast('Not saved. Change the prices and press Save again.');
+        return;
+      }
+      toast('Not saved: ' + m);
+    }).then(function () { btns.forEach(function (b) { b.disabled = false; }); });
+  }
+  document.querySelectorAll('[data-save]').forEach(function (b) { b.addEventListener('click', save); });
+
+  // ---------- duplicate (like Shopify): a new draft copy, then you change the name and price ----------
+  /* this product's photos from Shopify (only Shopify's photos change; photos uploaded here, sizes, prices and texts stay) */
+  $('sh-photos').addEventListener('click', function () {
+    if (state.demo) { toast('Preview only.'); return; }
+    if (window.__dirty) { toast('Save or discard your changes first.'); return; }
+    var m = tmModal('Update photos from Shopify', '<p style="margin:0 0 8px">The photos of this product are made the same as in <b>Shopify</b>.</p>' +
+      '<ul style="margin:0;padding-left:18px;line-height:1.6"><li>New Shopify photos are added, ones removed in Shopify are removed here.</li>' +
+      '<li><b>Photos you uploaded here (e.g. 10 ml) stay</b>, after the Shopify ones.</li><li>Each Shopify size gets its Shopify photo (tap 100 ml → the 100 ml photo).</li><li>Sizes made here (e.g. 10 ml), prices, stock, title and description are <b>not</b> touched.</li></ul>' +
+      '<div class="adm-help" id="shp-msg" style="margin-top:10px"></div>');
+    m.foot.innerHTML = '<button type="button" class="adm-btn" data-close>Cancel</button><button type="button" class="adm-btn primary" id="shp-go">Update photos</button>';
+    var go = m.foot.querySelector('#shp-go'), msg = m.body.querySelector('#shp-msg');
+    go.addEventListener('click', function () {
+      go.disabled = true; go.textContent = 'Fetching from Shopify…';
+      api.post('import.photos_product', { id: state.id }).then(function (r) {
+        var any = r.new_photos || r.removed || r.sizes;
+        msg.textContent = any ? 'Done: ' + r.new_photos + ' new photo' + (r.new_photos === 1 ? '' : 's') + (r.removed ? ', ' + r.removed + ' old removed' : '') + (r.sizes ? ', ' + r.sizes + ' size' + (r.sizes === 1 ? '' : 's') + ' got their own photo' : '') + (r.failed ? ', ' + r.failed + ' could not be downloaded (try again)' : '') + '. Reloading…'
+          : 'Already the same as Shopify (' + r.shopify + ' photo' + (r.shopify === 1 ? '' : 's') + '). Nothing to change.';
+        if (any) { setTimeout(function () { location.reload(); }, 1200); } else { go.textContent = 'Close'; go.disabled = false; go.onclick = function () { m.close ? m.close() : location.reload(); }; }
+      }, function (e) { go.disabled = false; go.textContent = 'Update photos'; msg.textContent = e.message; msg.style.color = 'var(--bad)'; });
+    });
+  });
+
+  $('dup').addEventListener('click', function () {
+    if (state.demo) { toast('Preview only.'); return; }
+    if (window.__dirty) { toast('Save or discard your changes first.'); return; }
+    var m = tmModal('Duplicate product', '<div class="pv-dup"><p>A copy is made as a <b>Draft</b> (hidden from customers) so you can change it first.</p>' +
+      '<label class="adm-label" for="dup-t">Name of the copy</label><input class="adm-inp" id="dup-t" maxlength="500" style="margin:4px 0 12px">' +
+      '<ul><li>Copied: pictures, description, sizes and prices, stock, tags, collections, metafields.</li><li>Not copied: SKUs (each product needs its own), reviews and sales.</li></ul></div>');
+    var t = m.body.querySelector('#dup-t'); t.value = 'Copy of ' + $('title').value.trim(); t.focus(); t.select();
+    m.foot.innerHTML = '<button type="button" class="adm-btn" data-close>Cancel</button><button type="button" class="adm-btn primary" id="dup-go">Duplicate</button>';
+    var go = m.foot.querySelector('#dup-go');
+    function run() {
+      var name = t.value.trim(); if (!name) { t.focus(); return; }
+      go.disabled = true; go.textContent = 'Copying…';
+      api.post('products.duplicate', { id: state.id, title: name }).then(function (r) {
+        location.href = 'edit.html?id=' + r.id + '&copied=1';
+      }, function (e) { go.disabled = false; go.textContent = 'Duplicate'; toast('Not copied: ' + e.message); });
+    }
+    go.addEventListener('click', run);
+    t.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+  });
+  if (/[?&]copied=1/.test(location.search)) { setTimeout(function () { toast('Copy made as a Draft. Change the name and prices, add SKUs, then Save and set it Active.'); }, 600); }
+
+  // ---------- load ----------
+  if (state.demo) {
+    fill({ product: { id: 1, handle: 'sample', title: 'Sample product', description: '<p>Sample description</p>', status: 'active', vendor: 'TM Perfume House', type: 'Perfume', template: '', seoTitle: 'Sample', seoDescription: 'Sample', version: '' },
+           choices: { collections: [{ id: 1, title: 'Best Sellers' }, { id: 2, title: 'New Arrivals' }], types: ['Perfume'], vendors: ['TM Perfume House'], templates: [] },
+           images: [{ id: 1, alt: '', thumb: null }, { id: 2, alt: '', thumb: null }, { id: 3, alt: '', thumb: null }], options: ['QUANTITY'], variants: [{ title: '50 ml', options: ['50 ml'], sku: 'S-50', price: 899, compareAt: 1299, stock: null }],
+           tags: ['sample'], collections: [{ id: 1, title: 'Best Sellers' }], related: [], complementary: [], metafields: [{ key: 'custom.notes', type: 'list.single_line_text_field', kind: 'list', value: ['Oud', 'Amber'] }, { key: 'custom.gender', type: 'single_line_text_field', kind: 'text', value: 'Unisex' }] });
+    return;
+  }
+
+  var id = parseInt(new URLSearchParams(location.search).get('id'), 10) || 0;
+  if (!id) { location.replace('index.html'); return; }
+  api.get('products.get', { id: id }).then(fill, function (e) {
+    var er = $('err'); er.textContent = e.message; er.style.display = 'block';
+  });
+});
+</script>
+</body>
+</html>

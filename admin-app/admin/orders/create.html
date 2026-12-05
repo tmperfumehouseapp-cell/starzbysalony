@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Create order - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="../assets/orders.css?v=20261290">
+<style>
+  .od-pkh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px}
+  .od-pk{border:1.5px solid var(--line-2);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+  .od-pk:hover{border-color:#FF7A2F;color:#C94C0A}
+  .od-pk.on{background:#FF7A2F;border-color:#FF7A2F;color:#fff}
+  .od-pknote{margin-top:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#FFF1E6 var(--tint),var(--surface));border:1px dashed #FFB98F;font-size:13px;line-height:1.5}
+  .od-pkoff{display:block;margin-top:6px;border:0;background:none;padding:0;color:#C94C0A;text-decoration:underline;font:inherit;font-size:12.5px;cursor:pointer}
+.od-v.od-size{min-width:92px;padding:8px 12px}.od-v.od-size b{display:block;font-size:14px}
+.od-pill.rto{background:var(--warn-bg);color:var(--warn)}
+</style>
+</head>
+<body class="adm pending" data-nav="orders.create">
+<main class="adm-main">
+  <div class="od-head">
+    <h1>Create order</h1>
+    <span class="od-pill" id="pill">New</span>
+    <span class="adm-muted" id="nextno"></span>
+  </div>
+  <div class="od-flash" id="flash" role="alert"></div>
+
+  <div class="od-grid">
+    <div class="od-col">
+
+      <section class="od-card">
+        <h3>Products <small>name, photo and price come from your catalogue</small></h3>
+        <div class="od-search">
+          <input class="od-in" id="q" type="search" placeholder="Search product name, brand or SKU..." autocomplete="off" aria-label="Search products">
+          <button class="od-btn" id="browse" type="button">Browse</button>
+          <button class="od-btn" id="custom" type="button">+ Custom item</button>
+          <div class="od-results" id="results" hidden></div>
+        </div>
+        <div class="od-lines" id="lines"></div>
+      </section>
+
+      <section class="od-card">
+        <h3>Discount</h3>
+        <div class="od-two">
+          <div>
+            <label class="od-lab" for="dtype" style="margin-top:0">Discount type</label>
+            <select class="od-in" id="dtype">
+              <option value="none">No discount</option>
+              <option value="prepaid">Prepaid (after payment) %</option>
+              <option value="amount">Manual amount (Rs.)</option>
+              <option value="percent">Manual percent (%)</option>
+              <option value="coupon">Coupon code</option>
+              <option value="final">Final amount (I type the total)</option>
+            </select>
+          </div>
+          <div id="dval-wrap">
+            <label class="od-lab" for="dval" style="margin-top:0" id="dval-lab">Value</label>
+            <input class="od-in num" id="dval" inputmode="decimal" autocomplete="off">
+          </div>
+        </div>
+        <div id="dinfo" class="od-help"></div>
+        <label class="od-lab" for="dreason">Reason (optional)</label>
+        <input class="od-in" id="dreason" maxlength="200" placeholder="Regular customer, bulk order...">
+      </section>
+
+      <section class="od-card">
+        <h3>Payment</h3>
+        <div class="od-seg" id="pmode" role="group" aria-label="Payment type">
+          <button type="button" data-m="cod" class="on">COD</button>
+          <button type="button" data-m="paid">Paid - UPI / Bank</button>
+          <button type="button" data-m="later">Pay later</button>
+          <button type="button" data-m="link" disabled title="Switch on online payment first (Settings > Payments & checkout)">Payment link</button>
+          <button type="button" data-m="checkout" disabled title="Switch on online payment first (Settings > Payments & checkout)">Checkout link</button>
+        </div>
+        <div id="linkbox" hidden>
+          <div class="od-seg" id="lkind" role="group" aria-label="How much on the link" style="margin-top:10px">
+            <button type="button" data-k="full" class="on">Full amount</button>
+            <button type="button" data-k="advance">Advance <span id="lpct">30</span>%</button>
+            <button type="button" data-k="custom">Custom amount</button>
+          </div>
+          <div class="od-two" style="margin-top:8px">
+            <div id="lamtbox" hidden><label class="od-lab" for="lamt">Amount on the link (Rs.)</label><input class="od-in num" id="lamt" inputmode="decimal" autocomplete="off" placeholder="e.g. 1000"></div>
+            <div><label class="od-lab" for="lhrs">Link works for</label><select class="od-in" id="lhrs"><option value="24">24 hours</option><option value="48" selected>2 days</option><option value="72">3 days</option><option value="168">7 days</option></select></div>
+          </div>
+          <div class="od-split" id="lsplit" aria-live="polite"></div>
+        </div>
+        <div id="ckbox" hidden><div class="od-help" style="margin-top:10px">🔗 <b>Checkout link</b>: no order is made now. The customer opens the link, adds the address, chooses <b>prepaid or COD</b>, sees the 🎁 gift offer and places the order on the website. Works 72 hours, one order. The price of the perfumes stays exactly this (combo deals do not change it). Like the website, the checkout adds <b>shipping</b> when it is under the free-shipping limit and the <b>COD fee</b> if the customer chooses COD; a gift perfume they keep adds its price. Discount: Rs. off or % off only.</div></div>
+        <div id="paidbox" hidden>
+          <div class="od-two">
+            <div><label class="od-lab" for="recv">Amount received (Rs.)</label><input class="od-in num" id="recv" inputmode="decimal" autocomplete="off"></div>
+            <div><label class="od-lab" for="ref">Reference / UTR</label><input class="od-in" id="ref" maxlength="150" autocomplete="off"></div>
+          </div>
+        </div>
+        <div class="od-two" style="margin-top:4px">
+          <div><label class="od-lab" for="ship">Shipping charge (Rs.) <span class="od-auto">auto</span></label><input class="od-in num" id="ship" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+          <div><label class="od-lab" for="codfee">COD fee (Rs.) <span class="od-auto">auto</span></label><input class="od-in num" id="codfee" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+        </div>
+        <div class="od-help" id="feehelp"></div>
+        <div class="od-help" id="payinfo"></div>
+      </section>
+
+      <section class="od-card">
+        <h3>Notes</h3>
+        <textarea class="od-in" id="note" maxlength="2000" placeholder="Gift wrap, deliver before Sunday..." aria-label="Order notes"></textarea>
+      </section>
+    </div>
+
+    <div class="od-col">
+      <section class="od-card">
+        <h3>Summary</h3>
+        <div class="od-sum" id="sum"></div>
+        <div id="msgs"></div>
+        <button class="od-btn primary full" id="btn-create" type="button" style="margin-top:14px">Create order</button>
+        <button class="od-btn full" id="btn-draft" type="button" style="margin-top:8px">Save as draft</button>
+      </section>
+      <section class="od-card">
+        <h3>Salesperson</h3>
+        <select class="od-in" id="sp" aria-label="Salesperson"><option value="0">Choose...</option></select>
+        <div class="od-help" id="sphelp"></div>
+      </section>
+
+      <section class="od-card">
+        <h3>WhatsApp</h3>
+        <label class="od-lab" for="wa" style="margin-top:0">Order taken on number</label>
+        <select class="od-in" id="wa" aria-label="WhatsApp number"><option value="0">Choose...</option></select>
+        <button class="od-btn wa full" id="btn-wa" type="button" style="margin-top:10px">Create order &amp; send on WhatsApp</button>
+        <div class="od-help">Creates the order, then opens WhatsApp Web with the message ready: order no, items, total, balance. Keep WhatsApp Web logged in with that number.</div>
+      </section>
+
+      <section class="od-card">
+        <h3>Customer</h3>
+        <label class="od-lab" for="phone" style="margin-top:0">Mobile number</label>
+        <input class="od-in" id="phone" inputmode="tel" placeholder="98250 12345" autocomplete="off">
+        <div class="od-help" id="custinfo"></div>
+        <label class="od-lab" for="email">Email (optional)</label>
+        <input class="od-in" id="email" type="email" autocomplete="off">
+      </section>
+
+      <section class="od-card">
+        <div class="od-pkh"><h3 style="margin:0">Shipping address</h3><button type="button" class="od-pk" id="pickup" aria-pressed="false">🏢 Office pickup</button></div>
+        <label class="od-lab" for="a-name">Name</label>
+        <input class="od-in" id="a-name" autocomplete="off">
+        <div class="od-pknote" id="pknote" hidden>🏢 <b>Office pickup</b>: the customer collects the order at our office. No address needed, no shipping charge, not sent to Shiprocket. <button type="button" class="od-pkoff" id="pickupoff">Deliver instead</button></div>
+        <div id="addrfields">
+        <label class="od-lab" for="a-1">Address</label>
+        <input class="od-in" id="a-1" autocomplete="off" placeholder="House, building, street">
+        <input class="od-in" id="a-2" autocomplete="off" placeholder="Area, landmark (optional)" style="margin-top:6px">
+        <div class="od-two">
+          <div><label class="od-lab" for="a-city">City</label><input class="od-in" id="a-city" autocomplete="off"></div>
+          <div><label class="od-lab" for="a-pin">Pincode</label><input class="od-in" id="a-pin" inputmode="numeric" maxlength="6" autocomplete="off"></div>
+        </div>
+        <label class="od-lab" for="a-state">State</label>
+        <select class="od-in" id="a-state"><option value="">Choose...</option></select>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script>
+document.addEventListener('tm:ready', function (ev) {
+  var OWNER = !!(ev && ev.detail && (ev.detail.demo || (ev.detail.user && ev.detail.user.role === 'owner')));      // shipping / COD fee: only the owner may type other amounts
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var STATES = ['Andaman and Nicobar Islands','Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chandigarh','Chhattisgarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jammu and Kashmir','Jharkhand','Karnataka','Kerala','Ladakh','Lakshadweep','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Puducherry','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal'];
+  var S = {
+    id: 0, lines: [], phone: '', email: '', address: { name: '', line1: '', line2: '', city: '', state: '', pincode: '' },
+    sp: 0, wa: 0, dtype: 'none', dval: '', dcode: '', dreason: '', ship: '', codfee: '', mode: 'cod', recv: '', ref: '', note: '',
+    lkind: 'full', lamt: '', lhrs: 48
+  };
+  var META = null, calc = null, seq = 0, timer = null, busy = false, lookedUp = '';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function rs(n) { n = Number(n) || 0; return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: (n % 1 ? 2 : 0), maximumFractionDigits: 2 }); }
+  function flash(msg, cls) { var f = $('flash'); f.textContent = msg; f.className = 'od-flash on ' + (cls || 'err'); if (msg) { f.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else { f.className = 'od-flash'; } }
+  function img(t) { return t ? '<img src="' + esc(api.asset(t)) + '" alt="" loading="lazy">' : '<span class="od-ph"></span>'; }
+
+  // ------------------------------------------------------------ what we send to the server
+  function payload(draft) {
+    return {
+      id: S.id || undefined, draft: draft ? 1 : 0,
+      lines: S.lines.map(function (l) {
+        return l.custom ? { title: l.title, price: l.price, qty: l.qty } : (l.pedit ? { variant_id: l.vid, qty: l.qty, price: l.price } : { variant_id: l.vid, qty: l.qty });
+      }),
+      customer: { phone: S.phone, email: S.email }, address: S.address, salesperson_id: S.sp, whatsapp_number_id: S.wa,
+      discount: { type: S.dtype, value: S.dval, code: S.dcode, reason: S.dreason },
+      shipping: S.ship, cod_fee: S.codfee, pay: { mode: S.mode === 'checkout' ? 'later' : S.mode, received: S.recv, ref: S.ref, link_kind: S.lkind, link_amount: S.lamt, link_hours: S.lhrs }, note: S.note,
+      rto: S.rto || undefined
+    };
+  }
+
+  // ------------------------------------------------------------ totals (server works them out)
+  function schedule() { ckDone = null; S.cknonce = ''; clearTimeout(timer); timer = setTimeout(recalc, 250); }   // a change after a checkout link was made = a new link on the next press
+  function recalc() {
+    var my = ++seq;
+    if (S.mode === 'checkout') { recalcCk(my); }
+    api.post('orders.preview', payload(false)).then(function (c) {
+      if (my !== seq) { return; }
+      calc = c;
+      paintFees(c);
+      if (c.lines.length === S.lines.length) {
+        c.lines.forEach(function (sl, i) {
+          var l = S.lines[i];
+          if (!l.custom) { l.title = sl.title; l.vtitle = sl.variant_title || ''; l.thumb = sl.thumb; l.orig = sl.orig_price; if (!l.pedit) { l.price = sl.orig_price; } }
+        });
+        if (S.needPaint) { S.needPaint = false; paintLines(); }
+      }
+      if (S.mode !== 'checkout') { paintTotals(); }
+    }, function (e) { if (my === seq) { $('msgs').innerHTML = '<div class="od-note err">' + esc(e.message) + '</div>'; } });
+  }
+  // the money of a checkout link (the website's own prices; no shipping / COD fee here: the customer's checkout adds them)
+  var ckc = null, ckDone = null;
+  function recalcCk(my) {
+    if (!S.lines.length) { ckc = null; paintCk(); return; }
+    api.post('orders.checkout_preview', payload(false)).then(function (c) { if (my !== seq) { return; } ckc = c; paintCk(); }, function (e) { if (my === seq) { $('msgs').innerHTML = '<div class="od-note err">' + esc(e.message) + '</div>'; } });
+  }
+  function paintCk() {
+    if (S.mode !== 'checkout') { return; }
+    var c = ckc;
+    if (!c) { $('sum').innerHTML = '<div class="r"><span>Add a product</span><span></span></div>'; $('msgs').innerHTML = ''; return; }
+    var h = '<div class="r"><span>Subtotal</span><span>' + rs(c.subtotal) + '</span></div>';
+    if (c.discount > 0) { h += '<div class="r red"><span>Discount</span><span>- ' + rs(c.discount) + '</span></div>'; }
+    h += '<div class="r tot"><span>Total on the link</span><span>' + rs(c.total) + '</span></div>';
+    var f = c.fees || {}, ship = f.ship_fee > 0 && c.total > 0 && c.total < f.ship_from ? f.ship_fee : 0;
+    h += '<div class="r" style="font-size:12px;color:var(--text-2)"><span>At the checkout, like the website</span><span></span></div>';
+    h += '<div class="r" style="font-size:13px"><span>Pays online</span><span>' + rs(c.total + ship) + (ship ? ' <small>(+' + rs(ship) + ' shipping)</small>' : '') + '</span></div>';
+    if (f.cod_fee > 0) { h += '<div class="r" style="font-size:13px"><span>Chooses COD</span><span>' + rs(c.total + ship + f.cod_fee) + ' <small>(+' + rs(f.cod_fee) + ' COD' + (ship ? ', +' + rs(ship) + ' shipping' : '') + ')</small></span></div>'; }
+    $('sum').innerHTML = h;
+    var m = (c.problems || []).map(function (x) { return '<div class="od-note err">' + esc(x) + '</div>'; }).join('');
+    if (ckDone) { m += '<div class="od-note" style="background:#e3f6ec;color:#12794a"><b>✅ Checkout link ' + (ckDone.created ? 'made' : 'already made') + '</b> — total ' + rs(ckDone.total) + ', works till ' + esc(ckDone.expires_at) + '.<br><a href="' + esc(ckDone.url) + '" target="_blank" rel="noopener">' + esc(ckDone.url) + '</a><br><button type="button" class="od-btn sm" id="ckCopy" style="margin-top:6px">Copy message</button></div>'; }
+    $('msgs').innerHTML = m;
+    var cp = $('ckCopy'); if (cp) { cp.onclick = function () { var t = (ckDone.whatsapp || {}).text || ckDone.url; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { cp.textContent = 'Copied ✓'; }, function () { window.prompt('Copy this message:', t); }); }; }
+  }
+  /* shipping + COD fee: filled in by themselves from Settings > Payments & checkout (website rules); locked for the team, the owner may type */
+  function paintFees(c) {
+    ['ship', 'codfee'].forEach(function (id) {
+      var el = $(id), v = id === 'ship' ? c.shipping : c.cod_fee, typed = OWNER && (id === 'ship' ? S.ship : S.codfee) !== '';
+      if (!OWNER) { el.readOnly = true; el.value = v > 0 ? String(v) : '0'; el.classList.add('locked'); }
+      else if (!typed) { el.value = ''; el.placeholder = (v > 0 ? String(v) : '0') + ' (auto)'; }
+      el.previousElementSibling.querySelector('.od-auto').hidden = typed;
+    });
+    $('feehelp').textContent = OWNER ? 'Filled in by themselves: shipping when the products are under the free-shipping limit, COD fee when money is collected on delivery. Leave empty for automatic, or type another amount (owner only).'
+      : 'Shipping and COD fee are set by the owner (Settings > Payments & checkout) and filled in by themselves.';
+  }
+  function paintTotals() {
+    var c = calc;
+    if (!c) { return; }
+    c.lines.forEach(function (l, i) { var n = document.querySelector('[data-lt="' + i + '"]'); if (n) { n.textContent = rs(l.line_total); } var e = document.querySelector('[data-ed="' + i + '"]'); if (e) { e.textContent = l.edited ? 'price changed (was ' + rs(l.orig_price) + ')' : ''; } });
+    var h = '<div class="r"><span>Subtotal (' + c.items_count + ' item' + (c.items_count === 1 ? '' : 's') + ')</span><span>' + rs(c.subtotal) + '</span></div>';
+    h += '<div class="r' + (c.discount > 0 ? ' red' : '') + '"><span>' + esc(c.discount_label || 'Discount') + '</span><span>' + (c.discount > 0 ? '- ' : '') + rs(c.discount) + '</span></div>';
+    h += '<div class="r"><span>Shipping</span><span>' + (c.shipping > 0 ? rs(c.shipping) : 'Free') + '</span></div>';
+    h += '<div class="r"><span>COD fee</span><span>' + rs(c.cod_fee) + '</span></div>';
+    if (c.tax_added > 0) { h += '<div class="r"><span>GST</span><span>' + rs(c.tax_added) + '</span></div>'; }
+    h += '<div class="r tot"><span>Total</span><span>' + rs(c.total) + '</span></div>';
+    if (c.tax_included && c.tax > 0) { h += '<div class="r" style="font-size:12px;color:var(--text-2)"><span>Includes GST</span><span>' + rs(c.tax) + '</span></div>'; }
+    if (S.mode === 'link') {
+      h += '<div class="r"><span>Pay now on the link</span><span>' + rs(c.link_amount) + '</span></div>';
+      h += '<div class="r bal' + (c.link_later > 0 ? ' due' : '') + '"><span>Collect on delivery (COD)</span><span>' + rs(c.link_later) + '</span></div>';
+    } else {
+      h += '<div class="r"><span>Paid now</span><span>' + rs(c.received) + '</span></div>';
+      h += '<div class="r bal' + (S.mode === 'cod' && c.balance > 0 ? ' due' : '') + '"><span>' + (S.mode === 'cod' ? 'Collect on delivery' : 'Balance') + '</span><span>' + rs(c.balance) + '</span></div>';
+    }
+    $('sum').innerHTML = h;
+    var m = '';
+    c.hints.forEach(function (x) { m += '<div class="od-note warn">' + esc(x) + '</div>'; });
+    c.errors.forEach(function (x) { if (c.hints.indexOf(x) < 0) { m += '<div class="od-note err">' + esc(x) + '</div>'; } });
+    if (c.owner_needed.length && !META.is_owner) { m += '<div class="od-note warn">Only the owner can approve ' + esc(c.owner_needed.join(' and ')) + '.</div>'; }
+    $('msgs').innerHTML = m;
+    if (S.mode === 'paid') { $('recv').placeholder = String(c.total); }
+    $('payinfo').textContent = S.mode === 'cod' ? 'Customer pays ' + rs(c.total) + ' on delivery.' : (S.mode === 'later' ? 'Order is created unpaid. Record the payment later.' : '');
+    if (S.mode === 'link') {
+      $('lsplit').innerHTML = c.link_amount > 0 ? '<b>Link ' + rs(c.link_amount) + '</b>' + (c.link_later > 0 ? ' · <b class="cod">COD ' + rs(c.link_later) + '</b> collected on delivery' : ' · nothing on delivery') : '';
+      $('payinfo').textContent = 'The order gets its number now. Send the link on WhatsApp; it is shipped after the customer pays the link.';
+    }
+  }
+
+  // ------------------------------------------------------------ product lines
+  function paintLines() {
+    var box = $('lines');
+    if (!S.lines.length) { box.innerHTML = '<div class="od-empty">No products yet. Search above, tap Browse, or add a custom item.</div>'; return; }
+    box.innerHTML = S.lines.map(function (l, i) {
+      var name = l.custom
+        ? '<input class="od-in" data-f="title" data-i="' + i + '" value="' + esc(l.title) + '" placeholder="Item name" aria-label="Item name">'
+        : '<div class="nm">' + esc(l.title) + (l.vtitle ? '<small>' + esc(l.vtitle) + '</small>' : '') + '<span class="ed" data-ed="' + i + '"></span></div>';
+      return '<div class="od-line">' + (l.custom ? '<span class="od-ph"></span>' : img(l.thumb)) + '<div>' + name + '</div>' +
+        '<input class="od-in num" data-f="qty" data-i="' + i + '" value="' + l.qty + '" inputmode="numeric" aria-label="Quantity">' +
+        '<input class="od-in num" data-f="price" data-i="' + i + '" value="' + (l.price === '' ? '' : l.price) + '" inputmode="decimal" aria-label="Price each">' +
+        '<div class="lt" data-lt="' + i + '"></div><button class="x" type="button" data-rm="' + i + '" aria-label="Remove item">&times;</button></div>';
+    }).join('');
+    paintTotals();
+  }
+  $('lines').addEventListener('input', function (e) {
+    var t = e.target, i = +t.getAttribute('data-i'), f = t.getAttribute('data-f'), l = S.lines[i];
+    if (!l) { return; }
+    if (f === 'qty') { l.qty = Math.max(1, parseInt(t.value, 10) || 1); }
+    if (f === 'price') { l.price = t.value.replace(/[^0-9.]/g, ''); l.pedit = true; }
+    if (f === 'title') { l.title = t.value; }
+    schedule();
+  });
+  $('lines').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rm]');
+    if (!b) { return; }
+    S.lines.splice(+b.getAttribute('data-rm'), 1);
+    paintLines(); schedule();
+  });
+  function note(t) { flash(t, 'ok'); clearTimeout(note.t); note.t = setTimeout(function () { flash(''); }, 5000); }
+  function addVariant(p, v) {
+    var ex = S.lines.filter(function (l) { return !l.custom && l.vid === v.id && !l.pedit; })[0];
+    if (ex) { ex.qty += 1; note('Already in the order: ' + p.title + (v.title ? ' (' + v.title + ')' : '') + ' is now × ' + ex.qty); } else { S.lines.push({ vid: v.id, title: p.title, vtitle: v.title, thumb: p.thumb, orig: v.price, price: v.price, qty: 1, pedit: false }); }
+    hideResults(); $('q').value = '';
+    paintLines(); schedule();
+  }
+  $('custom').addEventListener('click', function () {
+    S.lines.push({ custom: true, title: '', price: '', qty: 1, pedit: true });
+    paintLines();
+    var n = document.querySelector('[data-f="title"][data-i="' + (S.lines.length - 1) + '"]'); if (n) { n.focus(); }
+  });
+
+  // ------------------------------------------------------------ product search
+  var found = [], st = null, sseq = 0;
+  // boxes for every perfume sold in ml sizes (not only when a size is there several times); a chain etc. keeps its plain button
+  function grouped(p) { return !!(p.sizes && p.sizes.length && p.sizes.some(function (s) { return /\d\s*ml\s*$/i.test(s.size); })); }
+  function sizeLabel(t) { return String(t).replace(/^\s*(\d+(?:\.\d+)?)\s*ml\s*$/i, '$1 ml'); }
+  function vIndex(p, id) { for (var i = 0; i < p.variants.length; i++) { if (p.variants[i].id === id) { return i; } } return 0; }
+  // Enter adds the 50 ml when the perfume has one (it used to add the first size, which is 10 ml now)
+  function firstPick(p) {
+    var s = (p.sizes || []).filter(function (x) { return /^\s*50\s*ml\s*$/i.test(x.size); })[0];
+    return s ? p.variants[vIndex(p, s.variant_id)] : p.variants[0];
+  }
+  function hideResults() { $('results').hidden = true; }
+  // Enter pressed while the search is still loading: add the first result of THIS search when it arrives
+  // (before, Enter clicked the old results still on the page, so the previous perfume was added again: 18 became 17)
+  var enterWait = false;
+  function search(q) {
+    var my = ++sseq;
+    api.get('orders.products', { q: q }).then(function (r) {
+      if (my !== sseq) { return; }
+      found = r.products;
+      if (enterWait) {
+        enterWait = false;
+        if (found.length && found[0].variants.length) { addVariant(found[0], firstPick(found[0])); return; }
+      }
+      var box = $('results');
+      box.hidden = false;
+      if (!found.length) { box.innerHTML = '<div class="od-none">No product found.</div>'; return; }
+      box.innerHTML = found.map(function (p, pi) {
+        // one box per size (owner, 3 Dec 2026): "50 ml ₹1,199" instead of the same size 7 times (one per award text)
+        var boxes = grouped(p) ? p.sizes.map(function (s) {
+          var vi = vIndex(p, s.variant_id);
+          return '<button type="button" class="od-v od-size" data-p="' + pi + '" data-v="' + vi + '"><b>' + esc(sizeLabel(s.size)) + '</b> ' + rs(s.price) + '</button>';
+        }) : p.variants.map(function (v, vi) { return '<button type="button" class="od-v" data-p="' + pi + '" data-v="' + vi + '">' + (v.title ? esc(v.title) + ' - ' : '') + rs(v.price) + '</button>'; });
+        return '<div class="od-res">' + img(p.thumb) + '<div><div class="t">' + esc(p.title) + '</div><div class="od-vs">' + boxes.join('') + '</div></div></div>';
+      }).join('');
+    }, function (e) { $('results').hidden = false; $('results').innerHTML = '<div class="od-none">' + esc(e.message) + '</div>'; });
+  }
+  $('q').addEventListener('input', function () {
+    clearTimeout(st); enterWait = false; sseq++;
+    found = []; $('results').innerHTML = '';                 // the old results can never be clicked for the new name
+    var v = this.value.trim(); if (!v) { hideResults(); return; }
+    st = setTimeout(function () { search(v); }, 250);
+  });
+  $('q').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { hideResults(); }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      var b = $('results').querySelector('.od-v');
+      if (b && found.length) { b.click(); return; }
+      var v = this.value.trim();
+      if (v) { enterWait = true; clearTimeout(st); search(v); }     // results not here yet: add when they arrive
+    }
+  });
+  $('browse').addEventListener('click', function () { search(''); });
+  $('results').addEventListener('click', function (e) {
+    var b = e.target.closest('.od-v');
+    if (!b) { return; }
+    var p = found[+b.getAttribute('data-p')]; addVariant(p, p.variants[+b.getAttribute('data-v')]);
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.od-search')) { hideResults(); } });
+
+  // ------------------------------------------------------------ simple fields
+  function bind(id, fn) { $(id).addEventListener('input', function () { fn(this.value); schedule(); }); }
+  bind('email', function (v) { S.email = v; });
+  bind('ship', function (v) { if (OWNER) { S.ship = v.replace(/[^0-9.]/g, ''); } });
+  bind('codfee', function (v) { if (OWNER) { S.codfee = v.replace(/[^0-9.]/g, ''); } });
+  bind('recv', function (v) { S.recv = v.replace(/[^0-9.]/g, ''); });
+  bind('ref', function (v) { S.ref = v; });
+  bind('dreason', function (v) { S.dreason = v; });
+  bind('note', function (v) { S.note = v; });
+  bind('dval', function (v) { if (S.dtype === 'coupon') { S.dcode = v.toUpperCase(); } else { S.dval = v.replace(/[^0-9.]/g, ''); } });
+  [['a-name', 'name'], ['a-1', 'line1'], ['a-2', 'line2'], ['a-city', 'city'], ['a-pin', 'pincode']].forEach(function (p) { $(p[0]).addEventListener('input', function () { S.address[p[1]] = this.value; }); });
+  $('a-state').addEventListener('change', function () { S.address.state = this.value; });
+  // office pickup (owner, 28 Nov 2026): one tap, no address; the order is collected at the office
+  function setPickup(on) { S.address.pickup = on; paintAddress(); recalc(); }
+  $('pickup').addEventListener('click', function () { setPickup(!S.address.pickup); });
+  $('pickupoff').addEventListener('click', function () { setPickup(false); });
+  $('sp').addEventListener('change', function () { S.sp = +this.value; paintSp(); });
+  $('wa').addEventListener('change', function () { S.wa = +this.value; });
+  function paintSp() { $('sphelp').textContent = S.sp ? 'Sale is recorded under this person.' : ''; }
+
+  function paintDiscount() {
+    var t = S.dtype, lab = $('dval-lab'), inp = $('dval'), info = $('dinfo');
+    $('dval-wrap').style.display = (t === 'none' || t === 'prepaid') ? 'none' : '';
+    lab.textContent = S.rto && t === 'final' ? 'COD amount: what the courier collects (Rs.)' : ({ amount: 'Discount amount (Rs.)', percent: 'Discount percent (%)', coupon: 'Coupon code', final: 'Final total the customer pays (Rs.)' }[t] || 'Value');
+    inp.value = t === 'coupon' ? S.dcode : S.dval;
+    inp.inputMode = t === 'coupon' ? 'text' : 'decimal';
+    inp.className = 'od-in' + (t === 'coupon' ? '' : ' num');
+    info.textContent = t === 'prepaid' ? 'Prepaid discount is ' + META.prepaid_pct + '% and is applied automatically when the payment is set to Paid.'
+      : (t === 'final' ? 'Type the amount the customer should pay. The discount is worked out for you.' : '')
+      + (!META.is_owner && META.staff_disc_max > 0 && (t === 'amount' || t === 'percent' || t === 'final') ? ' Discounts above Rs. ' + META.staff_disc_max + ' need the owner.' : '');
+  }
+  $('dtype').addEventListener('change', function () { S.dtype = this.value; S.dval = ''; S.dcode = ''; paintDiscount(); schedule(); });
+
+  $('pmode').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-m]');
+    if (!b || b.disabled) { return; }
+    S.mode = b.getAttribute('data-m');
+    paintMode(); schedule();
+  });
+  function paintMode() {
+    Array.prototype.forEach.call($('pmode').children, function (b) { b.classList.toggle('on', b.getAttribute('data-m') === S.mode); });
+    $('paidbox').hidden = S.mode !== 'paid';
+    $('linkbox').hidden = S.mode !== 'link';
+    $('ckbox').hidden = S.mode !== 'checkout';
+    $('btn-create').textContent = S.mode === 'checkout' ? 'Create checkout link' : 'Create order';
+    $('btn-wa').textContent = S.mode === 'checkout' ? 'Create checkout link & send on WhatsApp' : 'Create order & send on WhatsApp';
+    $('btn-draft').hidden = S.mode === 'checkout';
+    if (S.mode === 'checkout') { paintCk(); }
+    Array.prototype.forEach.call($('lkind').children, function (b) { b.classList.toggle('on', b.getAttribute('data-k') === S.lkind); });
+    $('lamtbox').hidden = S.lkind !== 'custom';
+  }
+  $('lkind').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-k]'); if (!b) { return; }
+    S.lkind = b.getAttribute('data-k'); paintMode(); schedule();
+    if (S.lkind === 'custom') { $('lamt').focus(); }
+  });
+  $('lamt').addEventListener('input', function () { S.lamt = this.value.replace(/[^0-9.]/g, ''); schedule(); });
+  $('lhrs').addEventListener('change', function () { S.lhrs = +this.value; });
+
+  // ------------------------------------------------------------ customer lookup
+  $('phone').addEventListener('input', function () { S.phone = this.value; schedule(); var d = this.value.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, ''); if (d.length === 10 && d !== lookedUp) { lookedUp = d; lookup(d); } if (d.length < 10) { $('custinfo').innerHTML = ''; lookedUp = ''; } });
+  function lookup(d) {
+    api.get('orders.customer', { phone: d }).then(function (r) {
+      if (lookedUp !== d) { return; }
+      if (!r.found) { $('custinfo').innerHTML = '<span class="od-chip">New customer</span>'; return; }
+      var a = r.address, A = S.address, filled = '';
+      $('custinfo').innerHTML = '<b>' + esc(r.name || 'Customer') + '</b><span class="od-chip">' + r.orders + ' past order' + (r.orders === 1 ? '' : 's') + '</span>';
+      if (r.email && !S.email) { S.email = r.email; $('email').value = r.email; }
+      if (a && !A.line1 && !A.city && !A.pincode) {
+        S.address = { name: a.name || r.name, line1: a.line1, line2: a.line2, city: a.city, state: a.state, pincode: a.pincode, pickup: !!S.address.pickup };
+        paintAddress(); $('custinfo').innerHTML += '<div class="od-help">Last address filled in. Check it.</div>';
+      } else if (!A.name && r.name) { S.address.name = r.name; $('a-name').value = r.name; }
+    }, function () {});
+  }
+  function paintAddress() {
+    var A = S.address;
+    var pk = !!A.pickup;
+    $('pickup').setAttribute('aria-pressed', pk ? 'true' : 'false'); $('pickup').classList.toggle('on', pk);
+    $('pknote').hidden = !pk; $('addrfields').hidden = pk;
+    if (pk) { $('a-name').value = A.name || ''; return; }
+    if (A.line1 === 'OFFICE PICKUP') { A.line1 = ''; A.line2 = ''; }
+    $('a-name').value = A.name || ''; $('a-1').value = A.line1 || ''; $('a-2').value = A.line2 || ''; $('a-city').value = A.city || ''; $('a-pin').value = A.pincode || ''; $('a-state').value = A.state || '';
+  }
+
+  // ------------------------------------------------------------ save
+  function go(draft, openWa) {
+    if (busy) { return; }
+    flash('');
+    var w = null;
+    if (openWa && !draft) { w = window.open('about:blank', 'tmwa'); }
+    busy = true; setBtns();
+    if (S.mode === 'checkout' && !draft) {
+      var b = payload(false); b.nonce = S.cknonce || (S.cknonce = Math.random().toString(36).slice(2) + Date.now().toString(36));
+      api.post('orders.checkout_link', b).then(function (r) {
+        busy = false; setBtns(); ckDone = r; paintCk(); window.TMAdmin && TMAdmin.toast('Checkout link made');
+        var t = (r.whatsapp || {}).text || r.url;
+        if (w) { if (r.whatsapp_phone) { w.location.href = 'https://web.whatsapp.com/send?phone=' + r.whatsapp_phone + '&text=' + encodeURIComponent(t); } else { w.close(); } }
+      }, function (e) { if (w) { w.close(); } busy = false; setBtns(); flash(e.message); });
+      return;
+    }
+    api.post('orders.save', payload(draft)).then(function (r) {
+      if (draft) {
+        S.id = r.id; busy = false; setBtns(); $('pill').textContent = 'Draft ' + r.number; $('pill').className = 'od-pill';
+        history.replaceState(null, '', 'create.html?draft=' + r.id); window.TMAdmin && TMAdmin.toast('Draft saved');
+        return;
+      }
+      if (!openWa) { location.href = 'view.html?id=' + r.id + '&new=1'; return; }
+      return api.get('orders.get', { id: r.id }).then(function (g) {
+        var wa = g.link ? g.link.whatsapp : g.whatsapp;          // a payment link order: the message carries the link
+        if (g.link) { api.post('orders.link_sent', { id: r.id }).catch(function () {}); }
+        if (w && wa.phone) { w.location.href = 'https://web.whatsapp.com/send?phone=' + wa.phone + '&text=' + encodeURIComponent(wa.text); } else if (w) { w.close(); }
+        location.href = 'view.html?id=' + r.id + '&new=1';
+      });
+    }).catch(function (e) {
+      if (w) { w.close(); }
+      busy = false; setBtns(); flash(e.message);
+    });
+  }
+  function setBtns() { ['btn-create', 'btn-draft', 'btn-wa'].forEach(function (id) { $(id).disabled = busy; }); }
+  $('btn-create').addEventListener('click', function () { go(false, false); });
+  $('btn-wa').addEventListener('click', function () { go(false, true); });
+  $('btn-draft').addEventListener('click', function () { go(true, false); });
+
+  // ------------------------------------------------------------ RTO re-ship (owner, 3 Dec 2026): Orders > RTO re-ship > "Re-ship"
+  // the returned order is copied here; the team fixes perfumes and address, types the COD amount and creates a NEW COD order
+  function rtoMode(r, g) {
+    S.rto = { id: +r.id };
+    var num = g.order.is_draft ? '' : g.order.number;
+    $('pill').textContent = 'RTO re-ship' + (num ? ' of ' + num : ''); $('pill').className = 'od-pill rto';
+    if (!g.order.is_draft) {
+      flash('RTO re-ship of ' + g.order.number + ': change the perfumes or the address if needed, type the COD amount (in Discount), then press Create order.' +
+        (g.order.paid > 0 ? ' The customer already paid ' + '₹' + Math.round(g.order.paid).toLocaleString('en-IN') + ' on ' + g.order.number + '.' : ''), 'ok');
+      S.dtype = 'final'; S.dval = ''; S.dreason = '';
+    }
+    S.mode = 'cod';
+    Array.prototype.forEach.call($('pmode').children, function (b) {
+      var k = b.getAttribute('data-m');
+      if (k === 'cod') { b.disabled = false; b.classList.remove('locked'); b.textContent = 'COD'; b.title = 'An RTO re-ship is always COD'; }
+      else { b.disabled = true; b.title = 'An RTO re-ship is always COD'; }
+    });
+    var o = $('dtype').querySelector('option[value="final"]'); if (o) { o.textContent = 'COD amount (I type what the courier collects)'; }
+  }
+
+  // ------------------------------------------------------------ start
+  STATES.forEach(function (s) { var o = document.createElement('option'); o.value = s; o.textContent = s; $('a-state').appendChild(o); });
+  api.get('orders.meta').then(function (m) {
+    META = m;
+    var lb = $('pmode').querySelector('[data-m="link"]');
+    var cb = $('pmode').querySelector('[data-m="checkout"]'); cb.disabled = !m.gateway; cb.title = m.gateway ? 'Send the customer a ready cart: they add the address and pay (prepaid or COD) on the website checkout. No order until they place it.' : 'Switch on online payment first (Settings > Payments & checkout)';
+    lb.disabled = !m.gateway; lb.title = m.gateway ? 'Send the customer a link to pay online (full, advance or any amount)' : 'Switch on online payment first (Settings > Payments & checkout)';
+    if (!m.direct_modes) {      // owner, 26 Nov: only Payment link and Checkout link for now (Settings > Payments & checkout opens the others)
+      ['cod', 'paid', 'later'].forEach(function (k) { var b = $('pmode').querySelector('[data-m="' + k + '"]'); b.disabled = true; b.classList.add('locked'); b.title = 'Switched off. Use Payment link or Checkout link (the owner can switch it on in Settings > Payments & checkout).'; b.textContent = '🔒 ' + b.textContent; });
+      if (S.mode === 'cod' || S.mode === 'paid' || S.mode === 'later') { S.mode = m.gateway ? 'link' : 'cod'; }
+    }
+    $('lpct').textContent = m.cod_pct;
+    $('nextno').textContent = 'Next order number: ' + m.next_number;
+    m.salespeople.forEach(function (s) { var o = document.createElement('option'); o.value = s.id; o.textContent = s.name; $('sp').appendChild(o); });
+    m.whatsapp.forEach(function (w) { var o = document.createElement('option'); o.value = w.id; o.textContent = w.label + (w.number ? ' - ' + w.number : ''); $('wa').appendChild(o); });
+    if (!m.salespeople.length) { $('sphelp').innerHTML = 'No salesperson yet. <a href="settings.html">Add salespeople</a> first.'; }
+    var qs = new URLSearchParams(location.search), id = +(qs.get('draft') || 0), copyOf = +(qs.get('copy') || 0);
+    paintDiscount(); paintMode(); paintLines();
+    if (!id && !copyOf) { if (m.my_salesperson) { S.sp = m.my_salesperson; $('sp').value = S.sp; paintSp(); } schedule(); return; }
+    return api.get('orders.get', { id: id || copyOf }).then(function (g) {
+      var d = (copyOf ? g.copy : g.draft) || {};
+      if (copyOf) { $('pill').textContent = 'Copy of ' + g.order.number; flash('Copied from ' + g.order.number + ' at today\'s prices. Change what you need, then create the order.', 'ok'); }
+      else { S.id = id; $('pill').textContent = 'Draft ' + g.order.number; }
+      S.lines = (d.lines || []).map(function (l) { return l.variant_id ? { vid: l.variant_id, title: '', vtitle: '', thumb: null, price: l.price === undefined ? '' : l.price, qty: l.qty || 1, pedit: l.price !== undefined } : { custom: true, title: l.title || '', price: l.price === undefined ? '' : l.price, qty: l.qty || 1, pedit: true }; });
+      S.phone = (d.customer || {}).phone || ''; S.email = (d.customer || {}).email || '';
+      S.address = Object.assign({ name: '', line1: '', line2: '', city: '', state: '', pincode: '' }, d.address || {});
+      S.sp = +d.salesperson_id || 0; S.wa = +d.whatsapp_number_id || 0;
+      var dc = d.discount || {}; S.dtype = dc.type || 'none'; S.dval = dc.value || ''; S.dcode = dc.code || ''; S.dreason = dc.reason || '';
+      S.ship = OWNER ? (d.shipping || '') : ''; S.codfee = OWNER ? (d.cod_fee || '') : ''; var p = d.pay || {}; S.mode = p.mode || 'cod'; S.recv = p.received || ''; S.ref = p.ref || ''; S.note = d.note || '';
+      S.lkind = p.link_kind || 'full'; S.lamt = p.link_amount || ''; S.lhrs = +p.link_hours || 48; $('lamt').value = S.lamt; $('lhrs').value = String(S.lhrs);
+      if ((S.mode === 'link' || S.mode === 'checkout') && !META.gateway) { S.mode = 'cod'; }
+      if (!META.direct_modes && META.gateway && (S.mode === 'cod' || S.mode === 'paid' || S.mode === 'later')) { S.mode = 'link'; }
+      if (d.rto || qs.get('rto')) { rtoMode(d.rto || { id: copyOf }, g); }
+      $('phone').value = S.phone; $('email').value = S.email; $('sp').value = S.sp; $('wa').value = S.wa; $('dtype').value = S.dtype; $('dreason').value = S.dreason;
+      $('ship').value = S.ship; $('codfee').value = S.codfee; $('recv').value = S.recv; $('ref').value = S.ref; $('note').value = S.note;
+      paintAddress(); paintDiscount(); paintMode(); paintSp(); S.needPaint = true; paintLines(); recalc();
+    });
+  }).catch(function (e) { flash(e.message); });
+});
+</script>
+</body>
+</html>

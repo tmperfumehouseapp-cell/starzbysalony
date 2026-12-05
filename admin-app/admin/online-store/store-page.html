@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E0E10">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="robots" content="noindex, nofollow">
+<title>Store page - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  /* Store page (owner, 1 Dec 2026): 1 video on top, the map location, 5 photos with captions, address and hours */
+  .sp-intro{color:var(--text-2);font-size:13.5px;margin:-4px 0 14px;max-width:860px;line-height:1.5}
+  .sp-grid{display:grid;gap:14px;max-width:860px}
+  .sp-card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px}
+  .sp-card h2{font-size:15px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .sp-card h2 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--text);color:var(--surface);font-size:12px}
+  .sp-card > p{color:var(--text-2);font-size:12.5px;margin:0 0 12px}
+  .sp-video{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+  .sp-video video{width:100%;border-radius:12px;background:#111;aspect-ratio:16/9;object-fit:cover;display:block}
+  .sp-empty{border:2px dashed var(--line-2);border-radius:12px;aspect-ratio:16/9;display:grid;place-items:center;color:var(--text-2);font-size:13px;text-align:center;padding:10px}
+  .sp-pick{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+  .sp-pick input{position:absolute;width:1px;height:1px;opacity:0}
+  .sp-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .sp-prog{height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-top:10px;display:none}
+  .sp-prog i{display:block;height:100%;width:0;background:#16a34a;transition:width .2s}
+  .sp-photos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .sp-ph{display:flex;flex-direction:column;gap:6px}
+  .sp-ph .sp-img{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--surface-2);border:1px dashed var(--line-2);display:grid;place-items:center;cursor:pointer;color:var(--text-2);font-size:12px;text-align:center}
+  .sp-ph .sp-img img{width:100%;height:100%;object-fit:cover;display:block}
+  .sp-ph .sp-img span.n{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:6px;font-size:11px;padding:1px 6px}
+  .sp-ph input[type=text]{width:100%}
+  .sp-ph .sp-x{border:0;background:none;color:#b42318;font:inherit;font-size:12px;cursor:pointer;padding:0;text-align:left}
+  .sp-f{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  .sp-f label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2)}
+  .sp-f label input{margin-top:4px;width:100%}
+  .sp-f .wide{grid-column:1/3}
+  .sp-f small{display:block;font-weight:400;font-size:11.5px;margin-top:3px}
+  .sp-head-acts{display:flex;gap:8px;flex-wrap:wrap}
+  .sp-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+  .sp-h3{font-size:13px;margin:0 0 6px;color:var(--text-2)}
+  #hbox img,#vbox video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block;background:#111}
+  .sp-two .sp-empty{aspect-ratio:4/3}
+  .sp-seg{display:inline-flex;gap:4px;background:var(--surface-2);border-radius:999px;padding:4px}
+  .sp-seg button{border:0;background:none;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;color:var(--text-2)}
+  .sp-seg button.on{background:var(--text);color:var(--surface)}
+  .sp-seg button:disabled{opacity:.45;cursor:not-allowed}
+  .sp-ph .sp-row{display:flex;gap:10px}
+  .sp-ph .sp-rot{border:0;background:none;color:var(--text);font:inherit;font-size:12px;cursor:pointer;padding:0;font-weight:600}
+  @media (max-width:760px){.sp-two{grid-template-columns:1fr}.sp-video{grid-template-columns:1fr}.sp-photos{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-f{grid-template-columns:1fr}.sp-f .wide{grid-column:auto}}
+</style>
+</head>
+<body class="adm pending" data-nav="store.page">
+<main class="adm-main">
+  <div class="adm-head"><h1>Store page</h1><span class="sp-head-acts"><a class="adm-btn" id="view" href="/pages/store" target="_blank" rel="noopener">View page ↗</a><button class="adm-btn primary" type="button" id="save" disabled>Save text</button></span></div>
+  <p class="sp-intro">The "Visit our store" page of the website (<b>/pages/store</b>). Add a photo (or a video) for the top, check the map location, and add 5 photos of the store. Videos and photos are saved as soon as you pick them; the texts with <b>Save text</b>.</p>
+  <div class="adm-flash error" id="err" style="display:none;max-width:860px" role="alert"></div>
+  <div class="adm-flash success" id="ok" style="display:none;max-width:860px" role="status"></div>
+  <div class="sp-grid">
+    <section class="sp-card"><h2><b>1</b>Top of the page (right side)</h2><p>A photo of the store, or a short video. Choose below which one the page shows. The left side has the heading, the address and the "Get directions" button.</p>
+      <div class="sp-seg" id="show" role="group" aria-label="Show at the top"><button type="button" data-v="photo">Show the photo</button><button type="button" data-v="video">Show the video</button></div>
+      <div class="sp-two">
+        <div><h3 class="sp-h3">Photo</h3><div id="hbox"><div class="sp-empty">No photo yet</div></div>
+          <div class="sp-acts"><label class="adm-btn primary sp-pick">Choose a photo<input type="file" id="hfile" accept="image/*"></label><button class="adm-btn" type="button" id="hrot" hidden>↻ Rotate</button><button class="adm-btn" type="button" id="hdel" hidden>Remove</button></div></div>
+        <div><h3 class="sp-h3">Video</h3><div id="vbox"><div class="sp-empty">No video yet</div></div>
+          <div class="sp-acts"><label class="adm-btn sp-pick">Choose a video<input type="file" id="vfile" accept="video/mp4,video/webm,video/quicktime"></label><button class="adm-btn" type="button" id="vdel" hidden>Remove</button></div>
+          <div class="sp-prog" id="vprog"><i></i></div><p class="adm-muted" style="font-size:12px;margin:8px 0 0" id="vnote"></p></div>
+      </div></section>
+
+    <section class="sp-card"><h2><b>2</b>Map location</h2><p>What Google Maps searches for. The address of the building is best. The page shows the map and a "Get directions" button.</p>
+      <div class="sp-f"><label class="wide">Map location<input class="adm-inp" id="f-map" maxlength="200"><small><a id="maptest" href="#" target="_blank" rel="noopener">Check it on Google Maps ↗</a></small></label></div></section>
+
+    <section class="sp-card"><h2><b>3</b>5 photos of the store</h2><p>Tap a box to add or change a photo. All 5 show at the same size. Use ↻ Rotate if a photo is sideways, and write a short caption under each.</p>
+      <div class="sp-photos" id="photos"></div></section>
+
+    <section class="sp-card"><h2><b>4</b>Heading, address, hours and numbers</h2><p>The heading and address show at the top; the hours make the "Open now" sign; the numbers are used by the Call and WhatsApp buttons.</p>
+      <div class="sp-f">
+        <label class="wide">Page heading<input class="adm-inp" id="f-title" maxlength="80"></label>
+        <label class="wide">Address<input class="adm-inp" id="f-address" maxlength="250"><small>Write "near …" for a landmark, the page uses it in "How to reach us".</small></label>
+        <label>Hours Monday - Saturday<input class="adm-inp" id="f-hours_week" maxlength="40" placeholder="9 AM - 2 AM"></label>
+        <label>Hours Sunday<input class="adm-inp" id="f-hours_sun" maxlength="40" placeholder="9 AM - 7 PM"></label>
+        <label>Phone<input class="adm-inp" id="f-phone" maxlength="30"></label>
+        <label>WhatsApp (with 91)<input class="adm-inp" id="f-whatsapp" maxlength="15" inputmode="numeric"></label>
+      </div></section>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var F = ['title', 'address', 'map', 'hours_week', 'hours_sun', 'phone', 'whatsapp'], D = null;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function flash(msg, bad) { $('err').style.display = bad ? 'block' : 'none'; $('ok').style.display = bad ? 'none' : 'block'; (bad ? $('err') : $('ok')).textContent = msg; }
+  function dirty() { $('save').disabled = false; }
+  // full = also the text boxes (first load, after Save). An upload only refreshes the video and photos, so text being typed stays.
+  function paint(d, full) {
+    D = d;
+    if (full !== false) {
+      F.forEach(function (k) { $('f-' + k).value = d[k] || ''; });
+      $('maptest').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.map || '');
+    }
+    var caps = {}; Array.prototype.forEach.call(document.querySelectorAll('[data-cap]'), function (c) { caps[c.getAttribute('data-cap')] = c.value; });
+    $('hbox').innerHTML = d.hero ? '<img src="' + esc(api.asset(d.hero_thumb)) + '" alt="">' : '<div class="sp-empty">No photo yet</div>';
+    $('hrot').hidden = $('hdel').hidden = !d.hero;
+    Array.prototype.forEach.call($('show').children, function (b) { var v = b.getAttribute('data-v'); b.classList.toggle('on', v === (d.show === 'video' && d.video ? 'video' : 'photo')); b.disabled = v === 'video' && !d.video; });
+    $('vbox').innerHTML = d.video ? '<video src="' + esc(api.asset(d.video)) + '" muted loop autoplay playsinline controls></video>' : '<div class="sp-empty">No video yet</div>';
+    $('vdel').hidden = !d.video;
+    $('vnote').textContent = 'Up to 50 MB' + (d.max_upload ? ' (this server takes files up to ' + d.max_upload + ')' : '') + '.';
+    $('photos').innerHTML = d.photos.map(function (p, i) {
+      return '<div class="sp-ph"><label class="sp-img">' + (p.src ? '<img src="' + esc(api.asset(p.thumb)) + '" alt="">' : 'Add photo') + '<span class="n">' + (i + 1) + (i === 0 ? ' · big' : '') + '</span>' +
+        '<input type="file" accept="image/*" data-slot="' + i + '" style="position:absolute;width:1px;height:1px;opacity:0"></label>' +
+        '<input class="adm-inp" type="text" maxlength="40" data-cap="' + i + '" value="' + esc(full === false && caps[i] != null ? caps[i] : p.caption) + '" placeholder="Caption">' +
+        (p.src ? '<span class="sp-row"><button class="sp-rot" type="button" data-rot="' + i + '">↻ Rotate</button><button class="sp-x" type="button" data-del="' + i + '">Remove</button></span>' : '') + '</div>';
+    }).join('');
+    if (full !== false) { $('save').disabled = true; }
+  }
+  F.forEach(function (k) { $('f-' + k).addEventListener('input', dirty); });
+  $('f-map').addEventListener('input', function () { $('maptest').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(this.value); });
+  $('photos').addEventListener('input', function (e) { if (e.target.hasAttribute('data-cap')) { dirty(); } });
+  $('photos').addEventListener('change', function (e) {
+    var inp = e.target; if (!inp.hasAttribute('data-slot') || !inp.files[0]) { return; }
+    var f = inp.files[0]; if (f.size > 8 * 1024 * 1024) { flash('A photo can be up to 8 MB.', true); return; }
+    inp.closest('.sp-img').firstChild.textContent = 'Saving…';
+    api.upload('storepage.photo', { slot: inp.getAttribute('data-slot') }, f).then(function (d) { paint(d, false); flash('Photo saved.'); }, function (er) { flash(er.message, true); paint(D, false); });
+  });
+  function rotate(slot, btn) {
+    btn.disabled = true; btn.textContent = 'Turning…';
+    api.post('storepage.rotate', { slot: slot }).then(function (d) { paint(d, false); flash('Photo turned.'); }, function (er) { flash(er.message, true); btn.disabled = false; btn.textContent = '↻ Rotate'; });
+  }
+  $('photos').addEventListener('click', function (e) {
+    var r = e.target.closest('[data-rot]'); if (r) { rotate(+r.getAttribute('data-rot'), r); return; }
+    var b = e.target.closest('[data-del]'); if (!b) { return; }
+    if (!window.confirm('Remove photo ' + (+b.getAttribute('data-del') + 1) + '?')) { return; }
+    api.post('storepage.remove', { what: 'photo', slot: +b.getAttribute('data-del') }).then(function (d) { paint(d, false); flash('Photo removed.'); }, function (er) { flash(er.message, true); });
+  });
+  $('hfile').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) { return; }
+    if (f.size > 8 * 1024 * 1024) { flash('A photo can be up to 8 MB.', true); return; }
+    $('hbox').innerHTML = '<div class="sp-empty">Saving…</div>';
+    api.upload('storepage.hero', {}, f).then(function (d) { paint(d, false); flash('Top photo saved.'); }, function (er) { flash(er.message, true); paint(D, false); }).then(function () { $('hfile').value = ''; });
+  });
+  $('hrot').addEventListener('click', function () { rotate(-1, this); });
+  $('hdel').addEventListener('click', function () {
+    if (!window.confirm('Remove the top photo?')) { return; }
+    api.post('storepage.remove', { what: 'hero' }).then(function (d) { paint(d, false); flash('Top photo removed.'); }, function (er) { flash(er.message, true); });
+  });
+  $('show').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled || b.classList.contains('on')) { return; }
+    api.post('storepage.show', { show: b.getAttribute('data-v') }).then(function (d) { paint(d, false); flash(d.show === 'video' ? 'The top now shows the video.' : 'The top now shows the photo.'); }, function (er) { flash(er.message, true); });
+  });
+  $('vfile').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) { return; }
+    if (f.size > 50 * 1024 * 1024) { flash('The video can be up to 50 MB. Make it shorter.', true); return; }
+    $('vprog').style.display = 'block'; $('vprog').firstChild.style.width = '35%'; $('vnote').textContent = 'Uploading ' + (f.size / 1048576).toFixed(1) + ' MB…';
+    api.upload('storepage.video', {}, f).then(function (d) { $('vprog').firstChild.style.width = '100%'; paint(d, false); flash('Video saved. The top now shows the video (switch back with "Show the photo").'); },
+      function (er) { flash(er.message, true); $('vnote').textContent = ''; }).then(function () { setTimeout(function () { $('vprog').style.display = 'none'; }, 600); $('vfile').value = ''; });
+  });
+  $('vdel').addEventListener('click', function () {
+    if (!window.confirm('Remove the video from the store page?')) { return; }
+    api.post('storepage.remove', { what: 'video' }).then(function (d) { paint(d, false); flash('Video removed.'); }, function (er) { flash(er.message, true); });
+  });
+  $('save').addEventListener('click', function () {
+    var body = { captions: [] }; F.forEach(function (k) { body[k] = $('f-' + k).value; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cap]'), function (c) { body.captions[+c.getAttribute('data-cap')] = c.value; });
+    $('save').disabled = true;
+    api.post('storepage.save', body).then(function (d) { paint(d); flash('Saved.'); }, function (er) { flash(er.message, true); $('save').disabled = false; });
+  });
+  api.get('storepage.get').then(paint, function (er) { flash(er.message, true); });
+});
+</script>
+</body>
+</html>

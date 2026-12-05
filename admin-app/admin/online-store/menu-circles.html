@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Menu circles - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .od-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .od-head h1{margin:0;flex:1}
+  .od-card{background:var(--surface);border-radius:12px;padding:16px 18px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+  .od-in{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:9px 10px;font:inherit;background:var(--surface);color:var(--text)}
+  .od-in:focus{outline:2px solid var(--focus);outline-offset:-1px}
+  .od-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);font:inherit;font-weight:600;cursor:pointer;color:var(--text)}
+  .od-btn.primary{background:var(--brand-btn);border-color:var(--brand-btn);color:#fff}
+  .od-btn.primary:hover{background:var(--brand-btn-hover)}
+  .od-btn:disabled{opacity:.5;cursor:not-allowed}
+  .od-flash{border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:13px;display:none}
+  .od-flash.on{display:block}
+  .od-flash.err{background:color-mix(in srgb,#fde2e2 var(--tint),var(--surface));color:color-mix(in srgb,#8a1f1f var(--tx),#fff)}
+  .od-flash.ok{background:color-mix(in srgb,#d4f0dd var(--tint),var(--surface));color:color-mix(in srgb,#0d5c2a var(--tx),#fff)}
+  .mc-note{background:var(--surface-2);color:color-mix(in srgb,#7a3d0d var(--tx),#fff);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;margin-bottom:14px}
+  /* preview: the circles as the shop shows them */
+  .mc-prev{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:thin}
+  .mc-pv{flex:none;width:76px;text-align:center;font-size:11.5px;line-height:1.25;color:var(--text)}
+  .mc-pv i{display:block;width:66px;height:66px;margin:0 auto 6px;border-radius:50%;padding:3px;background:conic-gradient(#e8742f,#f6b640,#e8742f)}
+  .mc-pv i img,.mc-pv i span{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--surface-3);border:2px solid var(--surface)}
+  /* list */
+  .mc-list{display:grid;gap:10px;margin-top:14px}
+  .mc-row{display:grid;grid-template-columns:auto 88px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .mc-row.drag{opacity:.5}
+  .mc-num{width:26px;height:26px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--text-2)}
+  .mc-img{position:relative;width:88px;height:88px;border-radius:50%;overflow:hidden;background:var(--surface-3);border:3px solid color-mix(in srgb,#f6b640 var(--tintb),var(--surface));cursor:pointer}
+  .mc-img img{width:100%;height:100%;object-fit:cover;display:block}
+  .mc-img b{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;text-align:center;padding:4px 0}
+  .mc-img.busy:after{content:"Uploading…";position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.8);font-size:11px;font-weight:700}
+  .mc-fields{display:grid;gap:8px;min-width:0}
+  .mc-lab{font-size:12px;color:var(--text-2);margin:0 0 3px;display:block}
+  .mc-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .mc-link{font-size:12px;color:var(--text-2);word-break:break-all}
+  .mc-link a{color:color-mix(in srgb,#1a5fb4 var(--tx),#fff)}
+  .mc-acts{display:flex;flex-direction:column;gap:6px}
+  .mc-acts button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;font-size:15px;line-height:1}
+  .mc-acts button:hover{background:var(--surface-2)}
+  .mc-acts .del{color:color-mix(in srgb,#b42318 var(--tx),#fff)}
+  .mc-adv{font-size:12px}
+  .mc-adv summary{cursor:pointer;color:color-mix(in srgb,#1a5fb4 var(--tx),#fff)}
+  .mc-ring{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2)}
+  .mc-ring input[type=color]{width:34px;height:26px;border:0;padding:0;background:none}
+  .mc-bar{position:sticky;bottom:0;display:flex;gap:10px;justify-content:flex-end;padding:12px 0;background:linear-gradient(transparent,var(--surface-2) 30%)}
+  @media (max-width:700px){
+    .mc-row{grid-template-columns:72px minmax(0,1fr) auto}
+    .mc-num{display:none}
+    .mc-img{width:72px;height:72px}
+    .mc-two{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body class="adm pending" data-nav="store.menu">
+<main class="adm-main">
+  <div class="od-head">
+    <h1>Menu circles</h1>
+    <button class="od-btn" type="button" id="add">+ Add circle</button>
+    <button class="od-btn primary" type="button" id="save" disabled>Save</button>
+  </div>
+  <div class="od-flash" id="flash" role="status"></div>
+  <p class="mc-note">These round pictures show in the shop menu under <b>Full Fragrance Collection</b> and on top of the collection page.
+    For each circle: tap the picture to upload a <b>cover photo</b>, write the <b>name</b>, and choose the <b>collection</b> it opens. Use ↑ ↓ to change the order. Press <b>Save</b> when done.</p>
+
+  <div class="od-card">
+    <b style="font-size:13px">Preview</b>
+    <div class="mc-prev" id="prev"></div>
+  </div>
+
+  <div class="mc-list" id="list"><div class="od-card">Loading…</div></div>
+  <div class="mc-bar"><button class="od-btn" type="button" id="add2">+ Add circle</button><button class="od-btn primary" type="button" id="save2" disabled>Save</button></div>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); }, flashT = null;
+  var circles = [], collections = [], dirty = false, pickFor = -1;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function flash(msg, kind) { var f = $('flash'); f.textContent = msg; f.className = 'od-flash on ' + (kind || 'ok'); clearTimeout(flashT); flashT = setTimeout(function () { f.className = 'od-flash'; }, kind === 'err' ? 9000 : 3500); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function fail(e) { flash(e && e.message ? e.message : 'Something went wrong.', 'err'); }
+  function setDirty(v) { dirty = v; $('save').disabled = $('save2').disabled = !v; }
+  // picture address -> something the browser can show
+  function src(img) {
+    if (!img) { return ''; }
+    if (img.indexOf('/uploads/') === 0) { return api.asset('/cdn/img/' + img.slice(9) + '?width=160'); }
+    return api.asset(img + (img.indexOf('?') > -1 ? '&' : '?') + 'width=160');
+  }
+  // which collection a link opens ("/collections/x?filter..." -> "x")
+  function handleOf(url) { var m = String(url || '').match(/^\/collections\/([^/?#]+)/); return m ? decodeURIComponent(m[1]) : ''; }
+  function extraOf(url) { var i = String(url || '').indexOf('?'); return i > -1 ? url.slice(i) : ''; }
+
+  function paint() {
+    $('prev').innerHTML = circles.map(function (c) {
+      return '<div class="mc-pv"><i' + (c.ring ? ' style="background:' + esc(c.ring) + '"' : '') + '>' + (c.img ? '<img src="' + esc(src(c.img)) + '" alt="">' : '<span></span>') + '</i>' + esc(c.label || 'No name') + '</div>';
+    }).join('');
+    var opts = '<option value="">Choose a collection…</option>' + collections.map(function (c) {
+      return '<option value="' + esc(c.handle) + '">' + esc(c.title) + ' (' + c.count + ')</option>';
+    }).join('') + '<option value="__custom">Other page (write the link)…</option>';
+    $('list').innerHTML = circles.length ? circles.map(function (c, i) {
+      var h = handleOf(c.url), known = collections.some(function (x) { return x.handle === h; });
+      return '<div class="mc-row" data-i="' + i + '">' +
+        '<span class="mc-num">' + (i + 1) + '</span>' +
+        '<div class="mc-img" data-pick title="Change cover picture">' + (c.img ? '<img src="' + esc(src(c.img)) + '" alt="">' : '') + '<b>' + (c.img ? 'Change' : 'Add photo') + '</b></div>' +
+        '<div class="mc-fields">' +
+          '<div class="mc-two"><label><span class="mc-lab">Name</span><input class="od-in" data-f="label" maxlength="60" value="' + esc(c.label) + '" placeholder="e.g. Best Seller Men"></label>' +
+          '<label><span class="mc-lab">Opens collection</span><select class="od-in" data-f="coll">' + opts.replace('value="' + esc(known ? h : (c.url ? '__custom' : '')) + '"', 'value="' + esc(known ? h : (c.url ? '__custom' : '')) + '" selected') + '</select></label></div>' +
+          '<details class="mc-adv"' + (!known && c.url ? ' open' : '') + '><summary>Link details</summary>' +
+            '<label style="display:block;margin-top:6px"><span class="mc-lab">Full link (starts with /). Filters stay after the "?"</span><input class="od-in" data-f="url" value="' + esc(c.url) + '" placeholder="/collections/tmperfumehouse-full-collection"></label>' +
+            '<label class="mc-ring" style="margin-top:6px"><input type="checkbox" data-f="ringon"' + (c.ring ? ' checked' : '') + '> Special ring colour <input type="color" data-f="ring" value="' + esc(c.ring || '#d7262b') + '"></label>' +
+          '</details>' +
+          '<span class="mc-link">Opens: <a href="' + esc(api.asset(c.url || '/')) + '" target="_blank" rel="noopener">' + esc(c.url || '—') + '</a></span>' +
+        '</div>' +
+        '<div class="mc-acts"><button type="button" data-up title="Move up" aria-label="Move up">↑</button><button type="button" data-down title="Move down" aria-label="Move down">↓</button><button type="button" class="del" data-del title="Delete" aria-label="Delete">✕</button></div>' +
+      '</div>';
+    }).join('') : '<div class="od-card">No circles yet. Press <b>+ Add circle</b>.</div>';
+  }
+
+  $('list').addEventListener('input', function (e) {
+    var row = e.target.closest('.mc-row'); if (!row) { return; }
+    var c = circles[+row.getAttribute('data-i')], f = e.target.getAttribute('data-f');
+    if (f === 'coll') { return; }      // the collection list is handled on "change" (redrawing here would lose that event)
+    if (f === 'label') { c.label = e.target.value; }
+    if (f === 'url') { c.url = e.target.value.trim(); }
+    if (f === 'ring' || f === 'ringon') { var on = row.querySelector('[data-f="ringon"]').checked; c.ring = on ? row.querySelector('[data-f="ring"]').value : ''; }
+    setDirty(true);
+    if (f !== 'label' && f !== 'url') { paint(); } else { paintPreviewOnly(); }
+  });
+  function paintPreviewOnly() {
+    var keep = document.activeElement, pos = keep && keep.selectionStart;
+    paint();   // repaint, then put the cursor back
+    var row = keep && keep.closest && keep.closest('.mc-row');
+    if (row) { var el = $('list').querySelector('.mc-row[data-i="' + row.getAttribute('data-i') + '"] [data-f="' + keep.getAttribute('data-f') + '"]'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) {} } }
+  }
+  $('list').addEventListener('change', function (e) {
+    if (e.target.getAttribute('data-f') !== 'coll') { return; }
+    var row = e.target.closest('.mc-row'), c = circles[+row.getAttribute('data-i')], v = e.target.value;
+    if (v === '__custom') { row.querySelector('details').open = true; row.querySelector('[data-f="url"]').focus(); return; }
+    if (v) {
+      c.url = '/collections/' + v;
+      if (!c.label) { var col = collections.filter(function (x) { return x.handle === v; })[0]; if (col) { c.label = col.title; } }
+    }
+    setDirty(true); paint();
+  });
+  $('list').addEventListener('click', function (e) {
+    var row = e.target.closest('.mc-row'); if (!row) { return; }
+    var i = +row.getAttribute('data-i');
+    if (e.target.closest('[data-pick]')) { pickFor = i; $('file').click(); return; }
+    if (e.target.closest('[data-up]') && i > 0) { circles.splice(i - 1, 0, circles.splice(i, 1)[0]); setDirty(true); paint(); }
+    if (e.target.closest('[data-down]') && i < circles.length - 1) { circles.splice(i + 1, 0, circles.splice(i, 1)[0]); setDirty(true); paint(); }
+    if (e.target.closest('[data-del]') && confirm('Delete "' + (circles[i].label || 'this circle') + '"?')) { circles.splice(i, 1); setDirty(true); paint(); }
+  });
+  $('file').addEventListener('change', function () {
+    var file = this.files[0], i = pickFor; this.value = '';
+    if (!file || i < 0) { return; }
+    var box = $('list').querySelector('.mc-row[data-i="' + i + '"] .mc-img'); if (box) { box.classList.add('busy'); }
+    api.upload('menu.upload', {}, file).then(function (r) {
+      circles[i].img = r.img; setDirty(true); paint(); flash('Picture uploaded. Press Save to put it on the website.');
+    }, function (e) { if (box) { box.classList.remove('busy'); } fail(e); });
+  });
+  function add() {
+    circles.push({ label: '', img: '', url: '', ring: '' }); setDirty(true); paint();
+    var last = $('list').lastElementChild; if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); var inp = last.querySelector('[data-f="label"]'); if (inp) { inp.focus(); } }
+  }
+  $('add').addEventListener('click', add); $('add2').addEventListener('click', add);
+  function save() {
+    $('save').disabled = $('save2').disabled = true;
+    api.post('menu.save', { circles: circles }).then(function (r) {
+      circles = r.circles; setDirty(false); paint(); flash('Saved. The menu and the collection page show the new circles now.');
+    }, function (e) { setDirty(true); fail(e); });
+  }
+  $('save').addEventListener('click', save); $('save2').addEventListener('click', save);
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  api.get('menu.get').then(function (r) { circles = r.circles; collections = r.collections; paint(); }, fail);
+});
+</script>
+</body>
+</html>

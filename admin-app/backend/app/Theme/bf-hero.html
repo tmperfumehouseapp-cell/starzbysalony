@@ -1,0 +1,67 @@
+<!-- Black Friday hero (Theme/BfHero.php puts it in place of the rocket on the home page, 27-30 Nov 2026 only) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/store/css/bf-hero.css?v=20261230">
+<section class="bfh" id="bfh" data-from="2026-11-27" data-to="9999-12-31" aria-label="Black Friday sale: tap a gift to unlock your offer">
+  <div class="bfh__tape bfh__tape--a bfh__tape--top1" aria-hidden="true"><div class="bfh__run bfh__run--l"></div></div>
+  <div class="bfh__tape bfh__tape--b bfh__tape--top2" aria-hidden="true"><div class="bfh__run bfh__run--r"></div></div>
+
+  <div class="bfh__in">
+    <p class="bfh__date"><span class="bfh__dot" aria-hidden="true"></span>Live now</p>
+    <h2 class="bfh__tt"><span>BLACK</span><span class="bfh__or">FRIDAY</span></h2>
+    <p class="bfh__upto" id="bfhUpto" hidden>UP TO <b>56%</b> OFF COMBOS</p>
+
+    <div class="bfh__stage">
+      <div class="bfh__pick" id="bfhPick">
+        <div class="bfh__shelf">
+          <p class="bfh__hint"><span class="bfh__hand" aria-hidden="true">👆</span>Tap a gift to see your price</p>
+          <div class="bfh__gifts" role="group" aria-label="Choose a size">
+            <button class="bfh__g bfh__g--s" type="button" data-size="20" aria-label="Open the 20 ml gift">
+              <span class="bfh__off" data-off></span>
+              <span class="bfh__box" aria-hidden="true"><i class="bow l"></i><i class="bow r"></i><i class="lid"></i><i class="body"></i><i class="rib"></i></span>
+              <span class="bfh__pill">20 ML</span>
+              <span class="bfh__each" data-each></span>
+            </button>
+            <button class="bfh__g bfh__g--m" type="button" data-size="50" aria-label="Open the 50 ml gift">
+              <span class="bfh__hot">MOST PICKED</span>
+              <span class="bfh__off" data-off></span>
+              <span class="bfh__box" aria-hidden="true"><i class="bow l"></i><i class="bow r"></i><i class="lid"></i><i class="body"></i><i class="rib"></i></span>
+              <span class="bfh__pill">50 ML</span>
+              <span class="bfh__each" data-each></span>
+            </button>
+            <button class="bfh__g bfh__g--l" type="button" data-size="100" aria-label="Open the 100 ml gift">
+              <span class="bfh__off" data-off></span>
+              <span class="bfh__box" aria-hidden="true"><i class="bow l"></i><i class="bow r"></i><i class="lid"></i><i class="body"></i><i class="rib"></i></span>
+              <span class="bfh__pill">100 ML</span>
+              <span class="bfh__each" data-each></span>
+            </button>
+          </div>
+        </div>
+        <a class="bfh__chat" id="bfhChat" href="https://wa.me/919712359275" target="_blank" rel="noopener" aria-label="Black Friday: chat on WhatsApp">Not sure which one? <b>Ask us on WhatsApp →</b></a>
+      </div>
+
+      <div class="bfh__open" id="bfhOpen" hidden>
+        <span class="bfh__cf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <div class="bfh__card" role="status" aria-live="polite">
+          <div class="bfh__ctape" aria-hidden="true"><span>BLACK FRIDAY <b>PRICE</b></span><span>BLACK FRIDAY <b>PRICE</b></span></div>
+          <div class="bfh__shine" aria-hidden="true"></div>
+          <p class="bfh__un" id="bfhUn">20 ml offer unlocked</p>
+          <p class="bfh__was" id="bfhWas" hidden></p>
+          <p class="bfh__price" id="bfhPrice"></p>
+          <p class="bfh__save" id="bfhSave" hidden></p>
+          <p class="bfh__what" id="bfhWhat"></p>
+          <a class="bfh__wa" id="bfhWa" href="https://wa.me/919712359275" target="_blank" rel="noopener" aria-label="Black Friday offer on WhatsApp">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>
+            <span>Lock this price on WhatsApp</span>
+          </a>
+          <p class="bfh__fine">We reply on WhatsApp and book it for you</p>
+          <button class="bfh__back" type="button" id="bfhBack">See other sizes</button>
+        </div>
+      </div>
+    </div>
+    <p class="bfh__trust"><span>💵 COD available</span><span>🚚 7-day delivery</span><span>↩️ 30-day returns</span></p>
+  </div>
+
+  <div class="bfh__tape bfh__tape--b bfh__tape--bot1" aria-hidden="true"><div class="bfh__run bfh__run--l"></div></div>
+  <div class="bfh__tape bfh__tape--a bfh__tape--bot2" aria-hidden="true"><div class="bfh__run bfh__run--r"></div></div>
+</section>
+<script src="/store/js/bf-hero.js?v=20261268" defer></script>

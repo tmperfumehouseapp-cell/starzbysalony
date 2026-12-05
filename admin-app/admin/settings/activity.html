@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Activity log - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="../assets/list-tools.css?v=20261274">
+<style>
+  .al-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .al-top .adm-inp{flex:0 1 340px;min-width:0}
+  .al-list{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+  .al-row{border-top:1px solid var(--line);padding:11px 16px}
+  .al-row:first-child{border-top:0}
+  .al-row summary{list-style:none;display:grid;grid-template-columns:118px 1fr auto;gap:12px;align-items:baseline;cursor:pointer}
+  .al-row summary::-webkit-details-marker{display:none}
+  .al-row.plain summary{cursor:default}
+  .al-when{font-size:12.5px;color:var(--text-2);font-variant-numeric:tabular-nums}
+  .al-what{min-width:0}
+  .al-what b{font-weight:650}
+  .al-what span{display:block;font-size:13.5px;word-break:break-word}
+  .al-area{font-size:11.5px;font-weight:650;color:var(--text-2);background:var(--surface-2);border-radius:6px;padding:1px 7px;white-space:nowrap}
+  .al-row.bad .al-what span{color:var(--bad)}
+  .al-more{font-size:12px;color:var(--link);white-space:nowrap}
+  .al-dev{font-size:12px;color:var(--text-3);margin-top:2px}
+  .al-ch{margin:10px 0 2px 130px;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+  .al-ch div{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:6px 10px;border-top:1px solid var(--line)}
+  .al-ch div:first-child{border-top:0}
+  .al-ch i{font-style:normal;color:var(--text-2)}
+  .al-ch s{color:var(--text-3)}
+  .al-ch em{font-style:normal;font-weight:600}
+  .al-empty{padding:34px 16px;text-align:center;color:var(--text-2)}
+  @media (max-width:640px){
+    .al-row summary{grid-template-columns:1fr auto}
+    .al-when{grid-column:1/-1}
+    .al-ch{margin-left:0}
+    .al-ch div{grid-template-columns:1fr}
+  }
+.al-imp{display:inline-block;background:var(--bad-bg,#fde8e8);color:var(--bad,#b42318);border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:700;margin-bottom:3px}
+</style>
+</head>
+<body class="adm pending" data-nav="settings.activity">
+<main class="adm-main">
+  <div class="adm-head"><h1>Activity log</h1></div>
+  <p class="adm-muted" style="margin:-6px 0 14px">Who changed what in the admin, and when. Tap a line to see what was before and after. Kept for 1 year.</p>
+  <div class="adm-flash" id="err" style="display:none"></div>
+  <div class="al-top"><input class="adm-inp" id="q" type="search" placeholder="Search: product name, order no, person…" aria-label="Search the log"></div>
+  <div id="filters"></div>
+  <div class="al-list" id="list" aria-live="polite"><div class="al-empty">Loading…</div></div>
+  <div class="adm-pager"><span id="pinfo"></span><span><button class="adm-btn sm" id="prev" type="button">Previous</button> <button class="adm-btn sm" id="next" type="button">Next</button></span></div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script src="../assets/filters.js?v=20261141"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var F = tmFilters.fromUrl(['kind', 'date', 'user', 'area', 'result']);
+  var page = 1, q = '', seq = 0, t = null, filters = null, first = true;
+  filters = tmFilters($('filters'), [
+    { key: 'kind', label: 'Show', type: 'one', options: [['important', 'Important changes only (prices, sizes, Website/Admin, deletes)']] },
+    { key: 'date', label: 'Date', type: 'one', options: [['today', 'Today'], ['7d', 'Last 7 days'], ['30d', 'Last 30 days'], ['90d', 'Last 90 days']] },
+    { key: 'user', label: 'Person', type: 'one', search: true, options: [] },
+    { key: 'area', label: 'Area', type: 'one', options: [] },
+    { key: 'result', label: 'Result', type: 'one', options: [['refused', 'Refused / wrong login only']] }
+  ], F, function () { page = 1; tmFilters.toUrl(F); load(); });
+
+  function when(s) {
+    var d = new Date(String(s).replace(' ', 'T'));
+    if (isNaN(d)) { return esc(s); }
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var day = new Date(d); day.setHours(0, 0, 0, 0);
+    var diff = Math.round((today - day) / 86400000);
+    var label = diff === 0 ? 'Today' : (diff === 1 ? 'Yesterday' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' }));
+    return esc(label) + ', ' + esc(d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }));
+  }
+  function row(r) {
+    var ch = r.changes || [];
+    var head = '<span class="al-when">' + when(r.at) + '</span>' +
+      '<span class="al-what"><b>' + esc(r.user || 'Someone (not logged in)') + '</b><span>' + esc(r.summary) + '</span>' +
+      '<span class="al-dev">' + esc(r.device) + (r.ip ? ' · ' + esc(r.ip) : '') + '</span></span>' +
+      '<span>' + (r.important ? '<span class="al-imp">Important</span> ' : '') + '<span class="al-area">' + esc(r.area) + '</span>' + (ch.length ? '<br><span class="al-more">' + ch.length + ' change' + (ch.length > 1 ? 's' : '') + ' ▾</span>' : '') + '</span>';
+    if (!ch.length) { return '<div class="al-row plain' + (r.ok ? '' : ' bad') + '"><summary>' + head + '</summary></div>'; }
+    return '<details class="al-row' + (r.ok ? '' : ' bad') + '"><summary>' + head + '</summary><div class="al-ch">' + ch.map(function (c) {
+      return '<div><i>' + esc(c.field) + '</i><span>' + (c.from !== '' ? '<s>' + esc(c.from) + '</s> → ' : '') + '<em>' + esc(c.to === '' ? '(empty)' : c.to) + '</em></span></div>';
+    }).join('') + '</div></details>';
+  }
+  function load() {
+    var my = ++seq, query = { q: q, page: page };
+    Object.keys(F).forEach(function (k) { if (F[k]) { query[k] = F[k]; } });
+    api.get('activity.list', query).then(function (d) {
+      if (my !== seq) { return; }
+      if (first) {
+        first = false;
+        filters.options('user', d.people.map(function (p) { return [String(p.id), p.name]; }));
+        filters.options('area', d.areas.map(function (a) { return [a, a]; }));
+      }
+      $('list').innerHTML = d.rows.length ? d.rows.map(row).join('') :
+        '<div class="al-empty">' + (q || Object.keys(F).some(function (k) { return F[k]; }) ? 'Nothing matches. Remove a filter to see more.' : 'Nothing yet. Every save in the admin will show here.') + '</div>';
+      var from = d.total ? (d.page - 1) * d.per + 1 : 0, to = Math.min(d.total, d.page * d.per);
+      $('pinfo').textContent = d.total ? from + '-' + to + ' of ' + d.total.toLocaleString('en-IN') : '';
+      $('prev').disabled = d.page <= 1; $('next').disabled = to >= d.total;
+    }, function (e) { var f = $('err'); f.textContent = e.message; f.className = 'adm-flash err'; f.style.display = 'block'; });
+  }
+  $('q').addEventListener('input', function () { clearTimeout(t); var v = this.value.trim(); t = setTimeout(function () { q = v; page = 1; load(); }, 300); });
+  $('prev').addEventListener('click', function () { page = Math.max(1, page - 1); load(); });
+  $('next').addEventListener('click', function () { page += 1; load(); });
+  load();
+});
+</script>
+</body>
+</html>

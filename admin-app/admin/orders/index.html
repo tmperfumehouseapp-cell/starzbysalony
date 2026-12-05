@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Orders - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="../assets/orders.css?v=20261290">
+<link rel="stylesheet" href="../assets/list-tools.css?v=20261274">
+<style>
+  .dg-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px}.dg-row label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:650;color:var(--text-2)}
+  .dg-out{width:100%;min-height:46vh;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2);color:var(--text);white-space:pre;overflow:auto;resize:vertical;box-sizing:border-box}
+</style>
+</head>
+<body class="adm pending" data-nav="orders.all">
+<script>if (/[?&]tab=drafts/.test(location.search)) { document.body.setAttribute('data-nav', 'orders.drafts'); }</script>
+<main class="adm-main">
+  <div class="ol-head">
+    <div>
+      <h1>Orders</h1>
+      <p class="adm-muted">Every order from the website and from your team, newest first.</p>
+    </div>
+    <span class="adm-sp" style="flex:1"></span>
+    <button class="od-btn ol-new" id="diag" type="button" title="One day's orders as text, to compare with HRMS">🩺 Diagnose</button>
+    <button class="od-btn ol-new" id="export" type="button">Export</button>
+    <a class="od-btn primary ol-new" href="create.html"><span aria-hidden="true">＋</span> Create order</a>
+  </div>
+  <div class="od-flash" id="flash" role="alert"></div>
+  <div class="od-note err" id="srAlert" hidden style="margin-bottom:12px"></div>
+  <div class="ol-tools">
+    <div class="od-tabs ol-tabs" role="tablist">
+      <a class="od-tab" id="t-orders" href="index.html">All orders<b id="c-orders">0</b></a>
+      <a class="od-tab" id="t-awaiting" href="index.html?tab=awaiting" title="Orders made with a payment link that the customer has not paid yet. They become real orders once paid.">Awaiting payment<b id="c-awaiting">0</b></a>
+      <a class="od-tab" id="t-drafts" href="index.html?tab=drafts">Drafts<b id="c-drafts">0</b></a>
+    </div>
+    <label class="ol-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg>
+      <input class="od-in" id="q" type="search" placeholder="Search order no, name or mobile…" aria-label="Search orders"></label>
+  </div>
+  <div id="filters"></div>
+  <div class="lt-stats" id="stats" hidden aria-live="polite"></div>
+  <div class="od-card ol-card" style="padding:0">
+    <div class="od-wrapx">
+      <table class="od-table cards ol-table" aria-live="polite">
+        <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Salesperson</th><th>Payment</th><th>Status</th><th class="num">Total</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="od-pager"><span id="pinfo"></span><span><button class="od-btn sm" id="prev" type="button">← Previous</button> <button class="od-btn sm" id="next" type="button">Next →</button></span></div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script src="../assets/csv.js?v=20261141"></script>
+<script src="../assets/filters.js?v=20261141"></script>
+<script src="../assets/modal.js?v=20261141"></script>
+<script src="../assets/orders-bulk.js?v=20261215"></script>
+<script>
+document.addEventListener('tm:ready', function (ev) {
+  'use strict';
+  var U = (ev.detail && ev.detail.user) || null;
+  var CAN_DEL = !U || U.role === 'owner' || (U.permissions || []).indexOf('orders.delete') !== -1;   // the server checks it again
+  var $ = function (id) { return document.getElementById(id); };
+  var TAB = new URLSearchParams(location.search).get('tab'), drafts = TAB === 'drafts', awaiting = TAB === 'awaiting';
+  var KEYS = ['date', 'payment', 'fulfillment', 'method', 'source'];
+  var F = tmFilters.fromUrl(KEYS.concat(['from', 'to']));
+  var page = 1, q = new URLSearchParams(location.search).get('q') || '', t = null, seq = 0, last = null;
+  $('q').value = q;
+  $(drafts ? 't-drafts' : (awaiting ? 't-awaiting' : 't-orders')).classList.add('on');
+  var DATES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', 'Last 7 days'], ['30d', 'Last 30 days'], ['90d', 'Last 90 days'],
+    ['month', 'This month'], ['last_month', 'Last month'], ['year', 'This year'], ['custom', 'Custom dates…']];
+  tmFilters($('filters'), [
+    { key: 'date', label: 'Date', type: 'date', options: DATES },
+    { key: 'payment', label: 'Payment status', type: 'multi', options: [['paid', 'Paid'], ['pending', 'Pending / unpaid'], ['partially_paid', 'Part paid'], ['refunded', 'Refunded'], ['partially_refunded', 'Part refunded']] },
+    { key: 'fulfillment', label: 'Order status', type: 'multi', options: [['unfulfilled', 'Unfulfilled'], ['packed', 'Packed'], ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['rto', 'Returned (RTO)'], ['cancelled', 'Cancelled']] },
+    { key: 'method', label: 'Payment method', type: 'one', options: [['cod', 'Cash on delivery (COD)'], ['prepaid', 'Prepaid (online)']] },
+    { key: 'source', label: 'Channel', type: 'multi', options: [['web', 'Website'], ['admin', 'Team (created in admin)'], ['whatsapp', 'WhatsApp'], ['shopify', 'Shopify'], ['api', 'API (other software)']] }
+  ], F, function () { page = 1; tmFilters.toUrl(F); load(); });
+  function query(extra) {
+    var o = { tab: drafts ? 'drafts' : (awaiting ? 'awaiting' : 'orders'), q: q, page: page };
+    KEYS.concat(['from', 'to']).forEach(function (k) { if (F[k]) { o[k] = F[k]; } });
+    Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; });
+    return o;
+  }
+  function filtered() { return q !== '' || KEYS.some(function (k) { return F[k]; }); }
+  function period() {
+    if (!F.date) { return 'All time'; }
+    if (F.date === 'custom') { return (F.from || 'start') + ' → ' + (F.to || 'today'); }
+    return DATES.filter(function (d) { return d[0] === F.date; })[0][1];
+  }
+  function stats(s) {
+    var box = $('stats');
+    if (!s) { box.hidden = true; return; }
+    var n = function (x) { return Number(x || 0).toLocaleString('en-IN'); };
+    box.innerHTML = [['Orders', n(s.orders)], ['Sales', rs(Math.round(s.sales))], ['Received', rs(Math.round(s.received))], ['To collect (COD)', rs(Math.round(s.to_collect))], ['Items ordered', n(s.items)], ['Orders fulfilled', n(s.fulfilled)], ['Returns (RTO / refund)', n(s.returns)]]
+      .map(function (x) { return '<div class="lt-stat"><span>' + esc(x[0]) + ' · ' + esc(period()) + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('');
+    box.hidden = false;
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function rs(n) { n = Number(n) || 0; return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: (n % 1 ? 2 : 0), maximumFractionDigits: 2 }); }
+  function when(s) {
+    var d = new Date(String(s).replace(' ', 'T'));
+    if (isNaN(d)) { return esc(s); }
+    var time = d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var day = new Date(d); day.setHours(0, 0, 0, 0);
+    var diff = Math.round((today - day) / 86400000);
+    var label = diff === 0 ? 'Today' : (diff === 1 ? 'Yesterday' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' }));
+    return '<b>' + esc(label) + '</b><small>' + esc(time) + '</small>';
+  }
+  /* a round badge with the customer's initials, in a colour of its own */
+  var AV = ['#FFE4D2,#B5440A', '#DDF5E7,#0C5132', '#E3ECFF,#2747A0', '#F6E2F0,#8E2A6E', '#FFF1C2,#6B4E00', '#E2F3F6,#1F5E6B'];
+  function avatar(name) {
+    var n = String(name || '').trim(), h = 0, i;
+    for (i = 0; i < n.length; i++) { h = (h * 31 + n.charCodeAt(i)) >>> 0; }
+    var c = AV[h % AV.length].split(',');
+    var ini = n ? n.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase() : '?';
+    return '<span class="ol-av" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(ini) + '</span>';
+  }
+  var STATUS = { unfulfilled: ['Unfulfilled', 'amber'], packed: ['Packed', 'blue'], shipped: ['Shipped', 'blue'], delivered: ['Delivered', 'green'], rto: ['Returned (RTO)', 'red'], cancelled: ['Cancelled', 'gray'] };
+  function status(f) { var x = STATUS[f] || [f || '-', 'gray']; return '<span class="ol-pill ' + x[1] + '">' + esc(x[0]) + '</span>'; }
+  var SOURCE = { web: 'Website', admin: 'Team', whatsapp: 'WhatsApp', shopify: 'Shopify', api: 'API' };
+  var MODE = { cod: 'COD', paid: 'Paid', later: 'Pay later', prepaid: 'Prepaid', emi: 'EMI', link: 'Link' };
+  function pay(r) {
+    var t, cls = r.payment_status === 'paid' ? 'green' : (r.payment_status === 'pending' ? '' : 'gray');
+    if (r.link) {
+      if (r.link === 'paid') { t = r.payment_status === 'paid' ? 'Paid' : 'Advance paid · ₹' + Math.round(r.total - r.paid).toLocaleString('en-IN') + ' COD'; cls = 'green'; }
+      else if (r.link === 'expired') { t = 'Link expired'; cls = 'red'; }
+      else if (r.link === 'cancelled') { t = 'Link cancelled'; cls = 'gray'; }
+      else { t = 'Awaiting payment'; cls = ''; }
+    } else { t = r.payment_status === 'paid' ? 'Paid' : (r.pay_mode === 'cod' ? (r.paid > 0 ? 'Part paid · ₹' + Math.round(r.total - r.paid).toLocaleString('en-IN') + ' COD' : 'COD') : 'Unpaid'); }
+    return '<span class="ol-pill ' + (cls === '' ? 'amber' : cls) + '">' + esc(t) + '</span>';
+  }
+  function skeleton() {
+    var row = '<tr class="ol-skel"><td><i style="width:70px"></i></td><td><i style="width:90px"></i></td><td><i style="width:140px"></i></td><td><i style="width:60px"></i></td><td><i style="width:56px"></i></td><td><i style="width:80px"></i></td><td class="num"><i style="width:60px"></i></td></tr>';
+    $('rows').innerHTML = row + row + row + row + row;
+  }
+  function load() {
+    var my = ++seq;
+    if (!$('rows').children.length || $('rows').querySelector('.ol-skel')) { skeleton(); }
+    api.get('orders.list', query()).then(function (d) {
+      if (my !== seq) { return; }
+      last = d;
+      stats(d.stats);
+      var sa = $('srAlert');      // Shiprocket refuses the login: new orders wait (they go by themselves once it works again)
+      sa.hidden = !d.sr_alert;
+      if (d.sr_alert) { sa.innerHTML = '<b>⚠️ Orders are NOT going to Shiprocket.</b> ' + esc(d.sr_alert) + '<br>They are kept and go by themselves within a few minutes after it is fixed (Settings > Shipping (Shiprocket) to save a new API user).'; }
+      $('c-orders').textContent = d.counts.orders; $('c-drafts').textContent = d.counts.drafts; $('c-awaiting').textContent = d.counts.awaiting || 0;
+      $('rows').innerHTML = d.rows.length ? d.rows.map(function (r) {
+        var href = drafts ? 'create.html?draft=' + r.id : 'view.html?id=' + r.id;
+        var del = drafts && CAN_DEL ? '<button class="od-btn sm del" type="button" data-id="' + r.id + '" data-no="' + esc(r.number) + '">Delete</button>' : '';
+        var src = SOURCE[r.source] ? '<small class="ol-src">' + esc(SOURCE[r.source]) + '</small>' : '';
+        return '<tr data-href="' + href + '" data-id="' + r.id + '">' +
+          '<td class="c-no"><a class="no" href="' + href + '">' + esc(r.number) + '</a>' + src + '</td>' +
+          '<td class="c-date ol-date">' + when(r.date) + '</td>' +
+          '<td class="c-cust"><div class="ol-cust">' + avatar(r.name) + '<div><b>' + esc(r.name || 'No name') + '</b><small>' + esc(r.phone || '') + '</small></div></div></td>' +
+          '<td class="c-sp">' + (r.salesperson ? esc(r.salesperson) : '<span class="adm-muted">—</span>') + '</td>' +
+          '<td class="c-pay">' + (drafts ? '<span class="ol-pill gray">Draft</span>' : pay(r)) + '</td>' +
+          '<td class="c-st">' + (drafts ? del : status(r.fulfillment)) + '</td>' +
+          '<td class="num c-tot"><span class="ol-tot">' + rs(r.total) + '</span><span class="ol-go" aria-hidden="true">›</span></td></tr>';
+      }).join('') : '<tr><td colspan="7"><div class="ol-empty"><div class="ol-empty-ic" aria-hidden="true">' + (q ? '🔍' : '🛍️') + '</div><b>' +
+        (q ? 'No order matches “' + esc(q) + '”' : (filtered() ? 'No orders match these filters' : (drafts ? 'No drafts' : (awaiting ? 'No unpaid payment links' : 'No orders yet')))) + '</b><span>' +
+        (q ? 'Try the order number, the customer name or the last digits of the mobile.' : filtered() ? 'Remove a filter above to see more orders.' : (drafts ? 'Orders saved as draft in Create order show here.' : (awaiting ? 'Orders sent with a payment link wait here until the customer pays. Then they move to All orders by themselves.' : 'Your first order is one click away.'))) +
+        '</span>' + (q || drafts || awaiting || filtered() ? '' : '<a class="od-btn primary" href="create.html">Create order</a>') + '</div></td></tr>';
+      var from = d.total ? (d.page - 1) * d.per_page + 1 : 0, to = Math.min(d.total, d.page * d.per_page);
+      $('pinfo').textContent = d.total ? from + '-' + to + ' of ' + d.total : '';
+      $('prev').disabled = d.page <= 1; $('next').disabled = to >= d.total;
+      document.dispatchEvent(new CustomEvent('tm:orders-loaded', { detail: { data: d, query: query() } }));   // tick boxes + Send to Shiprocket
+    }, function (e) { var f = $('flash'); f.textContent = e.message; f.className = 'od-flash on err'; });
+  }
+  $('q').addEventListener('input', function () { clearTimeout(t); var v = this.value.trim(); t = setTimeout(function () { q = v; page = 1; tmFilters.toUrl({ q: q }); load(); }, 300); });
+  /* tap anywhere on a row to open it; Delete (drafts only) asks first */
+  $('rows').addEventListener('click', function (e) {
+    var b = e.target.closest('button.del');
+    if (b) {
+      if (!window.confirm('Delete draft ' + b.dataset.no + '? This cannot be undone.')) { return; }
+      b.disabled = true;
+      api.post('orders.delete_draft', { id: Number(b.dataset.id) }).then(load, function (er) { b.disabled = false; var f = $('flash'); f.textContent = er.message; f.className = 'od-flash on err'; });
+      return;
+    }
+    var tr = e.target.closest('tr[data-href]');
+    if (tr && !e.target.closest('a,button,.ol-ck')) { location.href = tr.dataset.href; }
+  });
+  /* Diagnose: one day's orders as plain text straight from the database, to compare line by line with HRMS's own Diagnose */
+  $('diag').addEventListener('click', function () {
+    var today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);      // India date
+    var m = tmModal('🩺 Diagnose orders',
+      '<div class="dg-row"><label>Day <input class="od-in dg-day" type="date" value="' + today + '" max="' + today + '"></label>' +
+      '<button type="button" class="od-btn primary dg-go">Make report</button></div>' +
+      '<p class="tm-note">Every order placed or paid that day, straight from the website database. No names, phones or addresses. Copy it and paste it next to the HRMS Diagnose text.</p>' +
+      '<textarea class="dg-out" readonly spellcheck="false" placeholder="Press Make report"></textarea><div class="tm-err" hidden></div>');
+    m.foot.innerHTML = '<button type="button" class="od-btn" data-close>Close</button><button type="button" class="od-btn dg-dl" disabled>Download .txt</button><button type="button" class="od-btn primary dg-copy" disabled>Copy</button>';
+    var out = m.body.querySelector('.dg-out'), err = m.body.querySelector('.tm-err'), day = m.body.querySelector('.dg-day');
+    var cp = m.foot.querySelector('.dg-copy'), dl = m.foot.querySelector('.dg-dl');
+    function run() {
+      var go = m.body.querySelector('.dg-go'); go.disabled = true; go.textContent = 'Making…'; err.hidden = true;
+      api.get('orders.diagnose', { day: day.value }).then(function (d) {
+        out.value = d.text; cp.disabled = dl.disabled = false;
+      }, function (e) { err.textContent = e.message; err.hidden = false; }).then(function () { go.disabled = false; go.textContent = 'Make report'; });
+    }
+    m.body.querySelector('.dg-go').addEventListener('click', run);
+    cp.addEventListener('click', function () {
+      function ok() { cp.textContent = 'Copied ✓'; setTimeout(function () { cp.textContent = 'Copy'; }, 1800); }
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(out.value).then(ok, function () { out.select(); document.execCommand('copy'); ok(); }); }
+      else { out.select(); document.execCommand('copy'); ok(); }
+    });
+    dl.addEventListener('click', function () {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([out.value], { type: 'text/plain;charset=utf-8' }));
+      a.download = 'website-orders-diagnose-' + day.value + '.txt';
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    });
+    run();
+  });
+
+  /* Export: a .csv file (opens in Excel / Google Sheets), one row per item like Shopify's export */
+  $('export').addEventListener('click', function () {
+    var shown = last ? last.rows.length : 0, match = last ? last.total : 0, all = last ? (drafts ? last.counts.drafts : last.counts.orders) : 0;
+    var m = tmModal('Export ' + (drafts ? 'drafts' : 'orders'),
+      '<h4>Which orders?</h4><div class="tm-choice">' +
+      '<label' + (shown ? '' : ' class="off"') + '><input type="radio" name="ex" value="page"> Current page (' + shown + ')</label>' +
+      (filtered() ? '<label' + (match ? '' : ' class="off"') + '><input type="radio" name="ex" value="match" checked> All orders matching your search and filters (' + match.toLocaleString('en-IN') + ')</label>' : '') +
+      '<label' + (all ? '' : ' class="off"') + '><input type="radio" name="ex" value="all"' + (filtered() ? '' : ' checked') + '> All ' + (drafts ? 'drafts' : 'orders') + ' (' + all.toLocaleString('en-IN') + ')</label></div>' +
+      '<p class="tm-note">A CSV file: opens in Excel or Google Sheets. One row for each item in an order (like Shopify).</p>' +
+      '<div class="tm-progress" hidden><i></i></div><div class="tm-err" hidden></div>');
+    m.foot.innerHTML = '<button type="button" class="od-btn" data-close>Cancel</button><button type="button" class="od-btn primary" id="ex-go">Export orders</button>';
+    m.foot.querySelector('#ex-go').addEventListener('click', function () {
+      var btn = this, how = (m.body.querySelector('input[name=ex]:checked') || {}).value || 'all';
+      var base = how === 'all' ? { tab: drafts ? 'drafts' : 'orders' } : query();
+      delete base.page;
+      if (how === 'page') { base.ids = last.rows.map(function (r) { return r.id; }).join(','); }
+      var rows = [], header = null, bar = m.body.querySelector('.tm-progress'), err = m.body.querySelector('.tm-err');
+      btn.disabled = true; btn.textContent = 'Making the file…'; bar.hidden = false; err.hidden = true; m.busy(true);
+      (function part(offset) {
+        base.offset = offset;
+        api.get('orders.export', base).then(function (d) {
+          header = d.header; rows = rows.concat(d.rows);
+          bar.firstChild.style.width = (d.next === null ? 100 : Math.round(d.next / Math.max(1, d.total) * 100)) + '%';
+          if (d.next !== null) { part(d.next); return; }
+          tmCsv.download((drafts ? 'drafts' : 'orders') + '_export_' + tmCsv.today() + '.csv', tmCsv.build(header, rows));
+          m.busy(false); m.close();
+        }, function (e) { m.busy(false); err.textContent = e.message; err.hidden = false; btn.disabled = false; btn.textContent = 'Try again'; });
+      })(0);
+    });
+  });
+  $('prev').addEventListener('click', function () { page = Math.max(1, page - 1); load(); });
+  $('next').addEventListener('click', function () { page += 1; load(); });
+  document.addEventListener('tm:orders-reload', function () { load(); });
+  load();
+});
+</script>
+</body>
+</html>

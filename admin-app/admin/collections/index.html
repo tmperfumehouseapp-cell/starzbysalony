@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<title>Collections - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="../assets/list-tools.css?v=20261274">
+</head>
+<body class="adm pending" data-nav="products.collections">
+<main class="adm-main">
+    <div class="adm-flash info" id="demo-note" style="display:none">Sample data: open this page from your server (or Live Server) to see your real collections.</div>
+    <div class="adm-head">
+      <h1>Collections</h1><span class="adm-sp"></span>
+      <button class="adm-btn primary" type="button" id="addNew" data-kind="collection">Add collection</button>
+    </div>
+    <div class="adm-tabs" id="tabs">
+      <button class="adm-tab on" type="button" data-status="all">All <small id="n-all"></small></button>
+      <button class="adm-tab" type="button" data-status="published">Published <small id="n-published"></small></button>
+      <button class="adm-tab" type="button" data-status="hidden">Hidden <small id="n-hidden"></small></button>
+      <button class="adm-tab" type="button" data-status="empty">Empty <small id="n-empty"></small></button>
+    </div>
+    <div class="adm-card">
+      <div class="adm-toolbar">
+        <input class="adm-inp" id="tfilter" data-server type="search" placeholder="Search collections" style="min-width:240px">
+        <select class="adm-inp" id="f-sort">
+          <option value="products">Sort: Most products</option>
+          <option value="title">Title A-Z</option>
+          <option value="updated">Recently updated</option>
+          <option value="newest">Newest</option>
+        </select>
+      </div>
+      <table class="adm-table" id="ctable">
+        <thead><tr><th>Collection</th><th class="num">Products</th><th>Type</th><th>Status</th><th>Updated</th></tr></thead>
+        <tbody id="rows">
+          <tr><td><a class="adm-prod" href="edit.html"><span class="adm-thumb g1" style="width:44px;height:44px"></span>Best Sellers</a></td><td class="num">20</td><td>Manual</td><td><span class="adm-badge ok">Published</span></td><td class="adm-muted">Sample</td></tr>
+          <tr><td><a class="adm-prod" href="edit.html"><span class="adm-thumb g2" style="width:44px;height:44px"></span>New Arrivals</a></td><td class="num">12</td><td>Manual</td><td><span class="adm-badge ok">Published</span></td><td class="adm-muted">Sample</td></tr>
+        </tbody>
+      </table>
+      <div class="adm-pager"><span id="pg-info"></span><span><button class="adm-btn sm" type="button" id="pg-prev">Previous</button> <button class="adm-btn sm" type="button" id="pg-next">Next</button></span></div>
+    </div>
+  </main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script src="../assets/modal.js?v=20261141"></script>
+<script src="../assets/add-new.js?v=20261226"></script>
+<script>
+document.addEventListener('tm:ready', function (ev) {
+  var $ = function (id) { return document.getElementById(id); };
+  if (ev.detail.demo) { $('demo-note').style.display = 'block'; return; }   // double-clicked file: keep the sample rows
+
+  var state = { status: 'all', q: '', sort: 'products', page: 1 };
+  var inr = new Intl.NumberFormat('en-IN');
+  var timer = null, seq = 0;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function ago(s) {
+    var t = Date.parse(String(s || '').replace(' ', 'T') + '+05:30');
+    if (isNaN(t)) { return ''; }
+    var m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (m < 1) { return 'Just now'; }
+    if (m < 60) { return m + ' min ago'; }
+    if (m < 1440) { return Math.round(m / 60) + ' hours ago'; }
+    if (m < 43200) { return Math.round(m / 1440) + ' days ago'; }
+    return new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function row(c) {
+    var thumb = c.thumb
+      ? '<img class="adm-thumb" src="' + esc(api.asset(c.thumb)) + '" alt="" loading="lazy" width="44" height="44" style="width:44px;height:44px;object-fit:cover">'
+      : '<span class="adm-thumb g6" style="width:44px;height:44px"></span>';
+    return '<tr><td><a class="adm-prod" href="edit.html?id=' + c.id + '">' + thumb +
+      '<span><b style="font-weight:600">' + esc(c.title) + '</b><br><small class="adm-muted">/' + esc(c.handle) + '</small></span></a></td>' +
+      '<td class="num">' + inr.format(c.products) + '</td><td>' + (c.type === 'smart' ? 'Smart' : 'Manual') + '</td>' +
+      '<td><span class="adm-badge ' + (c.published ? 'ok' : 'gray') + '">' + (c.published ? 'Published' : 'Hidden') + '</span></td>' +
+      '<td class="adm-muted">' + esc(ago(c.updated)) + '</td></tr>';
+  }
+
+  function load() {
+    var my = ++seq;
+    api.get('collections.list', { status: state.status, q: state.q, sort: state.sort, page: state.page }).then(function (d) {
+      if (my !== seq) { return; }                       // an older answer arrived late: ignore it
+      state.page = d.page;
+      $('rows').innerHTML = d.items.length ? d.items.map(row).join('') :
+        '<tr><td colspan="5" class="adm-muted" style="padding:28px;text-align:center">' + (d.counts.all === 0 ? 'No collections yet. Run the Shopify import first.' : 'No collections match.') + '</td></tr>';
+      ['all', 'published', 'hidden', 'empty'].forEach(function (k) { $('n-' + k).textContent = inr.format(d.counts[k]); });
+      var from = d.total ? (d.page - 1) * d.per + 1 : 0, to = Math.min(d.total, d.page * d.per);
+      $('pg-info').textContent = from + '-' + to + ' of ' + inr.format(d.total) + ' collections';
+      $('pg-prev').disabled = d.page <= 1;
+      $('pg-next').disabled = d.page >= d.pages;
+    }, function (e) {
+      if (my !== seq) { return; }
+      $('rows').innerHTML = '<tr><td colspan="5" style="padding:28px;color:color-mix(in srgb,#b42318 var(--tx),#fff)">' + esc(e.message) + '</td></tr>';
+    });
+  }
+
+  document.querySelectorAll('#tabs .adm-tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      document.querySelectorAll('#tabs .adm-tab').forEach(function (x) { x.classList.toggle('on', x === t); });
+      state.status = t.getAttribute('data-status'); state.page = 1; load();
+    });
+  });
+  $('f-sort').addEventListener('change', function () { state.sort = this.value; state.page = 1; load(); });
+  $('tfilter').addEventListener('input', function () {
+    var v = this.value;
+    clearTimeout(timer);
+    timer = setTimeout(function () { state.q = v; state.page = 1; load(); }, 300);
+  });
+  $('pg-prev').addEventListener('click', function () { state.page = Math.max(1, state.page - 1); load(); });
+  $('pg-next').addEventListener('click', function () { state.page += 1; load(); });
+
+  $('rows').innerHTML = '';
+  load();
+});
+</script>
+</body>
+</html>
