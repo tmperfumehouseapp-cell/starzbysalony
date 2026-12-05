@@ -1,0 +1,10 @@
+[
+  {"id":"demo-necklace-01","title":"Demo Necklace 01","category":"Necklaces","price":2499,"comparePrice":3499,"featured":true,"images":[],"description":"Demo description. Replace this from the admin panel.","specs":{"Material":"Demo","Weight":"Demo","Care":"Demo"},"inStock":true},
+  {"id":"demo-necklace-02","title":"Demo Necklace 02","category":"Necklaces","price":3299,"comparePrice":0,"featured":false,"images":[],"description":"Demo description.","specs":{"Material":"Demo"},"inStock":true},
+  {"id":"demo-earrings-01","title":"Demo Earrings 01","category":"Earrings","price":1299,"comparePrice":1799,"featured":true,"images":[],"description":"Demo description.","specs":{"Material":"Demo"},"inStock":true},
+  {"id":"demo-earrings-02","title":"Demo Earrings 02","category":"Earrings","price":999,"comparePrice":0,"featured":false,"images":[],"description":"Demo description.","specs":{"Material":"Demo"},"inStock":true},
+  {"id":"demo-ring-01","title":"Demo Ring 01","category":"Rings","price":1799,"comparePrice":2299,"featured":true,"images":[],"description":"Demo description.","specs":{"Material":"Demo","Size":"Adjustable"},"inStock":true},
+  {"id":"demo-ring-02","title":"Demo Ring 02","category":"Rings","price":1499,"comparePrice":0,"featured":false,"images":[],"description":"Demo description.","specs":{"Material":"Demo"},"inStock":false},
+  {"id":"demo-bracelet-01","title":"Demo Bracelet 01","category":"Bracelets","price":1999,"comparePrice":2599,"featured":true,"images":[],"description":"Demo description.","specs":{"Material":"Demo"},"inStock":true},
+  {"id":"demo-bangles-01","title":"Demo Bangles Set 01","category":"Bangles","price":2799,"comparePrice":0,"featured":false,"images":[],"description":"Demo description.","specs":{"Material":"Demo"},"inStock":true}
+]
