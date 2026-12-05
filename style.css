@@ -1,0 +1,27 @@
+:root{--gold:#c9a45c;--ink:#14110f;--cream:#faf6ef}
+*{box-sizing:border-box;margin:0}
+body{font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--cream);line-height:1.6}
+a{text-decoration:none;color:inherit}
+.nav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 6vw;background:rgba(20,17,15,.85);backdrop-filter:blur(8px);color:#fff;z-index:10}
+.logo{font-size:1.3rem;letter-spacing:.08em}.logo span{color:var(--gold);font-style:italic}
+.nav nav a{margin-left:24px;font-size:.9rem;letter-spacing:.1em;text-transform:uppercase}
+.nav nav a:hover{color:var(--gold)}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 6vw 60px;color:#fff;background:radial-gradient(circle at 50% 30%,#3a2c1a,#14110f 70%)}
+.eyebrow{color:var(--gold);letter-spacing:.3em;text-transform:uppercase;font-size:.8rem}
+.hero h1{font-size:clamp(2.2rem,6vw,4.5rem);font-weight:400;margin:18px 0}
+.hero em{color:var(--gold)}
+.sub{max-width:520px;opacity:.8;margin-bottom:32px}
+.btn{display:inline-block;background:var(--gold);color:var(--ink);padding:14px 32px;letter-spacing:.12em;text-transform:uppercase;font-size:.85rem;cursor:pointer;transition:.25s}
+.btn:hover{background:#fff;transform:translateY(-2px)}
+.btn.small{padding:9px 22px;font-size:.75rem}
+.section{padding:90px 6vw;text-align:center}
+.section h2{font-size:2.2rem;font-weight:400;margin-bottom:40px}
+.section.dark{background:var(--ink);color:#fff}
+.lead{max-width:640px;margin:0 auto 28px;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;max-width:1100px;margin:auto}
+.card{background:#fff;padding:36px 20px;box-shadow:0 8px 30px rgba(0,0,0,.06);transition:.3s}
+.card:hover{transform:translateY(-6px)}
+.bottle{font-size:3rem;color:var(--gold);margin-bottom:10px}
+.card h3{font-weight:400;font-size:1.3rem}.card p{margin:8px 0 18px;opacity:.7;font-size:.95rem}
+footer{text-align:center;padding:28px;background:#0c0a09;color:#aaa;font-size:.85rem}
+@media(max-width:600px){.nav nav a{margin-left:12px;font-size:.7rem}}
