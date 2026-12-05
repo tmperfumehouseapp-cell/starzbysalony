@@ -4,10 +4,10 @@ window.SITE_CONFIG = {
   currency: "₹",
   whatsapp: "910000000000", // TODO: real number, country code, digits only
 
-  // Products come from the admin panel API when apiBase is set.
-  // While apiBase is empty, the demo products in data/products.json are used.
-  apiBase: "",                 // e.g. "https://admin.example.com"
-  productsPath: "/api/products",
+  // Products come from the admin (same site, /admin/) through this feed.
+  // While the admin has no active products yet, the demo products in data/products.json are shown (demoFallback).
+  productsUrl: "/backend/catalog.php",
+  demoFallback: true,
 
   // Third-party integrations. Left empty on purpose: each brand has its own.
   integrations: {

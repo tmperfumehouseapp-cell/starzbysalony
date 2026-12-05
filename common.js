@@ -21,15 +21,20 @@
     featured: !!p.featured,
   });
   let _cache;
+  async function fetchList(url) {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error(url + " " + r.status);
+    const d = await r.json();
+    return (Array.isArray(d) ? d : d.products || []).map(norm);
+  }
   async function loadProducts() {
     if (_cache) return _cache;
-    const url = C.apiBase ? C.apiBase.replace(/\/$/, "") + C.productsPath : "data/products.json";
-    try {
-      const r = await fetch(url, { cache: "no-store" });
-      const d = await r.json();
-      _cache = (Array.isArray(d) ? d : d.products || []).map(norm);
-    } catch (e) { console.error("Could not load products", e); _cache = []; }
-    return _cache;
+    let list = [];
+    try { list = await fetchList(C.productsUrl); } catch (e) { console.warn("Admin product feed not available", e); }
+    if (!list.length && C.demoFallback) {
+      try { list = await fetchList("data/products.json"); } catch (e) { console.error("Could not load demo products", e); }
+    }
+    return (_cache = list);
   }
   const art = (p) => {
     const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f3ece4'/><stop offset='1' stop-color='#dccdbd'/></linearGradient></defs><rect width='400' height='400' fill='url(#g)'/><text x='200' y='235' text-anchor='middle' font-size='150' fill='#8d0b0b' opacity='.85' font-family='serif'>✦</text></svg>`;
