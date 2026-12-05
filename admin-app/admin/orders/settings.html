@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Order numbers &amp; staff - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="../assets/orders.css?v=20261290">
+</head>
+<body class="adm pending" data-nav="settings.orders">
+<main class="adm-main">
+  <div class="od-head"><h1>Order numbers &amp; staff</h1><span style="flex:1"></span><button class="od-btn primary" id="save" type="button">Save</button></div>
+  <div class="od-flash" id="flash" role="alert"></div>
+  <div class="od-grid od-grid--even">
+    <div class="od-col">
+      <section class="od-card"><h3>Salespeople <small>shown in the Create order dropdown</small></h3>
+        <div id="sps"></div><button class="od-btn sm" id="add-sp" type="button">+ Add salesperson</button>
+        <div class="od-help">To remove someone, untick Active. Old orders keep their name.</div></section>
+      <section class="od-card"><h3>WhatsApp numbers <small>"order taken on number" dropdown</small></h3>
+        <div id="was"></div><button class="od-btn sm" id="add-wa" type="button">+ Add number</button></section>
+    </div>
+    <div class="od-col">
+      <section class="od-card"><h3>Order numbers</h3>
+        <div class="od-two"><div><label class="od-lab" for="prefix" style="margin-top:0">Prefix (letters)</label><input class="od-in" id="prefix" maxlength="6"></div>
+        <div><label class="od-lab" for="start" style="margin-top:0">First number</label><input class="od-in num" id="start" inputmode="numeric"></div></div>
+        <div class="od-help">Next order will be <b id="nextno"></b>. Numbers never repeat, even if you lower the first number later.</div></section>
+      <section class="od-card"><h3>Prepaid discount</h3>
+        <label class="od-lab" for="pct" style="margin-top:0">Percent off when the payment is Paid</label>
+        <input class="od-in num" id="pct" inputmode="decimal" style="max-width:140px">
+        <div class="od-help">Used by the "Prepaid (after payment) %" choice in Create order.</div></section>
+      <section class="od-card"><h3>What salespeople can do</h3>
+        <label class="od-lab" for="sdmax" style="margin-top:0">Biggest discount a salesperson can give (Rs.)</label>
+        <input class="od-in num" id="sdmax" inputmode="decimal" placeholder="No limit" style="max-width:160px">
+        <div class="od-help">Leave empty for <b>no limit</b>. Above this amount the order needs the owner.</div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;cursor:pointer"><input type="checkbox" id="sprice" style="width:18px;height:18px"> Salespeople can change a product price</label>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;cursor:pointer"><input type="checkbox" id="scustom" style="width:18px;height:18px"> Salespeople can add a custom item</label>
+        <div class="od-help">Every change is written in the order's history with the salesperson's name.</div></section>
+      <section class="od-card"><h3>Gift perfume on payment links <small>complimentary add-on</small></h3>
+        <label style="display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer"><input type="checkbox" id="gon" style="width:18px;height:18px"> Add a matching perfume as a gift on every payment link</label>
+        <div class="od-help">The customer sees it already added (same size as they bought, matched to their taste) and can change it or remove it. It is added to the order only when they pay.</div>
+        <div class="od-two" style="grid-template-columns:repeat(3,1fr)">
+          <div><label class="od-lab" for="gp20">20 ml (Rs.)</label><input class="od-in num" id="gp20" inputmode="numeric"></div>
+          <div><label class="od-lab" for="gp50">50 ml (Rs.)</label><input class="od-in num" id="gp50" inputmode="numeric"></div>
+          <div><label class="od-lab" for="gp100">100 ml (Rs.)</label><input class="od-in num" id="gp100" inputmode="numeric"></div>
+        </div>
+        <div class="od-two" style="grid-template-columns:repeat(3,1fr)">
+          <div><label class="od-lab" for="gmax">Gifts one customer can take</label><input class="od-in num" id="gmax" inputmode="numeric" placeholder="3"></div>
+          <div><label class="od-lab" for="gminb">Only when the order has at least (bottles)</label><input class="od-in num" id="gminb" inputmode="numeric" placeholder="2"></div>
+          <div><label class="od-lab" for="gmint">and at least (Rs.)</label><input class="od-in num" id="gmint" inputmode="numeric" placeholder="0"></div>
+        </div>
+        <div class="od-help">Gifts are always the same size the customer bought most (50 ml order = 50 ml gifts). A small order (fewer bottles, or a lower amount) gets no gift offer. Up to 8 perfumes are shown to choose from, in a slider.</div></section>
+      <section class="od-card"><h3>Gift perfume report <small>who kept it, who removed it</small></h3>
+        <div id="grep" class="od-help">Loading...</div></section>
+    </div>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var SP = [], WA = [];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function flash(m, c) { var f = $('flash'); f.textContent = m; f.className = m ? 'od-flash on ' + c : 'od-flash'; }
+  function paint() {
+    $('sps').innerHTML = SP.map(function (r, i) { return '<div class="od-row"><input class="od-in" data-k="sp" data-i="' + i + '" data-f="name" value="' + esc(r.name) + '" placeholder="Name" aria-label="Name"><input class="od-in" data-k="sp" data-i="' + i + '" data-f="phone" value="' + esc(r.phone) + '" placeholder="Mobile" aria-label="Mobile"><label class="od-ck"><input type="checkbox" data-k="sp" data-i="' + i + '" data-f="active"' + (r.active ? ' checked' : '') + '>Active</label><span></span></div>'; }).join('');
+    $('was').innerHTML = WA.map(function (r, i) { return '<div class="od-row"><input class="od-in" data-k="wa" data-i="' + i + '" data-f="label" value="' + esc(r.label) + '" placeholder="Label, e.g. Main shop" aria-label="Label"><input class="od-in" data-k="wa" data-i="' + i + '" data-f="number" value="' + esc(r.number) + '" placeholder="Number" aria-label="Number"><label class="od-ck"><input type="checkbox" data-k="wa" data-i="' + i + '" data-f="active"' + (r.active ? ' checked' : '') + '>Active</label><span></span></div>'; }).join('');
+  }
+  document.addEventListener('input', function (e) {
+    var t = e.target, k = t.getAttribute('data-k'); if (!k) { return; }
+    var r = (k === 'sp' ? SP : WA)[+t.getAttribute('data-i')], f = t.getAttribute('data-f');
+    r[f] = t.type === 'checkbox' ? t.checked : t.value;
+  });
+  $('add-sp').addEventListener('click', function () { SP.push({ name: '', phone: '', active: true }); paint(); });
+  $('add-wa').addEventListener('click', function () { WA.push({ label: '', number: '', active: true }); paint(); });
+  function fill(d) {
+    SP = d.salespeople; WA = d.whatsapp; $('prefix').value = d.prefix; $('start').value = d.start; $('pct').value = d.prepaid_pct; $('sdmax').value = d.staff_disc_max > 0 ? d.staff_disc_max : ''; $('sprice').checked = !!d.staff_price; $('scustom').checked = !!d.staff_custom; $('nextno').textContent = d.next_number; if (d.gift) { $('gon').checked = !!d.gift.on; $('gp20').value = d.gift.prices[20]; $('gp50').value = d.gift.prices[50]; $('gp100').value = d.gift.prices[100]; $('gmax').value = d.gift.max; $('gminb').value = d.gift.min_bottles; $('gmint').value = d.gift.min_total; } paint(); gReport(d.gift_report);
+  }
+  function inr(n) { return 'Rs. ' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+  function gReport(r) {
+    if (!r) { return; }
+    var h = '<table style="width:100%;border-collapse:collapse;font-size:13.5px"><tr style="text-align:left;color:var(--mute,#7a6e64)"><th style="padding:4px 0"></th><th>Kept</th><th>Removed</th><th>Kept %</th><th>Gift sales</th></tr>'
+      + r.periods.map(function (p) { return '<tr style="border-top:1px solid var(--line,#eee)"><td style="padding:6px 0;font-weight:700">' + esc(p.label) + '</td><td style="color:#0E8A4A;font-weight:700">' + p.kept + '</td><td>' + p.removed + '</td><td>' + (p.rate === null ? '-' : p.rate + '%') + '</td><td>' + inr(p.money) + '</td></tr>'; }).join('') + '</table>';
+    h += r.recent.length ? '<div style="margin-top:12px;font-weight:700">Latest</div>' + r.recent.map(function (x) { return '<div style="padding:5px 0;border-top:1px dashed var(--line,#eee)">' + (x.kept ? '🎁 ' : '✖️ ') + '<a href="view.html?id=' + x.id + '">' + esc(x.number) + '</a> · ' + esc(x.detail) + ' <small style="color:var(--mute,#7a6e64)">' + esc(x.when) + '</small></div>'; }).join('') : '<div style="margin-top:10px">No gift answers yet. They show here as customers pay their links.</div>';
+    $('grep').innerHTML = h;
+  }
+  $('save').addEventListener('click', function () {
+    var b = this; b.disabled = true; flash('');
+    api.post('orders.settings_save', { prefix: $('prefix').value, start: $('start').value, prepaid_pct: $('pct').value, staff_disc_max: $('sdmax').value, staff_price: $('sprice').checked ? 1 : 0, staff_custom: $('scustom').checked ? 1 : 0, gift_on: $('gon').checked ? 1 : 0, gift_p20: $('gp20').value, gift_p50: $('gp50').value, gift_p100: $('gp100').value, gift_max: $('gmax').value, gift_min_bottles: $('gminb').value, gift_min_total: $('gmint').value, salespeople: SP, whatsapp: WA }).then(function (d) {
+      fill(d); b.disabled = false; flash('Saved.', 'ok'); setTimeout(function () { flash(''); }, 2500);
+    }, function (e) { b.disabled = false; flash(e.message, 'err'); });
+  });
+  api.get('orders.settings').then(fill, function (e) { flash(e.message, 'err'); });
+});
+</script>
+</body>
+</html>

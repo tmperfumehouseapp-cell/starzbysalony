@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Shiprocket - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .sr-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+  .sr-grid>*{min-width:0}
+  .sr-card{background:var(--surface);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+  .sr-card h2{margin:0 0 10px;font-size:15px}
+  .sr-f{display:block;margin-bottom:11px}
+  .sr-f>span{display:block;font-size:12.5px;color:var(--text-2);margin-bottom:4px;font-weight:600}
+  .sr-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .sr-three{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .sr-boxes{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+  .sr-box{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+  .sr-box i{font-style:normal;color:var(--text-3)}
+  .sr-bl{min-width:120px;display:inline-flex;align-items:center;gap:6px}
+  .sr-bn{width:58px!important;min-width:0!important;padding:6px 8px!important;text-align:center}
+  .sr-box{padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+  @media (max-width:600px){.sr-bxr .sr-bl{flex-basis:auto}}
+  .sr-del{margin-left:auto;border:0;background:none;font-size:20px;line-height:1;color:var(--text-3);cursor:pointer;padding:4px 6px}
+  .sr-del:hover{color:#b42318}
+  @media (max-width:600px){.sr-bl{flex-basis:100%;min-width:0}.sr-bn{width:62px!important}}
+  .sr-steps{margin:0 0 12px;padding-left:20px;font-size:13px;line-height:1.6;color:var(--text)}
+  .sr-ok{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sr-dot{width:10px;height:10px;border-radius:50%;background:#1fb855;flex:none}
+  .sr-bad .sr-dot{background:#d92d20}.sr-bad{border:1px solid color-mix(in srgb,#d92d20 40%,transparent)}
+  .sr-badmsg{margin:10px 0 0;color:color-mix(in srgb,#8a1f1f var(--tx),#fff);font-size:13.5px;line-height:1.5}
+  .sr-tg{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+  .sr-tg:first-of-type{border-top:0}
+  .sr-tg input{width:18px;height:18px;margin-top:2px;accent-color:#1fb855;flex:none}
+  .sr-tg b{display:block;font-size:13.5px}
+  .sr-tg small{display:block;color:var(--text-2);font-size:12px;line-height:1.4;margin-top:1px}
+  .sr-sub{margin:4px 0 0 28px}
+  .sr-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--surface-2);border-radius:6px;padding:7px 9px;word-break:break-all;flex:1;min-width:0}
+  .sr-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .sr-stat{flex:1;min-width:90px;background:var(--surface-2);border-radius:10px;padding:10px 12px}
+  .sr-stat b{display:block;font-size:20px}
+  .sr-stat span{font-size:12px;color:var(--text-2)}
+  .sr-stat.bad b{color:color-mix(in srgb,#b42318 var(--tx),#fff)}
+  .sr-list{display:grid;gap:6px}
+  .sr-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px}
+  .sr-item small{display:block;color:var(--text-2);font-size:12px;margin-top:2px;word-break:break-word}
+  .sr-item .err{color:color-mix(in srgb,#b42318 var(--tx),#fff)}
+  .sr-chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:color-mix(in srgb,#1e3a8a var(--tx),#fff);margin-left:4px;white-space:nowrap}
+  .sr-chip.failed{background:color-mix(in srgb,#fde2e2 var(--tint),var(--surface));color:color-mix(in srgb,#8a1f1f var(--tx),#fff)}
+  .sr-chip.cancelled{background:var(--surface-3);color:var(--text-2)}
+  .sr-tab{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  .sr-tab th,.sr-tab td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+  .sr-tab td.n{text-align:right;white-space:nowrap}
+  .sr-res{background:var(--surface-2);color:color-mix(in srgb,#0d5c3d var(--tx),#fff);border-radius:8px;padding:9px 11px;font-size:13px;margin-top:10px}
+  @media (max-width:900px){.sr-grid{grid-template-columns:minmax(0,1fr)}.sr-three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body class="adm pending" data-nav="settings.shiprocket">
+<main class="adm-main">
+  <div class="adm-head">
+    <h1 style="margin:0;flex:1">Shiprocket</h1>
+    <button class="adm-btn" type="button" id="sync" hidden>Sync now</button>
+  </div>
+  <div class="adm-flash error" id="err" style="display:none" role="alert"></div>
+  <div class="adm-flash success" id="ok" style="display:none" role="status"></div>
+  <div id="app"><div class="sr-card adm-muted">Loading…</div></div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var D = null, flashT = null;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function flash(msg, type) {
+    var ok = type !== 'err';
+    $('err').style.display = ok ? 'none' : 'block'; $('ok').style.display = ok ? 'block' : 'none';
+    (ok ? $('ok') : $('err')).textContent = msg;
+    clearTimeout(flashT); if (ok) { flashT = setTimeout(function () { $('ok').style.display = 'none'; }, 5000); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function fail(e) { flash(e && e.message ? e.message : 'Something went wrong.', 'err'); }
+  function when(s) { var d = new Date(String(s).replace(' ', 'T') + '+05:30'); return isNaN(d) ? s : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
+  function copy(text, btn) {
+    function done() { var t = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(function () { btn.textContent = t; }, 1600); }
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, fb); } else { fb(); }
+    function fb() { var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (x) {} t.remove(); }
+  }
+  function busy(btn, on) { if (btn) { btn.disabled = on; } }
+
+  function connectView() {
+    return '<div class="sr-card" style="max-width:640px"><h2>Connect your Shiprocket account</h2>' +
+      '<ol class="sr-steps"><li>Log in to <b>Shiprocket</b> → <b>Settings</b> → <b>API</b> → <b>Configure</b>.</li>' +
+      '<li>Press <b>Create an API User</b>. Use a <b>different email</b> from your normal Shiprocket login (for example orders@yourdomain), and set a password.</li>' +
+      '<li>Type that API user email and password below and press <b>Connect</b>. The password is saved locked (encrypted) on your server.</li></ol>' +
+      '<label class="sr-f"><span>API user email</span><input class="adm-inp" id="cEmail" type="email" autocomplete="off" placeholder="api-user@yourdomain.com"></label>' +
+      '<label class="sr-f"><span>API user password</span><input class="adm-inp" id="cPass" type="password" autocomplete="new-password"></label>' +
+      '<button class="adm-btn primary" type="button" id="cGo">Connect</button></div>';
+  }
+
+  function tg(id, on, title, about) {
+    return '<label class="sr-tg"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span><b>' + title + '</b><small>' + about + '</small></span></label>';
+  }
+
+  function mainView() {
+    var s = D.settings, st = D.stats;
+    var pick = D.pickups.length ? D.pickups.map(function (p) { return '<option value="' + esc(p.name) + '"' + (p.name === s.pickup ? ' selected' : '') + '>' + esc(p.name + ' — ' + p.text) + '</option>'; }).join('') : '<option value="">No pickup address found in Shiprocket</option>';
+    var bad = s.login_error || '';      // Shiprocket refuses the saved login (e.g. "Inactive User"): say it plainly, offer a new API user
+    return '<div class="sr-card' + (bad ? ' sr-bad' : '') + '"><div class="sr-ok"><span class="sr-dot"></span><b>' + (bad ? 'Login refused by Shiprocket' : 'Connected') + '</b><span class="adm-muted">as ' + esc(D.email) + '</span><span style="flex:1"></span>' +
+      (bad ? '<button class="adm-btn sm primary" type="button" id="chg">Save another API user</button>' : '') + '<button class="adm-btn sm" type="button" id="disc">Disconnect</button></div>' +
+      (bad ? '<p class="sr-badmsg">' + esc(bad) + ' New orders wait and go by themselves once the login works again.</p>' : '') + '</div>' +
+    '<div class="sr-grid"><div>' +
+      '<div class="sr-card"><h2>Orders</h2>' +
+        '<label class="sr-f"><span>Pickup address (where the courier collects)</span><span class="sr-row"><select class="adm-inp" id="pickup" style="flex:1;min-width:0">' + (s.pickup ? '' : '<option value="">Choose…</option>') + pick + '</select><button class="adm-btn sm" type="button" id="reload">Reload</button></span></label>' +
+        tg('auto', s.auto, 'Send new orders to Shiprocket automatically', 'Paid orders, and COD orders, go to Shiprocket 5 minutes after they are placed (time to cancel). Status and AWB come back from Shiprocket every 10 minutes. Only orders placed after you switch this on' + (s.since ? ' (on since ' + esc(when(s.since)) + ')' : '') + '. Old orders are never sent by themselves; you can send any order from its order page.') +
+        '<div class="sr-sub">' + tg('send_cod', s.send_cod, 'Also send COD orders', 'Turn off if you want to call COD customers first and send them by hand.') + '</div>' +
+        tg('auto_awb', s.auto_awb, 'Assign a courier straight away (AWB)', 'Needs money in your Shiprocket wallet. Choose how the courier is picked:') +
+        '<div class="sr-sub"><select class="adm-inp" id="pref" style="max-width:280px">' + Object.keys(D.prefs).map(function (k) { return '<option value="' + k + '"' + (k === s.pref ? ' selected' : '') + '>' + esc(D.prefs[k]) + '</option>'; }).join('') + '</select>' +
+          tg('auto_pickup', s.auto_pickup, 'Also request the pickup', 'The courier comes to your pickup address on the next working day.') + '</div>' +
+        tg('auto_cancel', s.auto_cancel, 'Cancel in Shiprocket when you cancel the order here', 'Only if the parcel was not picked up yet.') +
+      '</div>' +
+      '<div class="sr-card"><h2>Parcel</h2>' +
+        '<h3 style="font-size:14px;margin:4px 0 4px">Weight of one packed item</h3>' +
+        '<p class="adm-muted" style="margin:0 0 8px">A size like <b>20 ml</b> matches only that size. Any other word (like <b>shower gel</b>) matches the product name or type. The first line that matches is used. Parcel weight = all items added up.</p>' +
+        '<div class="sr-boxes" id="wr">' + (s.wrules || []).map(wrRow).join('') + '</div>' +
+        '<button class="adm-btn sm" type="button" id="wrAdd" style="margin:-4px 0 12px">+ Add a line</button>' +
+        '<label class="sr-f" style="max-width:260px"><span>Anything else: weight per item (kg)</span><input class="adm-inp" id="weight" inputmode="decimal" value="' + s.weight + '"></label>' +
+        '<h3 style="font-size:14px;margin:4px 0 4px">Box by parcel weight</h3>' +
+        '<p class="adm-muted" style="margin:0 0 8px">The first box that fits is used. "From N items" lets a box be only for orders with many bottles. The last box takes anything heavier. Shiprocket charges the bigger of the real weight and L×B×H÷5000.</p>' +
+        '<div class="sr-boxes" id="bx">' + (s.boxes || []).map(function (bx, i, all) { return bxRow(bx, i === all.length - 1); }).join('') + '</div>' +
+        '<button class="adm-btn sm" type="button" id="bxAdd" style="margin:-4px 0 12px">+ Add a box</button>' +
+        '<label class="sr-f"><span>Email to use when the customer gave none (optional)</span><input class="adm-inp" id="femail" type="email" value="' + esc(s.fallback_email) + '" placeholder="orders@yourdomain.com"></label>' +
+        '<button class="adm-btn primary" type="button" id="save">Save settings</button>' +
+      '</div>' +
+    '</div><div>' +
+      '<div class="sr-card"><h2>Activity</h2><div class="sr-stats"><div class="sr-stat"><b>' + st.sent + '</b><span>in Shiprocket</span></div><div class="sr-stat' + (st.failed ? ' bad' : '') + '"><b>' + st.failed + '</b><span>not sent (see why)</span></div><div class="sr-stat"><b>' + st.cancelled + '</b><span>cancelled</span></div></div>' +
+        '<div class="sr-list">' + (D.recent.length ? D.recent.map(function (r) {
+          return '<div class="sr-item"><div><a href="../orders/view.html?id=' + r.order_id + '"><b>' + esc(r.number) + '</b></a> ' + esc(r.name) + ' <span class="sr-chip ' + esc(r.state) + '">' + esc(r.state === 'sent' ? (r.status || 'Sent') : r.state) + '</span>' +
+            '<small>' + (r.awb ? esc(r.courier + ' · AWB ' + r.awb) + ' · ' : '') + esc(when(r.at)) + '</small>' + (r.error ? '<small class="err">' + esc(r.error) + '</small>' : '') + '</div>' +
+            (r.state === 'failed' ? '<button class="adm-btn sm" type="button" data-retry="' + r.order_id + '">Try again</button>' : '<span></span>') + '</div>';
+        }).join('') : '<p class="adm-muted" style="margin:0">No orders sent yet.</p>') + '</div></div>' +
+      '<div class="sr-card"><h2>Tracking updates (shipped, delivered, RTO)</h2>' +
+        '<ol class="sr-steps"><li>In Shiprocket: <b>Settings</b> → <b>API</b> → <b>Webhooks</b> (Shipment tracking).</li><li>Paste this <b>URL</b> and this <b>token</b>, switch it on and save.</li></ol>' +
+        '<span class="sr-f"><span>URL</span><span class="sr-row"><code class="sr-code">' + esc(D.hook_url) + '</code><button class="adm-btn sm" type="button" id="cpU">Copy</button></span></span>' +
+        '<span class="sr-f"><span>Token (x-api-key)</span><span class="sr-row"><code class="sr-code">' + esc(D.hook_token) + '</code><button class="adm-btn sm" type="button" id="cpT">Copy</button></span></span>' +
+        '<p class="adm-muted" style="margin:0">Each order then moves to Shipped / Delivered / RTO by itself. As a backup, open shipments are checked every 30 minutes.</p></div>' +
+      '<div class="sr-card"><h2>Check courier price</h2><div class="sr-row"><input class="adm-inp" id="ckPin" inputmode="numeric" maxlength="6" placeholder="Pincode" style="width:120px"><input class="adm-inp" id="ckW" inputmode="decimal" value="0.5" style="width:80px" aria-label="Weight kg"><span class="adm-muted">kg</span><label class="adm-muted"><input type="checkbox" id="ckCod"> COD</label><button class="adm-btn sm" type="button" id="ckGo">Check</button></div><div id="ckOut"></div></div>' +
+    '</div></div>';
+  }
+
+  function wrRow(r) {
+    return '<div class="sr-box sr-wr"><input class="adm-inp" data-k="match" value="' + esc(r.match || '') + '" placeholder="20 ml or shower gel" aria-label="Size or name" style="flex:1;min-width:140px">' +
+      '<input class="adm-inp sr-bn" data-k="g" inputmode="numeric" value="' + (r.g || '') + '" aria-label="Grams"><span class="adm-muted">g</span>' +
+      '<button class="vx-x sr-del" type="button" aria-label="Remove line">×</button></div>';
+  }
+  function bxRow(bx, last) {
+    var n = function (k, v, label) { return '<input class="adm-inp sr-bn" data-k="' + k + '" inputmode="decimal" value="' + v + '" aria-label="' + label + '">'; };
+    return '<div class="sr-box sr-bxr"><span class="sr-bl">' + (last ? 'Heavier' : 'Up to ' + n('kg', bx.kg, 'Up to kg') + ' kg') + '</span>' +
+      (last ? '' : '<span class="sr-bl">from ' + n('min', bx.min || 0, 'From items') + ' items</span>') +
+      ['l', 'b', 'h'].map(function (k) { return n(k, bx[k], ({ l: 'Length', b: 'Breadth', h: 'Height' })[k] + ' cm'); }).join('<i>×</i>') + '<span class="adm-muted">cm</span>' +
+      '<button class="vx-x sr-del" type="button" aria-label="Remove box">×</button></div>';
+  }
+  function readParcel() {
+    var v = function (row, k) { var el = row.querySelector('[data-k="' + k + '"]'); return el ? el.value.trim() : ''; };
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#bx .sr-bxr'));
+    return {
+      wrules: Array.prototype.map.call(document.querySelectorAll('#wr .sr-wr'), function (row) { return { match: v(row, 'match'), g: +v(row, 'g') || 0 }; }),
+      boxes: rows.map(function (row, i) { return { kg: i === rows.length - 1 ? 0 : +v(row, 'kg') || 0, min: i === rows.length - 1 ? 0 : +v(row, 'min') || 0, l: v(row, 'l'), b: v(row, 'b'), h: v(row, 'h') }; })
+    };
+  }
+  function parcelEvents() {
+    var redraw = function () { var p = readParcel(); D.settings.wrules = p.wrules; D.settings.boxes = p.boxes; };
+    $('wrAdd').onclick = function () { $('wr').insertAdjacentHTML('beforeend', wrRow({ match: '', g: '' })); $('wr').lastChild.querySelector('input').focus(); };
+    $('bxAdd').onclick = function () {
+      var rows = document.querySelectorAll('#bx .sr-bxr'), last = rows[rows.length - 1];
+      var tmp = document.createElement('div'); tmp.innerHTML = bxRow({ kg: '', min: 0, l: '', b: '', h: '' }, false);
+      $('bx').insertBefore(tmp.firstChild, last || null);
+    };
+    if ($('app').srDel) { return; }
+    $('app').srDel = true;
+    $('app').addEventListener('click', function (e) {
+      var x = e.target.closest('.sr-del'); if (!x) { return; }
+      var row = x.closest('.sr-box'), box = row.parentNode;
+      if (box.id === 'bx' && box.children.length < 2) { flash('Keep at least one box.'); return; }
+      row.remove(); redraw();
+      if (box.id === 'bx') { var p = readParcel(); $('bx').innerHTML = p.boxes.map(function (bx, i, all) { return bxRow(bx, i === all.length - 1); }).join(''); }
+    });
+  }
+
+  function paint() {
+    $('sync').hidden = !D.connected;
+    $('app').innerHTML = D.connected ? mainView() : connectView();
+    if (!D.connected) {
+      $('cGo').onclick = function () {
+        var b = this; busy(b, true);
+        api.post('shiprocket.connect', { email: $('cEmail').value.trim(), password: $('cPass').value }).then(function (r) { D = r; paint(); flash('Connected to Shiprocket. Now choose the pickup address and switch on what you want.'); }, fail).then(function () { busy(b, false); });
+      };
+      return;
+    }
+    if ($('chg')) { $('chg').onclick = function () { $('app').innerHTML = connectView(); $('cEmail').value = D.email || ''; $('cGo').onclick = function () { var b = this; busy(b, true); api.post('shiprocket.connect', { email: $('cEmail').value.trim(), password: $('cPass').value }).then(function (r) { D = r; paint(); flash('Connected to Shiprocket. Waiting orders go within a few minutes.'); }, fail).then(function () { busy(b, false); }); }; }; }
+    $('disc').onclick = function () { if (confirm('Disconnect Shiprocket? Orders stop going to Shiprocket.')) { api.post('shiprocket.disconnect', {}).then(function (r) { D = r; paint(); flash('Disconnected.'); }, fail); } };
+    $('reload').onclick = function () { var b = this; busy(b, true); api.post('shiprocket.pickups', {}).then(function (r) { D.pickups = r.pickups; paint(); flash('Pickup addresses reloaded.'); }, fail).then(function () { busy(b, false); }); };
+    $('save').onclick = function () {
+      var b = this; busy(b, true);
+      api.post('shiprocket.save', { pickup: $('pickup').value, auto: $('auto').checked, send_cod: $('send_cod').checked, auto_awb: $('auto_awb').checked, pref: $('pref').value,
+        auto_pickup: $('auto_pickup').checked, auto_cancel: $('auto_cancel').checked, weight: $('weight').value, length: D.settings.length, breadth: D.settings.breadth, height: D.settings.height, fallback_email: $('femail').value.trim(),
+        wrules: readParcel().wrules, boxes: readParcel().boxes })
+        .then(function (r) { D = r; paint(); flash('Saved.'); }, fail).then(function () { busy(b, false); });
+    };
+    parcelEvents();
+    $('cpU').onclick = function () { copy(D.hook_url, this); };
+    $('cpT').onclick = function () { copy(D.hook_token, this); };
+    $('app').querySelectorAll('[data-retry]').forEach(function (b) {
+      b.onclick = function () { busy(b, true); api.post('shiprocket.order_push', { id: +b.getAttribute('data-retry') }).then(function () { return load(); }).then(function () { flash('Sent to Shiprocket.'); }, function (e) { fail(e); busy(b, false); }); };
+    });
+    $('ckGo').onclick = function () {
+      var b = this; busy(b, true); $('ckOut').innerHTML = '';
+      api.get('shiprocket.check', { pincode: $('ckPin').value.trim(), weight: $('ckW').value, cod: $('ckCod').checked ? 1 : 0 }).then(function (r) {
+        $('ckOut').innerHTML = r.list.length ? '<table class="sr-tab"><thead><tr><th>Courier</th><th>Days</th><th class="n">Price</th></tr></thead><tbody>' + r.list.map(function (c) {
+          return '<tr><td>' + esc(c.name) + (c.id === r.recommended ? ' <span class="sr-chip">recommended</span>' : '') + '</td><td>' + esc(c.days || c.etd) + '</td><td class="n">₹' + c.rate + '</td></tr>';
+        }).join('') + '</tbody></table>' : '<p class="sr-res" style="background:color-mix(in srgb,#fde2e2 var(--tint),var(--surface));color:color-mix(in srgb,#8a1f1f var(--tx),#fff)">No courier delivers to this pincode.</p>';
+      }, fail).then(function () { busy(b, false); });
+    };
+  }
+
+  function load() { return api.get('shiprocket.get').then(function (r) { D = r; paint(); }, fail); }
+  $('sync').addEventListener('click', function () {
+    var b = this; busy(b, true);
+    api.post('shiprocket.sync', {}).then(function (r) {
+      D = r; paint(); var x = r.result;
+      flash('Sync done: ' + x.sent + ' sent, ' + x.tracked + ' tracking updated, ' + x.cancelled + ' cancelled' + (x.failed ? ', ' + x.failed + ' not sent (see Activity)' : '') + '.');
+    }, fail).then(function () { busy(b, false); });
+  });
+  load();
+});
+</script>
+</body>
+</html>

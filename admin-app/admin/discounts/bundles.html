@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Bundle deals - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="../assets/orders.css?v=20261290">
+<style>
+  .bd-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  .bd-pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:650;background:var(--surface-3);color:var(--text-2)}
+  .bd-pill.live{background:color-mix(in srgb,#d3f5e2 var(--tint),var(--surface));color:color-mix(in srgb,#0d5c3d var(--tx),#fff)}.bd-pill.wait{background:color-mix(in srgb,#fff0cf var(--tint),var(--surface));color:color-mix(in srgb,#7a5200 var(--tx),#fff)}
+  .bd-title{font-weight:700}.bd-sub{color:var(--text-2);font-size:12.5px;margin-top:2px}
+  .bd-acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  .oc-prev{margin-top:10px;font-size:12.5px}
+  .oc-sizes{margin-top:12px;display:grid;gap:8px}
+  .oc-sh{font-size:12.5px;color:var(--text-2)}.oc-sh b{color:var(--text)}
+  .oc-sz{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:start}
+  .oc-sz span{padding-top:7px}.oc-sz span b{display:block;font-size:14px}.oc-sz span small{color:var(--text-2);font-size:12.5px}
+  .oc-adv{margin-top:12px;font-size:13px}.oc-adv summary{cursor:pointer;color:var(--text-2);font-weight:600}
+  @media (max-width:600px){.oc-sz{grid-template-columns:1fr;gap:4px}.oc-sz span{padding-top:0}}
+  .oc-prev b{display:block;margin-bottom:4px;color:var(--text-2);font-weight:600}
+  .oc-bub{display:inline-block;max-width:100%;background:color-mix(in srgb,#dcf8c6 var(--tint),var(--surface));border-radius:10px 10px 10px 2px;padding:7px 10px;margin:0 6px 6px 0;white-space:pre-wrap;word-break:break-word}
+  .bd-slot{border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;margin-top:10px;background:var(--surface-2)}
+  .bd-slot-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .bd-qty{width:74px}
+  .bd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .bd-chip{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);border:1px solid color-mix(in srgb,#cbd9ff var(--tintb),var(--surface));border-radius:16px;padding:3px 4px 3px 10px;font-size:12.5px}
+  .bd-chip button{border:0;background:color-mix(in srgb,#dbe5ff var(--tint),var(--surface));border-radius:50%;width:18px;height:18px;cursor:pointer;line-height:1;font-size:12px}
+  .bd-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 12px;margin-top:10px}
+  .bd-filters label{font-size:12px;color:var(--text-2);display:block;margin-bottom:3px}
+  .bd-x{border:0;background:none;color:color-mix(in srgb,#b42318 var(--tx),#fff);cursor:pointer;font-size:13px;margin-left:auto}
+  .bd-seg{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
+  .bd-seg button{border:0;background:var(--surface);padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .bd-seg button+button{border-left:1px solid var(--line-2)}.bd-seg button.on{background:var(--brand-btn);color:#fff}
+  .bd-sw{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13.5px}
+  .bd-sw input{margin-top:3px}
+  .bd-help{color:var(--text-2);font-size:12px;margin-top:4px}
+  .bd-pick{border:1px solid var(--line-2);border-radius:10px;max-height:200px;overflow:auto;margin-top:6px;background:var(--surface)}
+  .bd-pick button{display:flex;gap:8px;align-items:center;width:100%;border:0;background:var(--surface);padding:7px 10px;text-align:left;cursor:pointer;border-top:1px solid var(--line);font:inherit;font-size:13px}
+  .bd-pick button:hover{background:var(--surface-2)}.bd-pick img{width:30px;height:30px;object-fit:cover;border-radius:5px;background:var(--surface-2)}
+  .bd-prev{background:var(--surface-2);border:1px dashed color-mix(in srgb,#b7c9f5 var(--tintb),var(--surface));border-radius:10px;padding:10px 12px;margin-top:12px;font-size:13.5px}
+  .bd-sim td,.bd-sim th{padding:7px 8px}
+  .bd-ok{color:color-mix(in srgb,#0d5c3d var(--tx),#fff);font-weight:700}.bd-bad{color:color-mix(in srgb,#8a1f1f var(--tx),#fff)}
+  .bd-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  .bd-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  @media(max-width:700px){.bd-qty{width:64px}}
+</style>
+</head>
+<body class="adm pending" data-nav="discounts.bundles">
+<main class="adm-main">
+  <div class="od-head"><h1>Bundle deals</h1><span class="adm-sp" style="flex:1"></span><button class="od-btn primary" id="new" type="button">Create bundle deal</button></div>
+  <div class="od-flash" id="flash" role="alert"></div>
+
+  <div id="listView" class="bd-grid">
+    <div class="od-card">
+      <p class="bd-help" style="margin:0 0 10px">A bundle deal gives a better price when a customer buys a set, like "Any 2 perfumes for ₹1,999". It works in the cart, at checkout and in Create order. The customer sees the bundle price and a progress bar that pushes them to add one more.</p>
+      <label class="bd-sw" style="margin:0"><input type="checkbox" id="stack"><span><b>Allow a normal coupon code together with bundle prices</b><br><span class="bd-help">Off (recommended): if a bundle price is working, normal coupons like SAVE10 are not added on top.</span></span></label>
+    </div>
+    <div class="od-card">
+      <h3>Website offers &amp; WhatsApp messages <small>The offers shown all over the website: home page, product page, popups and collection page</small></h3>
+      <div class="oc-sh">Write the WhatsApp message each offer sends. Tap Save: every button of that offer on the website uses it.</div>
+      <div class="oc-sizes" id="oc-sizes"></div>
+      <div class="od-two" style="margin-top:14px">
+        <div><label class="od-lab" for="oc-title">Short offer name (on the "SPECIAL OFFER" labels)</label><input class="od-in" id="oc-title" maxlength="40" placeholder="Post-Diwali offer"></div>
+        <div><label class="od-lab" for="oc-feat">Offer under "Add to cart"</label><select class="od-in" id="oc-feat"></select></div>
+      </div>
+      <details class="oc-adv"><summary>Advanced: one message pattern for all offers</summary>
+        <label class="od-lab" for="oc-msg" style="margin-top:8px">Pattern (used by an offer whose box above is empty)</label>
+        <textarea class="od-in" id="oc-msg" rows="2" maxlength="500" style="resize:vertical"></textarea>
+        <div class="bd-help" style="margin-top:4px">These words fill in by themselves: <code>{offer}</code> short offer name, <code>{count}</code> bottles, <code>{size}</code> ml, <code>{price}</code> combo price, <code>{each}</code> price per bottle. <button type="button" class="od-btn sm" id="oc-reset" style="margin-left:4px">Use the standard pattern</button></div>
+      </details>
+      <div class="bd-foot" style="margin-top:12px"><button class="od-btn primary" id="oc-save" type="button">Save offers &amp; messages</button></div>
+    </div>
+    <div class="od-card" style="padding:0">
+      <div class="od-wrapx">
+        <table class="od-table" aria-live="polite">
+          <thead><tr><th>Deal</th><th>How it applies</th><th>Status</th><th></th></tr></thead>
+          <tbody id="rows"><tr><td colspan="4" class="adm-muted">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="od-card">
+      <h3>Try a cart <small>See what the customer would pay with the deals above</small></h3>
+      <div class="od-search"><input class="od-in" id="simq" type="search" placeholder="Search a product to add..." autocomplete="off" aria-label="Search a product"></div>
+      <div class="bd-pick" id="simres" hidden></div>
+      <div id="simcart" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div id="editView" hidden>
+    <div class="od-card">
+      <h3 id="edTitle">New bundle deal</h3>
+      <label class="od-lab" for="f-name">Deal name <small>(only you see this)</small></label>
+      <input class="od-in" id="f-name" maxlength="160" placeholder="e.g. Any 2 perfumes">
+
+      <h3 style="margin-top:20px">What is in the bundle?</h3>
+      <div class="bd-help">Add the items the customer must buy together. Leave a filter empty to allow anything. Use two lines for a mixed bundle, like 2 gels + 1 perfume.</div>
+      <div id="slots"></div>
+      <button class="od-btn sm" id="addSlot" type="button" style="margin-top:10px">+ Add another item type</button>
+
+      <h3 style="margin-top:20px">Price</h3>
+      <div class="bd-row">
+        <div class="bd-seg" id="ptype" role="group" aria-label="Price type">
+          <button type="button" data-v="fixed" class="on">Bundle price</button>
+          <button type="button" data-v="percent">% off</button>
+          <button type="button" data-v="amount">₹ off</button>
+        </div>
+        <input class="od-in num" id="f-val" type="number" min="0" step="1" style="width:130px" aria-label="Price value">
+        <span class="bd-help" id="pHelp" style="margin:0"></span>
+      </div>
+
+      <h3 style="margin-top:20px">Combo item <small>(optional, free with every bundle)</small></h3>
+      <div class="bd-help">A product that comes free with the bundle, like a chain. On offer pages it shows as a wrapped gift in the box and goes into the cart with it; the cart makes it ₹0 when the bundle is complete.</div>
+      <div id="giftBox" style="margin-top:8px"></div>
+      <div class="od-search" style="margin-top:6px"><input class="od-in" id="giftq" type="search" placeholder="Search the combo item (e.g. Lunelle Veil)..." autocomplete="off" aria-label="Search the combo item"></div>
+      <div class="bd-pick" id="giftres" hidden></div>
+
+      <h3 style="margin-top:20px">On the website</h3>
+      <div class="od-two">
+        <div><label class="od-lab" for="f-compare">Compare-at price ₹ <small>(optional, shown struck through)</small></label><input class="od-in num" id="f-compare" type="number" min="0" step="1" placeholder="e.g. 4491"></div>
+        <div></div>
+      </div>
+      <label class="bd-sw"><input type="checkbox" id="f-card"><span><b>Show as an offer card on the website</b><br><span class="bd-help">For deals with one bottle size and a bundle price, like 6 × 20ml for ₹1,799. One card per bottle size.</span></span></label>
+
+      <h3 style="margin-top:20px">What the customer sees</h3>
+      <div class="od-two">
+        <div><label class="od-lab" for="f-label">Deal text <small>(leave empty to make it automatically)</small></label><input class="od-in" id="f-label" maxlength="200" placeholder="Any 2 perfumes for ₹1,999"></div>
+        <div><label class="od-lab" for="f-noun">What to call the items</label><input class="od-in" id="f-noun" maxlength="40" placeholder="perfume"></div>
+      </div>
+      <div class="bd-prev" id="prev"></div>
+
+      <h3 style="margin-top:20px">When does it apply?</h3>
+      <div class="bd-row">
+        <div class="bd-seg" id="pmode" role="group" aria-label="Applies">
+          <button type="button" data-v="automatic" class="on">Automatically</button>
+          <button type="button" data-v="coupon">With a coupon code</button>
+        </div>
+        <input class="od-in" id="f-code" maxlength="40" placeholder="CODE" style="width:180px;text-transform:uppercase" hidden aria-label="Coupon code">
+      </div>
+      <label class="bd-sw"><input type="checkbox" id="f-repeat" checked><span><b>Repeat for every set</b><br><span class="bd-help">4 perfumes in the cart = two "Any 2" bundles. Off: only the first set gets the price.</span></span></label>
+      <div id="maxWrap" class="bd-row" style="margin-top:8px"><label class="od-lab" for="f-max" style="margin:0">Stop after</label><input class="od-in num" id="f-max" type="number" min="0" step="1" style="width:90px" placeholder="no limit"><span class="bd-help" style="margin:0">sets per order (empty = no limit)</span></div>
+      <div class="od-two" style="margin-top:6px">
+        <div><label class="od-lab" for="f-start">Starts <small>(optional)</small></label><input class="od-in" id="f-start" type="datetime-local"></div>
+        <div><label class="od-lab" for="f-end">Ends <small>(optional)</small></label><input class="od-in" id="f-end" type="datetime-local"></div>
+      </div>
+      <label class="bd-sw"><input type="checkbox" id="f-active" checked><span><b>Deal is switched on</b></span></label>
+
+      <div class="bd-foot"><button class="od-btn" id="cancel" type="button">Cancel</button><button class="od-btn primary" id="save" type="button">Save deal</button></div>
+    </div>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var META = { types: [], sizes: [], collections: [] }, DEALS = [], ED = null, NAMES = {}, flashT = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function inr(p) { return '₹' + (Number(p) / 100).toLocaleString('en-IN', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function flash(msg, kind) { var f = $('flash'); f.textContent = msg; f.className = 'od-flash on ' + (kind || 'ok'); clearTimeout(flashT); flashT = setTimeout(function () { f.className = 'od-flash'; }, kind === 'err' ? 8000 : 3500); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function fail(e) { flash(e && e.message ? e.message : 'Something went wrong.', 'err'); }
+
+  // ---------------------------------------------------------------- list
+  function load() {
+    return api.get('bundles.list').then(function (d) {
+      DEALS = d.deals; META = d.meta; $('stack').checked = !!META.stack_coupons; draw(); ocFill();
+    }, fail);
+  }
+  function status(d) {
+    if (!d.is_active) { return '<span class="bd-pill">Off</span>'; }
+    if (d.starts_at && new Date(d.starts_at.replace(' ', 'T')) > new Date()) { return '<span class="bd-pill wait">Scheduled</span>'; }
+    if (d.ends_at && new Date(d.ends_at.replace(' ', 'T')) < new Date()) { return '<span class="bd-pill">Ended</span>'; }
+    return '<span class="bd-pill live">Live</span>';
+  }
+  function draw() {
+    var tb = $('rows');
+    if (!DEALS.length) { tb.innerHTML = '<tr><td colspan="4" class="adm-muted">No bundle deals yet. Click "Create bundle deal".</td></tr>'; return; }
+    tb.innerHTML = DEALS.map(function (d) {
+      return '<tr><td><div class="bd-title">' + esc(d.name) + '</div><div class="bd-sub">' + esc(d.title) + (d.repeat ? ' · repeats' : ' · once') + (d.gift ? ' · + ' + esc(d.gift.name) + ' free' : '') + (d.show_card ? ' · <b>offer card</b>' : '') + '</div></td>' +
+        '<td>' + (d.mode === 'coupon' ? 'Code <b>' + esc(d.code) + '</b>' : 'Automatic') + '</td><td>' + status(d) + '</td>' +
+        '<td><div class="bd-acts"><button class="od-btn sm" data-edit="' + d.id + '" type="button">Edit</button><button class="od-btn sm" data-dup="' + d.id + '" type="button">Duplicate</button><button class="od-btn sm" data-tog="' + d.id + '" type="button">' + (d.is_active ? 'Switch off' : 'Switch on') + '</button><button class="od-btn sm" data-del="' + d.id + '" type="button" style="color:color-mix(in srgb,#b42318 var(--tx),#fff)">Delete</button></div></td></tr>';
+    }).join('');
+  }
+  $('rows').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) { return; }
+    var id;
+    if ((id = b.getAttribute('data-edit'))) { edit(DEALS.filter(function (d) { return d.id == id; })[0]); }
+    else if ((id = b.getAttribute('data-dup'))) { duplicate(DEALS.filter(function (d) { return d.id == id; })[0]); }
+    else if ((id = b.getAttribute('data-tog'))) {
+      var d = DEALS.filter(function (x) { return x.id == id; })[0];
+      api.post('bundles.toggle', { id: +id, on: !d.is_active }).then(load, fail);
+    } else if ((id = b.getAttribute('data-del'))) {
+      if (confirm('Delete this bundle deal? Customers will stop getting the price.')) { api.post('bundles.delete', { id: +id }).then(function () { flash('Deleted.'); load(); }, fail); }
+    }
+  });
+  $('stack').addEventListener('change', function () { api.post('bundles.settings_save', { stack_coupons: $('stack').checked }).then(function () { flash('Saved.'); }, fail); });
+  $('new').addEventListener('click', function () { edit(null); });
+  // website offer cards: offer name + which one shows under "Add to cart"
+  var OC = null;
+  // the offers exactly as the website shows them (20ml, 50ml, 100ml ...), each with its own WhatsApp message
+  function rupee(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+  function pattern(o) {
+    var m = $('oc-msg').value.trim() || (OC && OC.default_msg) || '', t = $('oc-title').value.trim() || 'special offer';
+    return m.replace(/\{offer\}/g, t).replace(/\{count\}/g, o.count).replace(/\{size\}/g, o.size).replace(/\{price\}/g, o.price).replace(/\{each\}/g, o.each);
+  }
+  function ocFill() {
+    (OC ? Promise.resolve(OC) : api.get('offers.get')).then(function (r) {
+      OC = r; $('oc-title').value = r.title || ''; $('oc-msg').value = r.msg || r.default_msg || '';
+      var own = r.msgs || {}, items = r.items || [];
+      $('oc-sizes').innerHTML = items.length ? items.map(function (o) {
+        var v = own[o.size] && String(own[o.size]).trim() ? own[o.size] : pattern(o);
+        return '<label class="oc-sz"><span><b>' + o.count + ' × ' + o.size + 'ml</b><small>' + rupee(o.price) + '</small></span>' +
+          '<textarea class="od-in" rows="3" maxlength="500" data-size="' + o.size + '" data-auto="' + (own[o.size] ? '0' : '1') + '">' + esc(v) + '</textarea></label>';
+      }).join('') : '<div class="bd-help">No offer is shown on the website yet. Tick "Show as an offer card" on a bundle deal below.</div>';
+      document.querySelectorAll('#oc-sizes textarea').forEach(function (ta) { ta.addEventListener('input', function () { ta.setAttribute('data-auto', '0'); }); });
+      var sel = $('oc-feat'); sel.innerHTML = '';
+      items.forEach(function (o) { var op = document.createElement('option'); op.value = o.size; op.textContent = o.count + ' × ' + o.size + 'ml for ' + rupee(o.price); sel.appendChild(op); });
+      sel.value = String(r.featured || ''); if (!sel.value && sel.options.length) { sel.selectedIndex = 0; }
+    }, fail);
+  }
+  // boxes still showing the pattern follow it when the pattern or the name changes
+  function follow() { (OC && OC.items || []).forEach(function (o) { var ta = document.querySelector('#oc-sizes textarea[data-size="' + o.size + '"]'); if (ta && ta.getAttribute('data-auto') === '1') { ta.value = pattern(o); } }); }
+  ['oc-msg', 'oc-title'].forEach(function (id) { $(id).addEventListener('input', follow); });
+  $('oc-reset').addEventListener('click', function () { $('oc-msg').value = (OC && OC.default_msg) || ''; follow(); });
+  $('oc-save').addEventListener('click', function () {
+    var msgs = {};
+    document.querySelectorAll('#oc-sizes textarea').forEach(function (ta) {
+      var o = (OC.items || []).filter(function (x) { return String(x.size) === ta.getAttribute('data-size'); })[0];
+      // a box that still says exactly what the pattern says is saved empty, so it keeps following prices and the pattern
+      msgs[ta.getAttribute('data-size')] = o && ta.value.trim() === pattern(o).trim() ? '' : ta.value;
+    });
+    var b = $('oc-save'); b.disabled = true;
+    api.post('offers.save', { title: $('oc-title').value, featured: +$('oc-feat').value || 0, msg: $('oc-msg').value, msgs: msgs }).then(function (r) {
+      OC = null; ocFill(); flash('Saved. Every offer button on the website sends these messages now.');
+    }, fail).then(function () { b.disabled = false; });
+  });
+
+  // ---------------------------------------------------------------- editor
+  function blankSlot() { return { qty: 2, types: [], sizes: [], collections: [], tags: [], products: [] }; }
+  // a copy opens in the editor as a NEW deal (switched off, no coupon code); nothing is saved until you press Save
+  function duplicate(d) {
+    var c = JSON.parse(JSON.stringify(d));
+    c.id = 0; c.name = (d.name || '') + ' (copy)'; c.code = ''; c.is_active = false;
+    edit(c, true);
+    $('edTitle').textContent = 'Duplicate of "' + (d.name || '') + '"';
+    flash('Copy opened. Change the name and price, switch it on, then press Save.');
+  }
+  function edit(d) {
+    ED = d ? JSON.parse(JSON.stringify(d)) : { id: 0, name: '', label: '', noun: '', is_active: true, mode: 'automatic', code: '', price_type: 'fixed', price_value: '', slots: [blankSlot()], repeat: true, max_times: null, starts_at: '', ends_at: '' };
+    $('edTitle').textContent = d ? 'Edit bundle deal' : 'New bundle deal';
+    $('f-name').value = ED.name; $('f-label').value = ED.label; $('f-noun').value = ED.noun; $('f-val').value = ED.price_value === '' ? '' : ED.price_value;
+    $('f-code').value = ED.code || ''; $('f-repeat').checked = !!ED.repeat; $('f-max').value = ED.max_times || ''; $('f-active').checked = !!ED.is_active;
+    $('f-start').value = (ED.starts_at || '').replace(' ', 'T').slice(0, 16); $('f-end').value = (ED.ends_at || '').replace(' ', 'T').slice(0, 16);
+    seg('ptype', ED.price_type); seg('pmode', ED.mode); modeUi(); priceUi();
+    $('f-compare').value = ED.compare_price || ''; $('f-card').checked = !!ED.show_card; $('giftq').value = ''; $('giftres').hidden = true; drawGift();
+    var ids = []; ED.slots.forEach(function (s) { ids = ids.concat(s.products); });
+    var need = ids.filter(function (i) { return !NAMES[i]; });
+    (need.length ? api.get('bundles.names', { ids: need.join(',') }).then(function (r) { r.products.forEach(function (p) { NAMES[p.id] = p.title; }); }, function () {}) : Promise.resolve()).then(function () {
+      drawSlots(); preview(); $('listView').hidden = true; $('editView').hidden = false; window.scrollTo(0, 0);
+    });
+  }
+  function drawGift() {
+    var g = ED.gift, box = $('giftBox');
+    box.innerHTML = g ? '<span class="bd-chip">' + (g.img ? '<img src="' + esc(api.asset(g.img)) + '" alt="" style="width:22px;height:22px;border-radius:4px;object-fit:cover">' : '') + esc(g.name) + ' <b>free</b><button type="button" id="giftx" aria-label="Remove the combo item">×</button></span>' : '<span class="bd-help" style="margin:0">No combo item.</span>';
+    var x = $('giftx'); if (x) { x.addEventListener('click', function () { ED.gift = null; ED.gift_variant_id = null; drawGift(); }); }
+  }
+  var gt = null;
+  $('giftq').addEventListener('input', function () {
+    var q = this.value.trim(), box = $('giftres'); clearTimeout(gt);
+    if (q.length < 2) { box.hidden = true; return; }
+    gt = setTimeout(function () {
+      api.get('orders.products', { q: q }).then(function (r) {
+        var h = '';
+        r.products.forEach(function (p) { p.variants.slice(0, 6).forEach(function (v) { var vt = v.title && v.title !== 'Default Title' ? v.title : ''; h += '<button type="button" data-gid="' + v.id + '" data-gname="' + esc(p.title + (vt ? ' - ' + vt : '')) + '" data-gimg="' + esc(p.thumb || '') + '">' + (p.thumb ? '<img src="' + esc(p.thumb) + '" alt="">' : '<img alt="">') + '<span>' + esc(p.title) + (vt ? ' - ' + esc(vt) : '') + ' · ₹' + v.price + '</span></button>'; }); });
+        box.innerHTML = h || '<div class="adm-muted" style="padding:8px 10px">Nothing found.</div>'; box.hidden = false;
+      }, fail);
+    }, 250);
+  });
+  $('giftres').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-gid]'); if (!b) { return; }
+    ED.gift_variant_id = +b.getAttribute('data-gid'); ED.gift = { variantId: ED.gift_variant_id, name: b.getAttribute('data-gname'), img: b.getAttribute('data-gimg') };
+    $('giftres').hidden = true; $('giftq').value = ''; drawGift();
+  });
+  function seg(id, v) { Array.prototype.forEach.call($(id).children, function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); }); }
+  function modeUi() { $('f-code').hidden = ED.mode !== 'coupon'; }
+  function priceUi() {
+    $('pHelp').textContent = { fixed: 'The whole set costs this much (₹).', percent: 'Percent taken off the set (1-99).', amount: 'Rupees taken off the set.' }[ED.price_type];
+    $('f-max').parentNode.hidden = !$('f-repeat').checked;
+  }
+  $('ptype').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) { return; } ED.price_type = b.getAttribute('data-v'); seg('ptype', ED.price_type); priceUi(); preview(); });
+  $('pmode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) { return; } ED.mode = b.getAttribute('data-v'); seg('pmode', ED.mode); modeUi(); });
+  $('f-repeat').addEventListener('change', priceUi);
+  ['f-val', 'f-label', 'f-noun'].forEach(function (i) { $(i).addEventListener('input', preview); });
+
+  function chips(list, kind, si, label) {
+    return list.length ? '<div class="bd-chips">' + list.map(function (v, n) { return '<span class="bd-chip">' + esc(label ? label(v) : v) + '<button type="button" data-rm="' + kind + '" data-si="' + si + '" data-n="' + n + '" aria-label="Remove">×</button></span>'; }).join('') + '</div>' : '';
+  }
+  function opts(list, first) { return '<option value="">' + first + '</option>' + list.map(function (v) { return '<option value="' + esc(v.id != null ? v.id : v) + '">' + esc(v.title != null ? v.title : v) + '</option>'; }).join(''); }
+  function drawSlots() {
+    $('slots').innerHTML = ED.slots.map(function (s, si) {
+      return '<div class="bd-slot"><div class="bd-slot-h"><b>Item ' + (si + 1) + '</b><span>Quantity</span><input class="od-in num bd-qty" type="number" min="1" max="20" value="' + s.qty + '" data-qty="' + si + '" aria-label="Quantity">' +
+        (ED.slots.length > 1 ? '<button class="bd-x" type="button" data-delslot="' + si + '">Remove</button>' : '') + '</div>' +
+        '<div class="bd-filters">' +
+        '<div><label>Product type</label><select class="od-in" data-add="types" data-si="' + si + '">' + opts(META.types.filter(function (t) { return s.types.indexOf(t) < 0; }), 'Any type') + '</select>' + chips(s.types, 'types', si) + '</div>' +
+        '<div><label>Size</label><select class="od-in" data-add="sizes" data-si="' + si + '">' + opts(META.sizes.filter(function (t) { return s.sizes.indexOf(t) < 0; }), 'Any size') + '</select>' + chips(s.sizes, 'sizes', si) + '</div>' +
+        '<div><label>Collection</label><select class="od-in" data-add="collections" data-si="' + si + '">' + opts(META.collections.filter(function (c) { return s.collections.indexOf(c.id) < 0; }), 'Any collection') + '</select>' + chips(s.collections, 'collections', si, function (id) { var c = META.collections.filter(function (x) { return x.id == id; })[0]; return c ? c.title : '#' + id; }) + '</div>' +
+        '<div><label>Tag</label><input class="od-in" data-tag="' + si + '" placeholder="type a tag, press Enter">' + chips(s.tags, 'tags', si) + '</div>' +
+        '<div style="grid-column:1/-1"><label>Only these products</label><input class="od-in" data-prod="' + si + '" placeholder="search a product..." autocomplete="off"><div class="bd-pick" data-prodres="' + si + '" hidden></div>' + chips(s.products, 'products', si, function (id) { return NAMES[id] || '#' + id; }) + '</div>' +
+        '</div></div>';
+    }).join('');
+  }
+  $('addSlot').addEventListener('click', function () { if (ED.slots.length >= 4) { return; } ED.slots.push(blankSlot()); drawSlots(); preview(); });
+  $('slots').addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.hasAttribute('data-qty')) { ED.slots[+t.getAttribute('data-qty')].qty = Math.max(1, Math.min(20, +t.value || 1)); preview(); return; }
+    if (t.hasAttribute('data-add') && t.value !== '') {
+      var k = t.getAttribute('data-add'), si = +t.getAttribute('data-si');
+      ED.slots[si][k].push(k === 'collections' ? +t.value : t.value); drawSlots(); preview();
+    }
+  });
+  $('slots').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) { return; }
+    if (b.hasAttribute('data-delslot')) { ED.slots.splice(+b.getAttribute('data-delslot'), 1); drawSlots(); preview(); }
+    else if (b.hasAttribute('data-rm')) { ED.slots[+b.getAttribute('data-si')][b.getAttribute('data-rm')].splice(+b.getAttribute('data-n'), 1); drawSlots(); preview(); }
+    else if (b.hasAttribute('data-pickid')) {
+      var si = +b.getAttribute('data-si'), id = +b.getAttribute('data-pickid'); NAMES[id] = b.getAttribute('data-title');
+      if (ED.slots[si].products.indexOf(id) < 0) { ED.slots[si].products.push(id); }
+      drawSlots(); preview();
+    }
+  });
+  $('slots').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.hasAttribute('data-tag')) {
+      e.preventDefault(); var v = e.target.value.trim(), si = +e.target.getAttribute('data-tag');
+      if (v && ED.slots[si].tags.indexOf(v) < 0) { ED.slots[si].tags.push(v); drawSlots(); preview(); }
+    }
+  });
+  var pt = null;
+  $('slots').addEventListener('input', function (e) {
+    if (!e.target.hasAttribute('data-prod')) { return; }
+    var si = e.target.getAttribute('data-prod'), q = e.target.value.trim(), box = document.querySelector('[data-prodres="' + si + '"]');
+    clearTimeout(pt);
+    if (q.length < 2) { box.hidden = true; return; }
+    pt = setTimeout(function () {
+      api.get('orders.products', { q: q }).then(function (r) {
+        box.innerHTML = r.products.map(function (p) { return '<button type="button" data-si="' + si + '" data-pickid="' + p.id + '" data-title="' + esc(p.title) + '">' + (p.thumb ? '<img src="' + esc(p.thumb) + '" alt="">' : '<img alt="">') + '<span>' + esc(p.title) + '</span></button>'; }).join('') || '<div class="adm-muted" style="padding:8px 10px">Nothing found.</div>';
+        box.hidden = false;
+      }, fail);
+    }, 250);
+  });
+
+  function preview() {
+    var l = $('f-label').value.trim(), v = +$('f-val').value || 0, parts = [];
+    ED.slots.forEach(function (s) {
+      var what = (s.sizes.length ? s.sizes.join('/') + ' ' : '') + (s.types.length ? s.types.join('/').toLowerCase() : 'item');
+      parts.push(s.qty + ' ' + what + (s.qty > 1 ? 's' : ''));
+    });
+    var price = ED.price_type === 'fixed' ? ' for ₹' + v.toLocaleString('en-IN') : (ED.price_type === 'percent' ? ' – ' + v + '% off' : ' – ₹' + v.toLocaleString('en-IN') + ' off');
+    $('prev').innerHTML = '<b>Customer sees:</b> ' + esc(l || (parts.join(' + ') + price)) + '<br><span class="bd-help">In the cart: "Add 1 more ' + esc($('f-noun').value || 'item') + ' to unlock this deal" with a progress bar.</span>';
+  }
+
+  $('cancel').addEventListener('click', function () { $('editView').hidden = true; $('listView').hidden = false; });
+  $('save').addEventListener('click', function () {
+    var b = $('save'); b.disabled = true;
+    var body = {
+      id: ED.id, name: $('f-name').value, label: $('f-label').value, noun: $('f-noun').value, is_active: $('f-active').checked,
+      mode: ED.mode, code: $('f-code').value, price_type: ED.price_type, price_value: $('f-val').value,
+      slots: ED.slots, repeat: $('f-repeat').checked, max_times: $('f-max').value, starts_at: $('f-start').value, ends_at: $('f-end').value,
+      gift_variant_id: ED.gift_variant_id || 0, compare_price: $('f-compare').value, show_card: $('f-card').checked
+    };
+    api.post('bundles.save', body).then(function () { flash('Saved. It is live in the cart right away.'); $('editView').hidden = true; $('listView').hidden = false; return load(); }, fail).then(function () { b.disabled = false; });
+  });
+
+  // ---------------------------------------------------------------- try a cart
+  var SIM = [], st = null;
+  $('simq').addEventListener('input', function () {
+    var q = this.value.trim(), box = $('simres'); clearTimeout(st);
+    if (q.length < 2) { box.hidden = true; return; }
+    st = setTimeout(function () {
+      api.get('orders.products', { q: q }).then(function (r) {
+        var h = '';
+        r.products.forEach(function (p) {
+          p.variants.slice(0, 6).forEach(function (v) { h += '<button type="button" data-vid="' + v.id + '" data-t="' + esc(p.title + (v.title ? ' - ' + v.title : '')) + '">' + (p.thumb ? '<img src="' + esc(p.thumb) + '" alt="">' : '<img alt="">') + '<span>' + esc(p.title) + (v.title ? ' - ' + esc(v.title) : '') + ' · ₹' + v.price + '</span></button>'; });
+        });
+        box.innerHTML = h || '<div class="adm-muted" style="padding:8px 10px">Nothing found.</div>'; box.hidden = false;
+      }, fail);
+    }, 250);
+  });
+  $('simres').addEventListener  ('click', function (e) {
+    var b = e.target.closest('button'); if (!b) { return; }
+    var id = +b.getAttribute('data-vid'), ex = SIM.filter(function (x) { return x.variant_id === id; })[0];
+    if (ex) { ex.qty++; } else { SIM.push({ variant_id: id, qty: 1, t: b.getAttribute('data-t') }); }
+    $('simres').hidden = true; $('simq').value = ''; sim();
+  });
+  $('simcart').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) { return; }
+    var i = +b.getAttribute('data-i'), a = b.getAttribute('data-a');
+    if (a === 'inc') { SIM[i].qty++; } else if (a === 'dec') { SIM[i].qty--; if (SIM[i].qty < 1) { SIM.splice(i, 1); } } else if (a === 'rm') { SIM.splice(i, 1); }
+    sim();
+  });
+  function sim() {
+    var box = $('simcart');
+    if (!SIM.length) { box.innerHTML = '<div class="adm-muted">Add products to see the bundle price.</div>'; return; }
+    api.post('bundles.simulate', { items: SIM.map(function (x) { return { variant_id: x.variant_id, qty: x.qty }; }) }).then(function (r) {
+      var h = '<div class="od-wrapx"><table class="od-table bd-sim"><thead><tr><th>Item</th><th>Qty</th><th class="num">Price</th><th class="num">Bundle price</th><th></th></tr></thead><tbody>';
+      r.rows.forEach(function (x, i) {
+        h += '<tr><td>' + esc(SIM[i] ? SIM[i].t : x.title) + '</td><td><button class="od-btn sm" data-i="' + i + '" data-a="dec" type="button">−</button> ' + x.qty + ' <button class="od-btn sm" data-i="' + i + '" data-a="inc" type="button">+</button></td><td class="num">' + (x.off ? '<s>' + inr(x.gross) + '</s>' : inr(x.gross)) + '</td><td class="num">' + (x.off ? '<span class="bd-ok">' + inr(x.net) + '</span>' : '–') + '</td><td><button class="od-btn sm" data-i="' + i + '" data-a="rm" type="button">Remove</button></td></tr>';
+      });
+      h += '</tbody></table></div><div style="margin-top:10px;font-size:14px"><b>Total ' + inr(r.total) + '</b>' + (r.saving ? ' · <span class="bd-ok">saves ' + inr(r.saving) + '</span> (' + r.applied.map(function (a) { return esc(a.title) + (a.times > 1 ? ' × ' + a.times : ''); }).join(', ') + ')' : ' · no bundle deal applies yet') + '</div>';
+      if (r.hint) { h += '<div class="bd-prev">' + esc(r.hint.message) + '</div>'; }
+      box.innerHTML = h;
+    }, fail);
+  }
+  sim();
+  load();
+});
+</script>
+</body>
+</html>

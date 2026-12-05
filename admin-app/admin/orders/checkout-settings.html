@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Payments &amp; checkout - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .od-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .od-head h1{margin:0}
+  .od-card{background:var(--surface);border-radius:12px;padding:16px 18px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+  .od-card h3{margin:0 0 10px;font-size:14px}
+  .od-in{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--text)}
+  .od-in:focus{outline:2px solid var(--focus);outline-offset:-1px}
+  .od-btn{display:inline-block;padding:8px 14px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);font:inherit;font-weight:600;cursor:pointer;color:var(--text)}
+  .od-btn:hover{background:var(--surface-2)}
+  .od-btn.primary{background:var(--brand-btn);border-color:var(--brand-btn);color:#fff}
+  .od-btn.primary:hover{background:var(--brand-btn-hover)}
+  .od-btn:disabled{opacity:.5;cursor:not-allowed}
+  .od-flash{border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:13px;display:none}
+  .od-flash.on{display:block}
+  .od-flash.err{background:color-mix(in srgb,#fde2e2 var(--tint),var(--surface));color:color-mix(in srgb,#8a1f1f var(--tx),#fff)}
+  .od-flash.ok{background:color-mix(in srgb,#d4f0dd var(--tint),var(--surface));color:color-mix(in srgb,#0d5c2a var(--tx),#fff)}
+  .cs-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:760px}
+  .cs-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px;margin-top:10px}
+  .cs-row label,.cs-l{display:block;font-size:12.5px;color:var(--text-2);margin-bottom:4px}
+  .cs-help{color:var(--text-2);font-size:12px;margin-top:4px}
+  .cs-sw{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin-top:10px}
+  .cs-sw input{margin-top:3px}
+  .cs-warn{background:color-mix(in srgb,#fff4e5 var(--tint),var(--surface));border:1px solid color-mix(in srgb,#f1c27d var(--tintb),var(--surface));border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+</style>
+</head>
+<body class="adm pending" data-nav="settings.checkout">
+<main class="adm-main">
+  <div class="od-head"><h1>Payments &amp; checkout</h1><span class="adm-sp" style="flex:1"></span><button class="od-btn primary" id="save" type="button">Save</button></div>
+  <div class="od-flash" id="flash" role="alert"></div>
+
+  <div class="cs-grid">
+    <div class="od-card">
+      <h3>Online payment</h3>
+      <label class="cs-l" for="gateway">Payment gateway</label>
+      <select class="od-in" id="gateway"></select>
+      <div class="cs-help">Your checkout page lives at <b>/checkout</b>. Pick "Not switched on yet" to keep it closed. "Test mode" lets you try the whole flow without real money (a red bar shows on the page). PhonePe, Cashfree and Easebuzz are set up in the boxes below.</div>
+      <label class="cs-l" for="staff_gateway">On sales team phones (staff link) use</label>
+      <select class="od-in" id="staff_gateway"></select>
+      <div class="cs-help">For testing: phones that opened the sales team link (Online Store &gt; Popup timing) pay with this gateway; customers keep the one above. A payment in test mode makes a <b>TEST-</b> order (cancelled, nothing shipped, no stock taken).</div>
+      <div class="cs-warn" id="testWarn" hidden><b>Test mode is on.</b> Nobody can pay real money. Switch to the real gateway before you send customers here.</div>
+    </div>
+
+    <div class="od-card" id="ppCard">
+      <h3>PhonePe</h3>
+      <div class="cs-row">
+        <div><label for="pp_env">Mode</label><select class="od-in" id="pp_env"><option value="test">Test / sandbox (no real money)</option><option value="live">Live (real money)</option></select></div>
+        <div><label for="pp_id">Client ID</label><input class="od-in" id="pp_id" autocomplete="off" spellcheck="false" readonly data-noauto data-lpignore="true" data-1p-ignore data-form-type="other" name="pp_id_x"></div>
+        <div><label for="pp_ver">Client version</label><input class="od-in" id="pp_ver" inputmode="numeric" autocomplete="off" spellcheck="false"></div>
+        <div><label for="pp_secret">Client secret</label><input class="od-in" id="pp_secret" type="password" autocomplete="new-password" spellcheck="false" readonly data-noauto data-lpignore="true" data-1p-ignore data-form-type="other" name="pp_secret_x"></div>
+      </div>
+      <div class="cs-help" id="pp_secretHelp"></div>
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="od-btn" id="pp_test" type="button">Save &amp; test connection</button><span class="cs-help" id="pp_res" style="margin:0"></span></div>
+      <div class="cs-help" style="margin-top:12px">From the PhonePe Business dashboard (Developer settings): use the <b>test</b> client ID / version / secret while the mode is Test, the live ones only with Live. Then choose "PhonePe" in Payment gateway above and press Save. The customer pays on PhonePe's secure page (UPI, cards, net banking) and comes back to your thank-you page.</div>
+      <h4 style="margin:16px 0 6px;font-size:14px">Webhook (recommended)</h4>
+      <div class="cs-help" style="margin-top:0">In the PhonePe dashboard add a webhook with this address, pick any username and password there, and type the same username and password here. Then a payment is confirmed even if the customer closes the page.</div>
+      <div class="cs-help">Webhook address: <b id="pp_hook"></b></div>
+      <div class="cs-row">
+        <div><label for="pp_huser">Webhook username</label><input class="od-in" id="pp_huser" autocomplete="off" spellcheck="false" readonly data-noauto data-lpignore="true" data-1p-ignore data-form-type="other" name="pp_huser_x"></div>
+        <div><label for="pp_hpass">Webhook password</label><input class="od-in" id="pp_hpass" type="password" autocomplete="new-password" spellcheck="false" readonly data-noauto data-lpignore="true" data-1p-ignore data-form-type="other" name="pp_hpass_x"></div>
+      </div>
+      <div class="cs-warn" id="ppTestWarn" hidden><b>PhonePe is in test mode.</b> Customers see a red "TEST PAYMENTS" bar and no real money moves.</div>
+      <div class="cs-warn" id="ppLiveWarn" hidden style="background:color-mix(in srgb,#fde8e6 var(--tint),var(--surface));border-color:#e9a39b"><b>PhonePe is LIVE.</b> Real money is taken.</div>
+    </div>
+
+    <div class="od-card" id="cfCard">
+      <h3>Cashfree</h3>
+      <div class="cs-row">
+        <div><label for="cf_env">Mode</label><select class="od-in" id="cf_env"><option value="test">Test / sandbox (no real money)</option><option value="live">Live (real money)</option></select></div>
+        <div><label for="cf_id">App ID (Client ID)</label><input class="od-in" id="cf_id" autocomplete="off" spellcheck="false" readonly data-noauto data-lpignore="true" data-1p-ignore data-form-type="other" name="cf_id_x"></div>
+        <div><label for="cf_secret">Secret key</label><input class="od-in" id="cf_secret" type="password" autocomplete="new-password" spellcheck="false" readonly data-noauto data-lpignore="true" data-1p-ignore data-form-type="other" name="cf_secret_x"></div>
+      </div>
+      <div class="cs-help" id="cf_secretHelp"></div>
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="od-btn" id="cf_test" type="button">Save &amp; test connection</button><span class="cs-help" id="cf_res" style="margin:0"></span></div>
+      <div class="cs-help" style="margin-top:12px">From the Cashfree dashboard (Developers &gt; API Keys): use the <b>test</b> App ID and Secret key while the mode is Test, the production ones only with Live. Then choose "Cashfree" in Payment gateway above and press Save. The customer pays in Cashfree's secure window (UPI, cards, net banking, wallets) and comes back to your thank-you page.</div>
+      <h4 style="margin:16px 0 6px;font-size:14px">Webhook (recommended)</h4>
+      <div class="cs-help" style="margin-top:0">In the Cashfree dashboard (Developers &gt; Webhooks) add this address for "Payment" events. Cashfree signs every message with your Secret key, so there is nothing else to type here.</div>
+      <div class="cs-help">Webhook address: <b id="cf_hook"></b></div>
+      <div class="cs-warn" id="cfTestWarn" hidden><b>Cashfree is in test mode.</b> Customers see a red "TEST PAYMENTS" bar and no real money moves.</div>
+      <div class="cs-warn" id="cfLiveWarn" hidden style="background:color-mix(in srgb,#fde8e6 var(--tint),var(--surface));border-color:#e9a39b"><b>Cashfree is LIVE.</b> Real money is taken.</div>
+    </div>
+
+    <div class="od-card" id="ebCard">
+      <h3>Easebuzz</h3>
+      <div class="cs-row">
+        <div><label for="eb_env">Mode</label><select class="od-in" id="eb_env"><option value="test">Test / demo (no real money)</option><option value="live">Live (real money)</option></select></div>
+        <div><label for="eb_key">Merchant key</label><input class="od-in" id="eb_key" autocomplete="off" spellcheck="false" readonly data-noauto data-lpignore="true" data-1p-ignore data-form-type="other" name="eb_key_x"></div>
+        <div><label for="eb_salt">Salt</label><input class="od-in" id="eb_salt" type="password" autocomplete="new-password" spellcheck="false" readonly data-noauto data-lpignore="true" data-1p-ignore data-form-type="other" name="eb_salt_x"></div>
+      </div>
+      <div class="cs-help" id="eb_saltHelp"></div>
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="od-btn" id="eb_test" type="button">Save &amp; test connection</button><span class="cs-help" id="eb_res" style="margin:0"></span></div>
+      <div class="cs-help" style="margin-top:12px">Use the <b>test</b> key and salt from the Easebuzz dashboard while the mode is Test. The live key and salt only with Live. Then choose "Easebuzz" in Payment gateway above and press Save. The customer is sent to Easebuzz's secure payment screen and comes back to your thank-you page.</div>
+      <div class="cs-help">Webhook address (paste it in the Easebuzz dashboard if it asks): <b id="eb_hook"></b></div>
+      <div class="cs-warn" id="ebTestWarn" hidden><b>Easebuzz is in test mode.</b> Customers see a red "TEST PAYMENTS" bar and no real money moves.</div>
+      <div class="cs-warn" id="ebLiveWarn" hidden style="background:color-mix(in srgb,#fde8e6 var(--tint),var(--surface));border-color:#e9a39b"><b>Easebuzz is LIVE.</b> Real money is taken.</div>
+    </div>
+
+    <div class="od-card">
+      <h3>Cash on delivery</h3>
+      <label class="cs-sw" style="margin-top:0"><input type="checkbox" id="cod_on"><span><b>Allow cash on delivery</b><br><span class="cs-help">The customer pays an advance online, the rest in cash on delivery.</span></span></label>
+      <div class="cs-row">
+        <div><label for="cod_pct">Advance to pay online (%)</label><input class="od-in" id="cod_pct" type="number" min="1" max="100" step="1"></div>
+        <div><label for="cod_fee">COD fee (₹)</label><input class="od-in" id="cod_fee" type="number" min="0" max="2000" step="1"></div>
+      </div>
+      <div class="cs-help">Online payment has no fee and no discount: the customer simply avoids the COD fee.</div>
+      <div style="margin-top:12px"><label class="cs-l" for="cod_block">No COD for these pincodes (optional, comma separated)</label><textarea class="od-in" id="cod_block" rows="2" placeholder="110001, 400001"></textarea></div>
+    </div>
+
+    <div class="od-card">
+      <h3>Mobile number OTP at checkout</h3>
+      <div class="cs-help" style="margin-top:0">The customer verifies the mobile number with a 6-digit SMS code before paying. Stops fake numbers and fake COD orders. A phone that verified once is remembered for 7 days (no new OTP). The server refuses any order whose number was not verified. Uses the SMS company in Settings &gt; Customer login.</div>
+      <div style="margin-top:10px"><label class="cs-l" for="otp">Ask for the OTP</label>
+        <select class="od-in" id="otp">
+          <option value="off">Off: no OTP (as before)</option>
+          <option value="cod">Only for Cash on delivery orders</option>
+          <option value="all">For every order: OTP first, then address and payment</option>
+        </select></div>
+      <div class="cs-help">Verified numbers that leave without paying are listed in Orders &gt; Abandoned checkouts.</div>
+    </div>
+
+    <div class="od-card">
+      <h3>Shipping charge for small orders</h3>
+      <div class="cs-row">
+        <div><label for="ship_fee">Shipping charge (₹)</label><input class="od-in" id="ship_fee" type="number" min="0" max="2000" step="1"></div>
+        <div><label>Free shipping from (₹)</label><input class="od-in" id="ship_from" type="text" disabled></div>
+      </div>
+      <div class="cs-help">Carts below the "free shipping" amount (after discounts) pay this shipping charge, online and COD. The COD fee is added on top as usual. 0 = always free. The free amount is the number "Free shipping above" in Online Store &gt; Facts &amp; numbers.</div>
+      <div class="cs-help">Create order uses the same shipping charge and COD fee by itself. The team cannot change them.</div>
+    </div>
+
+    <div class="od-card">
+      <h3>Create order: payment types</h3>
+      <label class="cs-sw" style="margin-top:0"><input type="checkbox" id="direct_modes"><span><b>Allow COD, Paid - UPI / Bank and Pay later in Create order</b><br><span class="cs-help">Off (the normal setting): orders are made only with a Payment link or a Checkout link, for everyone, the owner too. Tick it to open the other three again.</span></span></label>
+    </div>
+
+    <div class="od-card">
+      <h3>Delivery promise</h3>
+      <div class="cs-row">
+        <div><label for="eta_local">Days to deliver in Gujarat</label><input class="od-in" id="eta_local" type="number" min="1" max="30"></div>
+        <div><label for="eta_rest">Days to deliver elsewhere</label><input class="od-in" id="eta_rest" type="number" min="1" max="30"></div>
+      </div>
+      <div class="cs-help">Shown to the customer as "Delivery by (date)" once they enter a pincode.</div>
+    </div>
+
+    <div class="od-card">
+      <h3>Support</h3>
+      <label class="cs-l" for="support_wa">WhatsApp number for customer help (with country code)</label>
+      <input class="od-in" id="support_wa" type="tel" placeholder="919876543210">
+      <div class="cs-help">Used for the "Chat with us on WhatsApp" button on the thank-you page.</div>
+    </div>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); }, flashT = null;
+  function flash(msg, kind) { var f = $('flash'); f.textContent = msg; f.className = 'od-flash on ' + (kind || 'ok'); clearTimeout(flashT); flashT = setTimeout(function () { f.className = 'od-flash'; }, kind === 'err' ? 8000 : 3500); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function fail(e) { flash(e && e.message ? e.message : 'Something went wrong.', 'err'); }
+  function warn() {
+    var g = $('gateway').value, e = $('eb_env').value;
+    $('testWarn').hidden = g !== 'test';
+    $('ebTestWarn').hidden = !(g === 'easebuzz' && e === 'test');
+    $('ebLiveWarn').hidden = !(g === 'easebuzz' && e === 'live');
+    var pe = $('pp_env').value;
+    $('ppTestWarn').hidden = !(g === 'phonepe' && pe === 'test');
+    $('ppLiveWarn').hidden = !(g === 'phonepe' && pe === 'live');
+    var ce = $('cf_env').value;
+    $('cfTestWarn').hidden = !(g === 'cashfree' && ce === 'test');
+    $('cfLiveWarn').hidden = !(g === 'cashfree' && ce === 'live');
+  }
+  function fillCf(c) {
+    $('cf_env').value = c.env; $('cf_id').value = c.app_id; $('cf_secret').value = '';
+    $('cf_secret').placeholder = c.secret_saved ? 'Saved. Leave empty to keep it' : 'Paste the secret key';
+    $('cf_secretHelp').textContent = c.secret_saved ? 'The secret key is saved on the server and is never shown again.' : 'No secret key saved yet.';
+    $('cf_hook').textContent = c.webhook;
+  }
+  function cfBody() { return { cashfree_env: $('cf_env').value, cashfree_app_id: $('cf_id').value, cashfree_secret: $('cf_secret').value }; }
+  function fillPp(p) {
+    $('pp_env').value = p.env; $('pp_id').value = p.client_id; $('pp_ver').value = p.client_version; $('pp_secret').value = '';
+    $('pp_secret').placeholder = p.secret_saved ? 'Saved. Leave empty to keep it' : 'Paste the client secret';
+    $('pp_secretHelp').textContent = p.secret_saved ? 'The client secret is saved on the server and is never shown again.' : 'No client secret saved yet.';
+    $('pp_hook').textContent = p.webhook; $('pp_huser').value = p.hook_user; $('pp_hpass').value = '';
+    $('pp_hpass').placeholder = p.hook_pass_saved ? 'Saved. Leave empty to keep it' : 'Same password as in PhonePe';
+  }
+  function ppBody() { return { phonepe_env: $('pp_env').value, phonepe_client_id: $('pp_id').value, phonepe_client_version: $('pp_ver').value, phonepe_client_secret: $('pp_secret').value, phonepe_hook_user: $('pp_huser').value, phonepe_hook_pass: $('pp_hpass').value }; }
+  function fillEb(e) {
+    $('eb_env').value = e.env; $('eb_key').value = e.key; $('eb_salt').value = '';
+    $('eb_salt').placeholder = e.salt_saved ? 'Saved. Leave empty to keep it' : 'Paste the salt';
+    $('eb_saltHelp').textContent = e.salt_saved ? 'The salt is saved on the server and is never shown again.' : 'No salt saved yet.';
+    $('eb_hook').textContent = e.webhook;
+  }
+  function ebBody() { return { easebuzz_env: $('eb_env').value, easebuzz_key: $('eb_key').value, easebuzz_salt: $('eb_salt').value }; }
+  function fill(r) {
+    var g = $('gateway'); g.innerHTML = '';
+    Object.keys(r.gateways).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = r.gateways[k]; g.appendChild(o); });
+    var sg = $('staff_gateway'); sg.innerHTML = '';
+    Object.keys(r.gateways).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = k === 'none' ? 'Same as customers' : r.gateways[k]; sg.appendChild(o); });
+    var s = r.settings;
+    sg.value = s.staff_gateway || 'none';
+    g.value = s.gateway; $('cod_on').checked = !!s.cod_on; $('cod_pct').value = s.cod_pct; $('cod_fee').value = s.cod_fee;
+    $('otp').value = s.otp || 'off'; $('ship_fee').value = s.ship_fee; $('ship_from').value = s.ship_from; $('direct_modes').checked = !!s.direct_modes;
+    $('cod_block').value = s.cod_block; $('eta_local').value = s.eta_local; $('eta_rest').value = s.eta_rest; $('support_wa').value = s.support_wa;
+    if (r.easebuzz) { fillEb(r.easebuzz); }
+    if (r.phonepe) { fillPp(r.phonepe); }
+    if (r.cashfree) { fillCf(r.cashfree); }
+    warn();
+  }
+  /* Browsers' password managers must not pour a saved login into these boxes (it put Cashfree keys into PhonePe):
+     the key boxes stay read-only until you tap them. */
+  document.querySelectorAll('[data-noauto]').forEach(function (el) {
+    function open() { el.removeAttribute('readonly'); }
+    el.addEventListener('focus', open); el.addEventListener('pointerdown', open);
+  });
+  $('gateway').addEventListener('change', warn);
+  $('eb_env').addEventListener('change', warn);
+  $('pp_env').addEventListener('change', warn);
+  $('cf_env').addEventListener('change', warn);
+  $('cf_test').addEventListener('click', function () {
+    var b = this, res = $('cf_res'); b.disabled = true; res.textContent = 'Checking with Cashfree...'; res.style.color = '';
+    api.post('checkout.save', saveBody()).then(function (r) { fill(r); return api.post('checkout.cashfree_test', {}); })
+      .then(function (t) { res.textContent = (t.ok ? 'OK - ' : 'Failed - ') + t.message; res.style.color = t.ok ? '#0d5c2a' : '#8a1f1f'; }, function (e) { res.textContent = e.message; res.style.color = '#8a1f1f'; })
+      .then(function () { b.disabled = false; });
+  });
+  $('pp_test').addEventListener('click', function () {
+    var b = this, res = $('pp_res'); b.disabled = true; res.textContent = 'Checking with PhonePe...'; res.style.color = '';
+    api.post('checkout.save', saveBody()).then(function (r) { fill(r); return api.post('checkout.phonepe_test', {}); })
+      .then(function (t) { res.textContent = (t.ok ? 'OK - ' : 'Failed - ') + t.message; res.style.color = t.ok ? '#0d5c2a' : '#8a1f1f'; }, function (e) { res.textContent = e.message; res.style.color = '#8a1f1f'; })
+      .then(function () { b.disabled = false; });
+  });
+  $('eb_test').addEventListener('click', function () {
+    var b = this, res = $('eb_res'); b.disabled = true; res.textContent = 'Checking with Easebuzz...';
+    api.post('checkout.save', saveBody()).then(function (r) { fill(r); return api.post('checkout.easebuzz_test', {}); })
+      .then(function (t) { res.textContent = (t.ok ? 'OK - ' : 'Failed - ') + t.message; res.style.color = t.ok ? '#0d5c2a' : '#8a1f1f'; }, function (e) { res.textContent = e.message; res.style.color = '#8a1f1f'; })
+      .then(function () { b.disabled = false; });
+  });
+  $('save').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    api.post('checkout.save', saveBody()).then(function (r) { fill(r); flash('Saved. It is live right away.'); }, fail).then(function () { b.disabled = false; });
+  });
+  function saveBody() {
+    return Object.assign({
+      gateway: $('gateway').value, staff_gateway: $('staff_gateway').value, cod_on: $('cod_on').checked, cod_pct: +$('cod_pct').value, cod_fee: +$('cod_fee').value,
+      cod_block: $('cod_block').value, otp: $('otp').value, ship_fee: +$('ship_fee').value, direct_modes: $('direct_modes').checked, eta_local: +$('eta_local').value, eta_rest: +$('eta_rest').value, support_wa: $('support_wa').value
+    }, ebBody(), ppBody(), cfBody());
+  }
+  api.get('checkout.get').then(fill, fail);
+});
+</script>
+</body>
+</html>

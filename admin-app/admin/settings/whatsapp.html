@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="robots" content="noindex, nofollow">
+<title>WhatsApp order message - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .wa-card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);margin-bottom:16px;padding:16px;max-width:820px}
+  .wa-card h2{font-size:15px;margin-bottom:4px}
+  .wa-card>p{color:var(--text-2);font-size:13px;margin-bottom:12px;line-height:1.5}
+  .wa-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .wa-f label{display:block;font-size:12.5px;font-weight:650;margin-bottom:4px}
+  .wa-f input,.wa-f select{width:100%}
+  .wa-f small{display:block;color:var(--text-3);font-size:12px;margin-top:3px}
+  .wa-tog{display:flex;gap:10px;align-items:center;padding:12px;border-radius:10px;background:var(--surface-2);margin-bottom:14px;cursor:pointer;font-weight:650}
+  .wa-tog input{width:20px;height:20px}
+  .wa-chk{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-top:12px}
+  .wa-prev{background:#E7FFDB;color:#111;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5;max-width:420px;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+  .wa-steps{margin:0;padding-left:20px;font-size:13.5px;line-height:1.7}
+  .wa-steps code{background:var(--surface-2);border-radius:5px;padding:1px 5px;font-size:12.5px}
+  .wa-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .wa-tab{width:100%;border-collapse:collapse;font-size:13px}
+  .wa-tab td,.wa-tab th{padding:8px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .wa-tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:700}
+  .wa-tag.sent{background:var(--ok-bg);color:var(--ok)} .wa-tag.failed{background:var(--bad-bg);color:var(--bad)} .wa-tag.queued,.wa-tag.sending{background:var(--surface-2);color:var(--text-2)}
+  @media (max-width:640px){.wa-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="adm pending" data-nav="settings.whatsapp">
+<main class="adm-main">
+  <div class="adm-head"><h1>WhatsApp order message</h1><button class="adm-btn primary" type="button" id="save">Save</button></div>
+  <div class="adm-flash" id="msg" style="display:none;max-width:820px"></div>
+
+  <div class="wa-card">
+    <label class="wa-tog"><input type="checkbox" id="on"> Send a WhatsApp message when a website order is paid</label>
+    <p>Only orders placed and paid on the website. The message goes a few seconds after the payment, from your WhatsApp number. Replies from customers still arrive where they do today (for example your HRMS).</p>
+    <div class="wa-grid">
+      <div class="wa-f"><label for="phone_id">Phone number ID</label><input class="adm-inp" id="phone_id" inputmode="numeric" autocomplete="off"><small>Meta Developers &gt; your app &gt; WhatsApp &gt; API setup. Digits only (not the mobile number).</small></div>
+      <div class="wa-f"><label for="token">Permanent token</label><input class="adm-inp" id="token" type="password" autocomplete="new-password" placeholder="paste to set or change"><small id="tokinfo">Saved encrypted. It is never shown again.</small></div>
+      <div class="wa-f"><label for="template">Template name</label><input class="adm-inp" id="template" autocomplete="off" placeholder="order_placed"><small>Exactly as in WhatsApp Manager &gt; Message templates (must be Approved).</small></div>
+      <div class="wa-f"><label for="lang">Template language</label><input class="adm-inp" id="lang" autocomplete="off" placeholder="en"><small>The code shown on the template: en, en_US, hi, gu …</small></div>
+    </div>
+    <div class="wa-f" style="margin-top:12px;max-width:520px"><label for="vars">Variables in my template</label>
+      <select class="adm-inp" id="vars">
+        <option value="2">2: {{1}} name, {{2}} order number</option>
+        <option value="3">3: {{1}} name, {{2}} order number, {{3}} amount</option>
+        <option value="4">4: {{1}} name, {{2}} order number, {{3}} amount, {{4}} item names</option>
+      </select><small>Must match the approved template exactly, or Meta refuses the message.</small></div>
+    <details style="margin-top:12px"><summary class="adm-muted" style="cursor:pointer;font-size:13px">Advanced</summary>
+      <div class="wa-f" style="margin-top:8px;max-width:260px"><label for="version">Graph API version</label><input class="adm-inp" id="version" placeholder="v23.0"><small>Change only if Meta says this version is too old.</small></div>
+      <label class="wa-chk"><input type="checkbox" id="token_clear"> Remove the saved token</label>
+    </details>
+  </div>
+
+  <div class="wa-card">
+    <h2>The message your customer gets</h2>
+    <p>Create this template once in WhatsApp Manager &gt; Message templates &gt; Create: category <b>Utility</b>, then wait for <b>Approved</b>.</p>
+    <div class="wa-prev" id="prev"></div>
+    <ol class="wa-steps" style="margin-top:12px">
+      <li><code>{{1}}</code> = customer first name</li>
+      <li><code>{{2}}</code> = order number</li>
+      <li id="v3"><code>{{3}}</code> = amount (only the number, like 1,999: put ₹ in the template text)</li>
+      <li id="v4"><code>{{4}}</code> = item names</li>
+    </ol>
+  </div>
+
+  <div class="wa-card">
+    <h2>Send a test</h2>
+    <p>Sends the template with sample values to your own WhatsApp, to check everything before switching on.</p>
+    <div class="wa-row"><input class="adm-inp" id="tphone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" style="max-width:200px"><button class="adm-btn" type="button" id="test">Send test</button></div>
+  </div>
+
+  <div class="wa-card">
+    <h2>Last messages</h2>
+    <div id="recent"></div>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function msg(t, bad) { var m = $('msg'); m.textContent = t; m.className = 'adm-flash ' + (bad ? 'err' : 'ok'); m.style.display = t ? 'block' : 'none'; if (t) { window.scrollTo(0, 0); } }
+  function preview() {
+    var n = +$('vars').value;
+    $('prev').textContent = 'Hi {{1}}, thank you for shopping with TM Perfume House! 🎉\nYour order {{2}} has been placed successfully.' +
+      (n >= 4 ? '\nItems: {{4}}' : '') + (n >= 3 ? '\nTotal: ₹{{3}}' : '') + '\nWe will send the tracking link as soon as it ships.';
+    $('v3').style.display = n >= 3 ? '' : 'none';
+    $('v4').style.display = n >= 4 ? '' : 'none';
+  }
+  function paint(s) {
+    $('on').checked = !!s.on; $('phone_id').value = s.phone_id || ''; $('template').value = s.template || '';
+    $('lang').value = s.lang || 'en'; $('vars').value = String(s.vars || 3); $('version').value = s.version || 'v23.0';
+    $('token').value = ''; $('token_clear').checked = false;
+    $('tokinfo').textContent = s.token_saved ? 'A token is saved (encrypted). Paste a new one only to change it.' : 'No token saved yet.';
+    preview();
+  }
+  function recent(list) {
+    $('recent').innerHTML = list.length ? '<table class="wa-tab"><thead><tr><th>Order</th><th>Status</th><th>When</th></tr></thead><tbody>' + list.map(function (r) {
+      return '<tr><td>' + esc(r.number) + '</td><td><span class="wa-tag ' + esc(r.status) + '">' + esc(r.status) + '</span>' + (r.error ? '<div class="adm-muted" style="font-size:12px;margin-top:3px">' + esc(r.error) + '</div>' : '') + '</td><td>' + esc(r.at) + '</td></tr>';
+    }).join('') + '</tbody></table>' : '<p class="adm-muted" style="font-size:13px">No messages yet.</p>';
+  }
+  function load() {
+    api.get('whatsapp.get').then(function (r) { paint(r.settings); recent(r.recent); }, function (e) { msg(e.message, true); });
+  }
+  $('vars').addEventListener('change', preview);
+  $('save').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    api.post('whatsapp.save', {
+      on: $('on').checked, phone_id: $('phone_id').value, token: $('token').value, token_clear: $('token_clear').checked,
+      template: $('template').value.trim(), lang: $('lang').value.trim(), vars: +$('vars').value, version: $('version').value
+    }).then(function (r) { b.disabled = false; paint(r.settings); msg(r.settings.on ? 'Saved. Website orders now get the WhatsApp message.' : 'Saved. The message is switched off.'); },
+      function (e) { b.disabled = false; msg(e.message, true); });
+  });
+  $('test').addEventListener('click', function () {
+    var b = this, p = $('tphone').value.replace(/\D/g, '');
+    if (p.length !== 10) { msg('Enter a 10-digit mobile number for the test.', true); return; }
+    b.disabled = true;
+    api.post('whatsapp.test', { phone: p }).then(function () { b.disabled = false; msg('Test sent. Check WhatsApp on ' + p + '.'); },
+      function (e) { b.disabled = false; msg(e.message, true); });
+  });
+  load();
+});
+</script>
+</body>
+</html>

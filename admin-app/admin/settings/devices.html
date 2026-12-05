@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Devices - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="../assets/list-tools.css?v=20261274">
+<style>
+  .dv-card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden;max-width:920px}
+  .dv-card>h2{font-size:15px;padding:14px 16px 4px}
+  .dv-card>p{padding:0 16px 10px;color:var(--text-2);font-size:13px}
+  .dv-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+  .dv-row b{font-weight:650}
+  .dv-row small{display:block;color:var(--text-2);font-size:12.5px;margin-top:2px}
+  .dv-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .dv-wait{background:var(--surface-2)}
+  .dv-tag{display:inline-block;font-size:11.5px;font-weight:650;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+  .dv-tag.me{background:var(--ok-bg);color:var(--ok)}
+  .dv-tag.bl{background:var(--bad-bg);color:var(--bad)}
+  .dv-none{padding:14px 16px;color:var(--text-3);border-top:1px solid var(--line);font-size:13px}
+  .dv-codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 14px;font:600 16px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
+  .dv-codes span{background:var(--surface-2);border-radius:8px;padding:9px 10px;text-align:center}
+  .dv-foot{padding:4px 16px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  @media (max-width:600px){.dv-row{grid-template-columns:1fr}.dv-acts{justify-content:flex-start}}
+</style>
+</head>
+<body class="adm pending" data-nav="settings.devices">
+<main class="adm-main">
+  <div class="adm-head"><h1>Devices</h1></div>
+  <p class="adm-muted" style="margin:-6px 0 14px;max-width:920px">A password alone is not enough: every new phone or laptop must be approved here once. Remove a device when a phone is lost or someone leaves; it is logged out at once.</p>
+  <div class="adm-flash" id="msg" style="display:none;max-width:920px"></div>
+  <div class="dv-card"><h2>Waiting for approval</h2><p>Approve only if you know this person is logging in right now.</p><div id="pending"></div></div>
+  <div class="dv-card"><h2>Trusted devices</h2><p id="idle">These can log in with the password.</p><div id="trusted"></div></div>
+  <div class="dv-card" id="blocked-card" style="display:none"><h2>Blocked</h2><div id="blocked"></div></div>
+  <div class="dv-card"><h2>Your backup codes</h2>
+    <p>For you (owner) when you log in on a new phone and have no other device with you. Each code works once. Print them or write them down and keep them safe, not in this phone.</p>
+    <div class="dv-foot"><span id="codes-left"></span><button class="adm-btn" type="button" id="mk">Make new backup codes</button></div>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script src="../assets/modal.js?v=20261141"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function msg(t, bad) { var m = $('msg'); m.textContent = t; m.className = 'adm-flash ' + (bad ? 'err' : 'ok'); m.style.display = t ? 'block' : 'none'; }
+  function ago(s) {
+    if (!s) { return 'never used'; }
+    var d = new Date(String(s).replace(' ', 'T')), m = Math.round((Date.now() - d) / 60000);
+    if (isNaN(m)) { return esc(s); }
+    if (m < 2) { return 'just now'; }
+    if (m < 60) { return m + ' min ago'; }
+    if (m < 1440) { return Math.round(m / 60) + ' h ago'; }
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function row(d) {
+    var who = '<b>' + esc(d.person) + '</b>' + (d.role === 'owner' ? ' (owner)' : '') + ' · ' + esc(d.label) + (d.mine ? '<span class="dv-tag me">This device</span>' : '');
+    var info = d.status === 'pending' ? 'Asked ' + ago(d.asked) + ' · IP ' + esc(d.ip)
+      : (d.status === 'trusted' ? 'Last used ' + ago(d.lastSeen) + ' · IP ' + esc(d.ip) + (d.decidedBy ? ' · approved by ' + esc(d.decidedBy) : '') : 'Blocked by ' + esc(d.decidedBy) + ' · IP ' + esc(d.ip));
+    var acts = d.status === 'pending' ? '<button class="adm-btn primary sm" data-a="approve" data-id="' + d.id + '">Approve</button><button class="adm-btn danger sm" data-a="block" data-id="' + d.id + '">Block</button>'
+      : (d.status === 'trusted' ? (d.mine ? '' : '<button class="adm-btn danger sm" data-a="remove" data-id="' + d.id + '">Remove</button>')
+        : '<button class="adm-btn sm" data-a="approve" data-id="' + d.id + '">Unblock</button><button class="adm-btn sm" data-a="remove" data-id="' + d.id + '">Delete</button>');
+    return '<div class="dv-row' + (d.status === 'pending' ? ' dv-wait' : '') + '"><div>' + who + '<small>' + info + '</small></div><div class="dv-acts">' + acts + '</div></div>';
+  }
+  function load() {
+    api.get('devices.list').then(function (r) {
+      if (!r.on) { msg('Device approval is switched off in config.php (admin.trusted_devices).', true); }
+      var by = { pending: [], trusted: [], blocked: [] };
+      r.devices.forEach(function (d) { by[d.status].push(d); });
+      $('pending').innerHTML = by.pending.length ? by.pending.map(row).join('') : '<div class="dv-none">Nobody is waiting.</div>';
+      $('trusted').innerHTML = by.trusted.length ? by.trusted.map(row).join('') : '<div class="dv-none">None yet.</div>';
+      $('blocked').innerHTML = by.blocked.map(row).join('');
+      $('blocked-card').style.display = by.blocked.length ? '' : 'none';
+      $('idle').textContent = 'These can log in with the password. A device not used for ' + r.idleDays + ' days needs approval again.';
+      $('codes-left').innerHTML = r.codesLeft ? '<b>' + r.codesLeft + '</b> unused codes.' : '<b style="color:var(--bad)">You have no backup codes yet.</b>';
+    }, function (e) { msg(e.message, true); });
+  }
+  document.querySelector('main').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-a]');
+    if (!b) { return; }
+    var a = b.getAttribute('data-a');
+    if (a === 'remove' && !window.confirm('Remove this device? It is logged out now and needs approval again next time.')) { return; }
+    if (a === 'block' && !window.confirm('Block this device? It cannot log in until you unblock it.')) { return; }
+    b.disabled = true;
+    api.post('devices.' + a, { id: Number(b.getAttribute('data-id')) }).then(function () {
+      msg(a === 'approve' ? 'Approved. Their login opens in a few seconds.' : (a === 'block' ? 'Blocked.' : 'Removed.'));
+      load();
+    }, function (er) { b.disabled = false; msg(er.message, true); });
+  });
+  $('mk').addEventListener('click', function () {
+    if (!window.confirm('Make 10 new backup codes? Your old codes stop working.')) { return; }
+    var b = this; b.disabled = true;
+    api.post('devices.codes', { at: Date.now() }).then(function (r) {
+      b.disabled = false; load();
+      var m = tmModal('Your backup codes', '<p>Write these down or print them now. They are shown only this once. Each works one time.</p><div class="dv-codes">' +
+        r.codes.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>');
+      m.foot.innerHTML = '<button type="button" class="adm-btn" id="pr">Print</button><button type="button" class="adm-btn primary" data-close>I saved them</button>';
+      m.foot.querySelector('#pr').addEventListener('click', function () { window.print(); });
+    }, function (e) { b.disabled = false; msg(e.message, true); });
+  });
+  load();
+  setInterval(function () { if (!document.hidden && !document.querySelector('.tm-modal')) { load(); } }, 15000);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Team &amp; access - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  /* the office (owner, 28 Nov 2026): the owner's desk on top, under it one room per team with a seat for each person */
+  .of-wrap{max-width:1100px}
+  .of-owner{display:flex;flex-direction:column;align-items:center;margin:0 auto 4px}
+  .of-desk{position:relative;display:flex;align-items:center;gap:14px;padding:14px 22px 14px 16px;border-radius:18px;background:linear-gradient(135deg,#FFF4EA,#FFE1C7);border:1px solid #FFCFA8;box-shadow:0 8px 22px rgba(255,122,47,.14);cursor:pointer;font:inherit;color:inherit;text-align:left;transition:transform .18s,box-shadow .18s}
+  [data-theme=dark] .of-desk{background:linear-gradient(135deg,#2a1d14,#3a2414);border-color:#4a2e1a}
+  .of-desk:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(255,122,47,.2)}
+  .of-desk .of-av{width:54px;height:54px;font-size:22px;background:linear-gradient(135deg,#FF7A2F,#C94C0A)}
+  .of-desk .of-crown{position:absolute;left:30px;top:-12px;font-size:20px;animation:ofBob 2.6s ease-in-out infinite}
+  .of-desk b{display:block;font-size:16px}.of-desk small{display:block;color:var(--text-2);font-size:12.5px}
+  .of-tag{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;background:#FF7A2F;color:#fff}
+  .of-line{width:2px;height:26px;background:repeating-linear-gradient(#FFB98F 0 5px,transparent 5px 9px)}
+  .of-rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;position:relative}
+  .of-room{--rc:#E8742F;border-radius:18px;background:var(--surface);border:1px solid var(--line);overflow:hidden;box-shadow:var(--shadow);animation:ofIn .45s cubic-bezier(.2,.8,.2,1) both}
+  .of-room:nth-child(2){animation-delay:.06s}.of-room:nth-child(3){animation-delay:.12s}.of-room:nth-child(4){animation-delay:.18s}.of-room:nth-child(n+5){animation-delay:.24s}
+  .of-rh{display:flex;align-items:center;gap:10px;padding:12px 16px;background:color-mix(in srgb,var(--rc) 12%,var(--surface));border-bottom:1px solid color-mix(in srgb,var(--rc) 25%,var(--line))}
+  .of-rh .of-ri{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:var(--surface)}
+  .of-rh b{font-size:14.5px}.of-rh small{display:block;font-size:11.5px;color:var(--text-2)}
+  .of-rh .of-n{margin-left:auto;font-size:12px;font-weight:700;color:var(--rc);background:var(--surface);padding:3px 10px;border-radius:99px}
+  .of-floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;padding:16px;background-image:radial-gradient(color-mix(in srgb,var(--rc) 14%,transparent) 1px,transparent 1.5px);background-size:14px 14px}
+  .of-seat{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px 9px;border-radius:14px;border:1.5px solid transparent;background:var(--surface);cursor:pointer;font:inherit;color:inherit;text-align:center;transition:transform .18s,border-color .18s,box-shadow .18s;min-width:0}
+  .of-seat:hover,.of-seat:focus-visible{transform:translateY(-3px);border-color:color-mix(in srgb,var(--rc) 45%,var(--line));box-shadow:0 8px 18px color-mix(in srgb,var(--rc) 18%,transparent);outline:0}
+  .of-seat.on{border-color:var(--rc);box-shadow:0 0 0 3px color-mix(in srgb,var(--rc) 18%,transparent)}
+  .of-chair{position:relative;width:58px;height:58px}
+  .of-chair:before{content:"";position:absolute;left:8px;right:8px;top:14px;height:30px;border-radius:12px 12px 6px 6px;background:color-mix(in srgb,var(--rc) 22%,var(--surface-2))}
+  .of-chair:after{content:"";position:absolute;left:4px;right:4px;bottom:4px;height:12px;border-radius:7px;background:color-mix(in srgb,var(--rc) 35%,var(--surface-2))}
+  .of-av{position:relative;z-index:1;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;background:var(--rc);box-shadow:0 3px 8px rgba(0,0,0,.15)}
+  .of-chair .of-av{position:absolute;left:9px;top:2px;animation:ofBreathe 3.2s ease-in-out infinite}
+  .of-seat:nth-child(2n) .of-chair .of-av{animation-delay:.7s}.of-seat:nth-child(3n) .of-chair .of-av{animation-delay:1.4s}
+  .of-seat .nm{max-width:100%;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .of-seat .st{font-size:10.5px;color:var(--text-2)}
+  .of-seat .dot{position:absolute;right:20px;top:10px;z-index:2;width:11px;height:11px;border-radius:50%;background:#1fb855;border:2px solid var(--surface)}
+  .of-seat.off .of-av{background:#b5b5b5;animation:none;opacity:.7}.of-seat.off .dot{background:#b5b5b5}.of-seat.off .nm{color:var(--text-3)}
+  .of-seat.lk .dot{background:#d92d20}
+  .of-seat.empty{border:1.5px dashed color-mix(in srgb,var(--rc) 40%,var(--line));background:transparent}
+  .of-seat.empty .of-plus{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--rc);background:color-mix(in srgb,var(--rc) 10%,var(--surface));margin:9px 0 6px}
+  .of-seat.empty .nm{color:var(--rc)}
+  /* the person's access: a panel that slides in from the right (full screen on phones) */
+  .tm-shade{position:fixed;inset:0;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:1000}
+  .tm-dwrap{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1001}
+  .tm-drawer{position:absolute;top:0;right:0;bottom:0;width:min(640px,100%);pointer-events:auto;background:var(--bg,var(--surface-2));z-index:61;overflow:auto;transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:14px 16px 24px;box-shadow:-10px 0 30px rgba(0,0,0,.12)}
+  body.tm-edit .tm-shade{opacity:1;pointer-events:auto}
+  body.tm-edit .tm-drawer{transform:none}
+  .tm-dh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .tm-dh b{font-size:15px}
+  @keyframes ofIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes ofBreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @keyframes ofBob{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-3px) rotate(8deg)}}
+  @media (max-width:760px){.of-rooms{grid-template-columns:minmax(0,1fr)}.of-floor{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));padding:12px}}
+  @media (prefers-reduced-motion:reduce){.of-room,.of-av,.of-crown{animation:none!important}.tm-drawer{transition:none}}
+  .tm-person{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid transparent;border-radius:10px;padding:10px;background:none;font:inherit;color:inherit;cursor:pointer}
+  .tm-person:hover{background:var(--surface-2)}
+  .tm-person.on{background:var(--surface-2);border-color:var(--line-2)}
+  .tm-person.off .tm-av{background:#9a9a9a}
+  .tm-person.off .nm{color:var(--text-3)}
+  .tm-av{width:36px;height:36px;border-radius:50%;background:var(--brand-btn);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+  .tm-person .nm{display:block;font-weight:600;font-size:13.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tm-person small{display:block;color:var(--text-2);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tm-person .txt{min-width:0;flex:1}
+  .tm-chip{font-size:11px;font-weight:650;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,#e0ecff var(--tint),var(--surface));color:color-mix(in srgb,#1e3a8a var(--tx),#fff);white-space:nowrap}
+  .tm-chip.owner{background:color-mix(in srgb,#d3f5e2 var(--tint),var(--surface));color:color-mix(in srgb,#0d5c3d var(--tx),#fff)}
+  .tm-chip.content{background:color-mix(in srgb,#ffe7a8 var(--tint),var(--surface));color:color-mix(in srgb,#5e4200 var(--tx),#fff)}
+  .tm-chip.custom{background:color-mix(in srgb,#ece3fb var(--tint),var(--surface));color:color-mix(in srgb,#4a2a8a var(--tx),#fff)}
+  .tm-chip.off{background:var(--surface-3);color:var(--text-2)}
+  .tm-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 14px}
+  .tm-pre{border:1.5px solid var(--line-2);border-radius:10px;padding:10px 12px;background:var(--surface);text-align:left;font:inherit;cursor:pointer;color:inherit}
+  .tm-pre b{display:block;font-size:13.5px}
+  .tm-pre span{display:block;font-size:12px;color:var(--text-2);margin-top:2px;line-height:1.3}
+  .tm-pre.on{border-color:var(--brand-btn);box-shadow:0 0 0 1px var(--brand-btn) inset}
+  .tm-pre:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .tm-area{border-top:1px solid var(--line);padding:11px 0}
+  .tm-area:first-child{border-top:0}
+  .tm-area>b{display:block;font-size:13.5px;margin-bottom:8px}
+  .tm-acts{display:flex;flex-wrap:wrap;gap:8px}
+  .tm-t{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line-2);border-radius:999px;padding:6px 12px 6px 8px;font-size:13px;cursor:pointer;background:var(--surface);user-select:none;min-height:36px}
+  .tm-t input{position:absolute;opacity:0;pointer-events:none}
+  .tm-t i{width:30px;height:18px;border-radius:12px;background:#cfcfcf;position:relative;flex:none;transition:background .15s}
+  .tm-t i:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--surface);transition:transform .15s}
+  .tm-t.on{border-color:#1fb855;background:var(--surface-2)}
+  .tm-t.on i{background:#1fb855}
+  .tm-t.on i:after{transform:translateX(12px)}
+  .tm-t.lock{cursor:default}
+  .tm-t.lock:not(.on){opacity:.55}
+  .tm-t:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+  .tm-only{color:var(--text-2);font-size:13px;padding:11px 0;border-top:1px solid var(--line)}
+  .tm-note{background:color-mix(in srgb,#e0ecff var(--tint),var(--surface));color:color-mix(in srgb,#1e3a8a var(--tx),#fff);border-radius:8px;padding:9px 11px;font-size:12.5px;margin-top:12px;line-height:1.4}
+  .tm-pw{display:flex;gap:8px}
+  .tm-pw .adm-inp{flex:1;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .tm-acts-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+  .tm-status{font-size:12.5px;font-weight:600}
+  .tm-status.on{color:color-mix(in srgb,#0d5c3d var(--tx),#fff)}.tm-status.off{color:color-mix(in srgb,#8a1f1f var(--tx),#fff)}
+
+  .tm-empty{padding:34px 12px;text-align:center;color:var(--text-2)}
+  @media (max-width:900px){
+    .tm-presets{grid-template-columns:1fr}
+    .tm-pre{display:flex;gap:10px;align-items:baseline}.tm-pre span{margin:0}
+    .tm-save{position:sticky;bottom:-24px;background:var(--surface);margin:16px -18px -16px;padding:12px 18px;border-top:1px solid var(--line);border-radius:0 0 12px 12px}
+  }
+</style>
+</head>
+<body class="adm pending" data-nav="settings.team">
+<main class="adm-main">
+  <div class="adm-head">
+    <h1>Team &amp; access</h1><span class="adm-sp"></span>
+    <button class="adm-btn primary" id="add" type="button">+ Add person</button>
+  </div>
+  <div class="adm-flash error" id="err" style="display:none" role="alert"></div>
+  <div class="adm-flash success" id="ok" style="display:none" role="status"></div>
+
+  <p class="adm-muted" style="margin:-6px 0 16px">Your office: you on top, each team in its own room. Tap a person to see and change what they can do.</p>
+  <div class="of-wrap" id="list"><div class="adm-muted" style="padding:12px">Loading...</div></div>
+  <div class="tm-shade" id="shade"></div>
+  <div class="tm-dwrap"><aside class="tm-drawer" id="drawer" aria-label="Access of this person">
+    <div class="tm-dh"><button class="adm-btn sm" id="back" type="button">&larr; Back to the office</button></div>
+    <div class="adm-flash error" id="err2" style="display:none" role="alert"></div>
+    <div class="adm-flash success" id="ok2" style="display:none" role="status"></div>
+    <div id="edit"></div>
+  </aside></div>
+</main>
+
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script>
+document.addEventListener('tm:ready', function (ev) {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  // the panel and its shade live on <body>: inside the page area they would sit under the top bar and the phone menu
+  document.body.appendChild($('shade')); document.body.appendChild(document.querySelector('.tm-dwrap'));
+  var D = null;          // everything from team.list
+  var cur = null;        // the person being edited (or {id:0} for a new one)
+  var draft = null;      // the form values
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var flashT = null;
+  function flash(msg, type) {
+    var ok = type !== 'err';
+    var inDrawer = document.body.classList.contains('tm-edit');
+    var el = inDrawer ? (ok ? $('ok2') : $('err2')) : (ok ? $('ok') : $('err'));
+    ['err', 'err2', 'ok', 'ok2'].forEach(function (k) { $(k).style.display = 'none'; });
+    el.textContent = msg; el.style.display = 'block';
+    if (inDrawer) { $('drawer').scrollTop = 0; }
+    clearTimeout(flashT); if (ok) { flashT = setTimeout(function () { $('ok').style.display = 'none'; $('ok2').style.display = 'none'; }, 3500); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function clearFlash() { ['err', 'err2', 'ok', 'ok2'].forEach(function (k) { $(k).style.display = 'none'; }); }
+
+  function presetLabel(p) { var x = D.presets.filter(function (q) { return q.key === p.preset; })[0]; return p.owner ? 'Owner' : (x ? x.label : 'Custom'); }
+  function presetClass(p) { return p.owner ? 'owner' : (p.preset === 'sales' ? '' : p.preset); }
+  function presetPerms(key) { var x = D.presets.filter(function (q) { return q.key === key; })[0]; return x ? x.permissions : []; }
+
+  /* ---------- the office: owner desk on top, one room per team, a seat for each person ---------- */
+  var ROOMS = { admin: ['🛡️', '#B45309', 'Managers with full access'], sales: ['💬', '#E8742F', 'Take orders and talk to customers'],
+    seo: ['🔎', '#1F6FEB', 'Google, titles and descriptions'], content: ['🖼️', '#7B3FE4', 'Products, photos and texts'], custom: ['🧩', '#0E7490', 'Their own mix of access'] };
+  function initial(n) { return esc((n || '?').trim().charAt(0).toUpperCase() || '?'); }
+  function paintList() {
+    var box = $('list'), owners = D.people.filter(function (p) { return p.owner; }), h = '';
+    owners.forEach(function (p) {
+      h += '<div class="of-owner"><button type="button" class="of-desk" data-id="' + p.id + '"><span class="of-crown" aria-hidden="true">👑</span><span class="of-av">' + initial(p.name) + '</span>' +
+        '<span><b>' + esc(p.name) + (p.you ? ' (you)' : '') + '</b><small>' + esc(p.email) + '</small><span class="of-tag">Owner · everything</span></span></button><span class="of-line" aria-hidden="true"></span></div>';
+    });
+    h += '<div class="of-rooms">';
+    // the rooms in the owner's order: sales first, then SEO, content, managers, custom
+    var ORDER = ['sales', 'seo', 'content', 'admin', 'custom'];
+    D.presets.slice().sort(function (x, y) { return (ORDER.indexOf(x.key) + 99) % 99 - (ORDER.indexOf(y.key) + 99) % 99; }).forEach(function (pr) {
+      if (pr.key === 'owner') { return; }
+      var R = ROOMS[pr.key] || ['👥', '#0E7490', ''];
+      var ppl = D.people.filter(function (p) { return !p.owner && (p.preset || 'custom') === pr.key; });
+      var on = ppl.filter(function (p) { return p.active; }).length;
+      h += '<section class="of-room" style="--rc:' + R[1] + '"><div class="of-rh"><span class="of-ri" aria-hidden="true">' + R[0] + '</span><span><b>' + esc(pr.label) + '</b><small>' + esc(R[2]) + '</small></span>' +
+        '<span class="of-n">' + on + (ppl.length > on ? ' / ' + ppl.length : '') + ' ' + (ppl.length === 1 ? 'person' : 'people') + '</span></div><div class="of-floor">';
+      ppl.forEach(function (p) {
+        h += '<button type="button" class="of-seat' + (cur && cur.id === p.id ? ' on' : '') + (p.active ? '' : ' off') + (p.locked ? ' lk' : '') + '" data-id="' + p.id + '" aria-label="' + esc(p.name) + '">' +
+          '<span class="dot" aria-hidden="true"></span><span class="of-chair" aria-hidden="true"><span class="of-av">' + initial(p.name) + '</span></span>' +
+          '<span class="nm">' + esc(p.name) + (p.you ? ' (you)' : '') + '</span><span class="st">' + (p.locked ? 'Login blocked' : (p.active ? 'Active' : 'Switched off')) + '</span></button>';
+      });
+      h += '<button type="button" class="of-seat empty" data-new="' + esc(pr.key) + '"><span class="of-plus" aria-hidden="true">+</span><span class="nm">Add here</span><span class="st">empty seat</span></button>';
+      h += '</div></section>';
+    });
+    h += '</div>';
+    box.innerHTML = h;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-id]'), function (b) {
+      b.onclick = function () { var id = +b.getAttribute('data-id'); open(D.people.filter(function (p) { return p.id === id; })[0]); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-new]'), function (b) { b.onclick = function () { open({ id: 0 }, b.getAttribute('data-new')); }; });
+  }
+
+  /* ---------- the editor ---------- */
+  function open(p, room) {
+    if (!p) { return; }
+    clearFlash();
+    cur = p;
+    var start = room || 'sales';
+    draft = p.id ? { name: p.name, email: p.email, preset: p.owner ? 'owner' : (p.preset || 'custom'), perms: p.permissions.slice(), password: '' }
+                 : { name: '', email: '', preset: start, perms: presetPerms(start).slice(), password: '' };
+    document.body.classList.add('tm-edit');
+    paintList(); paintEdit();
+    $('drawer').scrollTop = 0;
+  }
+  function close() { document.body.classList.remove('tm-edit'); cur = null; paintList(); paintEdit(); }
+
+  function toggle(area, act, locked) {
+    var key = area + '.' + act, on = draft.perms.indexOf(key) !== -1;
+    var l = document.createElement('label'); l.className = 'tm-t' + (on ? ' on' : '') + (locked ? ' lock' : '');
+    l.innerHTML = '<input type="checkbox"' + (on ? ' checked' : '') + (locked ? ' disabled' : '') + '><i></i>' + esc(D.actions[act]);
+    if (!locked) {
+      l.querySelector('input').onchange = function (e) {
+        var i = draft.perms.indexOf(key);
+        if (e.target.checked && i === -1) { draft.perms.push(key); }
+        if (!e.target.checked && i !== -1) { draft.perms.splice(i, 1); }
+        if (e.target.checked && act !== 'view' && draft.perms.indexOf(area + '.view') === -1) { draft.perms.push(area + '.view'); }          // cannot edit what you cannot see
+        if (!e.target.checked && act === 'view') { draft.perms = draft.perms.filter(function (p) { return p.indexOf(area + '.') !== 0; }); }   // no view = nothing in this area
+        paintEdit(true);
+      };
+    }
+    return l;
+  }
+
+  function genPassword() {
+    var chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789', a = new Uint32Array(14), s = '';
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    for (var i = 0; i < a.length; i++) { s += chars[a[i] % chars.length]; }
+    return s;
+  }
+
+  function paintEdit(keepFocus) {
+    var box = $('edit');
+    if (!cur) { box.innerHTML = '<div class="adm-card tm-empty">Pick a person to see what they can do, or add someone new.</div>'; return; }
+    var isNew = !cur.id, owner = !!cur.owner;
+    var h = '<div class="adm-card">';
+    h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px"><b style="font-size:15px">' + (isNew ? 'New person' : esc(cur.name)) + '</b>';
+    if (!isNew) { h += '<span class="tm-status ' + (cur.active ? 'on' : 'off') + '">' + (cur.active ? '&#9679; Active' : '&#9679; Switched off') + '</span>'; }
+    if (!isNew && cur.locked) { h += ' <span class="tm-status off">&#9679; Login blocked</span>'; }
+    h += '</div>';
+    if (!isNew && cur.last_login) { h += '<div class="adm-muted" style="margin-bottom:6px">Last login ' + esc(cur.last_login) + '</div>'; }
+
+    if (owner) {
+      h += '<div class="tm-note">Owner: can do everything, including store design, checkout and payment settings. The owner account is changed by the owner only.</div></div>';
+      box.innerHTML = h; return;
+    }
+
+    h += '<div class="adm-row2"><div><label class="adm-lab" for="f-name">Name</label><input class="adm-inp" id="f-name" autocomplete="off" value="' + esc(draft.name) + '"></div>' +
+         '<div><label class="adm-lab" for="f-email">Email (used to log in)</label><input class="adm-inp" id="f-email" type="email" autocomplete="off" value="' + esc(draft.email) + '"></div></div>';
+
+    h += '<label class="adm-lab" style="margin-top:16px">Role</label><div class="tm-presets" role="group" aria-label="Role">';
+    D.presets.forEach(function (p) {
+      h += '<button type="button" class="tm-pre' + (draft.preset === p.key ? ' on' : '') + '" data-p="' + p.key + '"><b>' + esc(p.label) + '</b><span>' + esc(p.note) + '</span></button>';
+    });
+    h += '</div><div id="areas"></div>';
+
+    if (isNew) {
+      h += '<label class="adm-lab" for="f-pw">Password (at least 10 characters)</label><div class="tm-pw"><input class="adm-inp" id="f-pw" autocomplete="off" value="' + esc(draft.password) + '"><button class="adm-btn" id="gen" type="button">Generate</button></div>' +
+           '<div class="adm-help">You choose it and tell the person. They can log in right away.</div>';
+    }
+
+    h += '<div class="tm-note" id="note"></div>';
+    h += '<div class="tm-acts-row tm-save"><button class="adm-btn primary" id="save" type="button">' + (isNew ? 'Add person' : 'Save access') + '</button>' +
+         '<button class="adm-btn" id="cancel" type="button">Cancel</button></div>';
+    h += '</div>';
+
+    if (!isNew) {
+      h += '<div class="adm-card"><h3>Account</h3>' +
+           (cur.locked ? '<div class="tm-acts-row" style="margin:0 0 12px"><button class="adm-btn primary" id="unlock" type="button">Unlock login</button></div><div class="adm-help" style="margin:-6px 0 12px">' + esc(cur.name) + ' typed a wrong password too many times. Unlock lets them try again now. The password stays the same.</div>' : '') +
+           '<label class="adm-lab" for="f-newpw" style="margin-top:0">New password for ' + esc(cur.name) + '</label>' +
+           '<div class="tm-pw"><input class="adm-inp" id="f-newpw" autocomplete="off" placeholder="At least 10 characters"><button class="adm-btn" id="gen2" type="button">Generate</button></div>' +
+           '<div class="tm-acts-row"><button class="adm-btn" id="setpw" type="button">Reset password</button>' +
+           (cur.you ? '' : '<button class="adm-btn ' + (cur.active ? 'danger' : '') + '" id="active" type="button" style="margin-left:auto">' + (cur.active ? 'Switch off' : 'Switch on') + '</button>') + '</div>' +
+           '<div class="adm-help">' + (cur.active ? 'Switching off logs the person out at once. Their orders and history stay.' : 'This person cannot log in until you switch them on.') + '</div></div>';
+    }
+
+    var keep = keepFocus ? (document.activeElement && document.activeElement.id) : '';
+    box.innerHTML = h;
+    paintAreas();
+    wire(isNew);
+    if (keep && $(keep)) { $(keep).focus(); }
+  }
+
+  function paintAreas() {
+    var c = $('areas'); if (!c) { return; }
+    var locked = draft.preset !== 'custom';
+    var perms = locked ? presetPerms(draft.preset) : draft.perms;
+    var saved = draft.perms; draft.perms = perms;                 // toggles draw from draft.perms
+    c.innerHTML = '';
+    D.areas.forEach(function (a) {
+      var row = document.createElement('div'); row.className = 'tm-area';
+      row.innerHTML = '<b>' + esc(a.label) + '</b>';
+      var acts = document.createElement('div'); acts.className = 'tm-acts';
+      a.actions.forEach(function (act) { acts.appendChild(toggle(a.key, act, locked)); });
+      row.appendChild(acts); c.appendChild(row);
+    });
+    var only = document.createElement('div'); only.className = 'tm-only';
+    only.textContent = 'Team & access, API keys and Devices: owner only, never shared (whoever has them could give themselves everything).';
+    c.appendChild(only);
+    draft.perms = locked ? saved : perms;
+    var n = $('note');
+    if (n) {
+      var seesOrders = perms.indexOf('orders.view') !== -1, seesProd = perms.indexOf('products.view') !== -1;
+      var parts = []; if (seesOrders) { parts.push('Orders'); } if (seesProd) { parts.push('Products'); } if (perms.indexOf('collections.view') !== -1) { parts.push('Collections'); }
+      n.textContent = parts.length ? (esc2(draft.name) + ' will see only: ' + parts.join(', ') + '. If they open any other page by its link, the server refuses it.') : 'Nothing is switched on yet.';
+    }
+  }
+  function esc2(s) { return (s && s.trim()) || 'This person'; }
+
+  function wire(isNew) {
+    var name = $('f-name'), email = $('f-email');
+    if (name) { name.oninput = function () { draft.name = name.value; paintAreas(); }; }
+    if (email) { email.oninput = function () { draft.email = email.value; }; }
+    Array.prototype.forEach.call(document.querySelectorAll('.tm-pre'), function (b) {
+      b.onclick = function () {
+        if (b.dataset.p === 'custom' && draft.preset !== 'custom') { draft.perms = presetPerms(draft.preset).slice(); }    // start custom from what they have now
+        draft.preset = b.dataset.p; paintEdit();
+      };
+    });
+    if ($('f-pw')) { $('f-pw').oninput = function () { draft.password = $('f-pw').value; }; }
+    if ($('gen')) { $('gen').onclick = function () { draft.password = genPassword(); $('f-pw').value = draft.password; }; }
+    $('cancel') && ($('cancel').onclick = function () { isNew ? close() : open(cur); });
+    $('save') && ($('save').onclick = save);
+    if ($('gen2')) { $('gen2').onclick = function () { $('f-newpw').value = genPassword(); }; }
+    if ($('setpw')) { $('setpw').onclick = resetPw; }
+    if ($('active')) { $('active').onclick = toggleActive; }
+    if ($('unlock')) { $('unlock').onclick = unlockLogin; }
+  }
+
+  /* ---------- actions ---------- */
+  function busy(btn, on, text) { if (!btn) { return; } btn.disabled = on; if (text) { btn.dataset.t = btn.dataset.t || btn.textContent; btn.textContent = on ? text : btn.dataset.t; } }
+  function reload(selectId) {
+    return api.get('team.list').then(function (d) {
+      D = d; var p = d.people.filter(function (x) { return x.id === selectId; })[0];
+      if (p) { cur = p; draft = { name: p.name, email: p.email, preset: p.owner ? 'owner' : (p.preset || 'custom'), perms: p.permissions.slice(), password: '' }; }
+      paintList(); paintEdit();
+    });
+  }
+
+  function save() {
+    clearFlash();
+    var body = { id: cur.id || undefined, name: draft.name, email: draft.email, preset: draft.preset, permissions: draft.preset === 'custom' ? draft.perms : [], password: draft.password };
+    var btn = $('save'); busy(btn, true, 'Saving...');
+    api.post('team.save', body).then(function (r) {
+      return reload(r.id).then(function () { flash(body.id ? 'Access saved.' : 'Person added. Tell them their email and password.', 'ok'); });
+    }, function (e) { busy(btn, false); flash(e.message, 'err'); });
+  }
+  function resetPw() {
+    clearFlash();
+    var pw = $('f-newpw').value;
+    var btn = $('setpw'); busy(btn, true, 'Saving...');
+    api.post('team.reset_password', { id: cur.id, password: pw }).then(function () {
+      busy(btn, false); $('f-newpw').value = ''; flash('Password changed for ' + cur.name + '.', 'ok');
+    }, function (e) { busy(btn, false); flash(e.message, 'err'); });
+  }
+  function unlockLogin() {
+    clearFlash();
+    var btn = $('unlock'); busy(btn, true, 'Unlocking...');
+    api.post('team.unlock', { id: cur.id }).then(function () {
+      return reload(cur.id).then(function () { flash(cur.name + ' can log in again now.', 'ok'); });
+    }, function (e) { busy(btn, false); flash(e.message, 'err'); });
+  }
+  function toggleActive() {
+    clearFlash();
+    var turnOn = !cur.active;
+    if (!turnOn && !window.confirm('Switch off ' + cur.name + '? They will be logged out at once.')) { return; }
+    var btn = $('active'); busy(btn, true);
+    api.post('team.set_active', { id: cur.id, active: turnOn ? 1 : 0 }).then(function () {
+      return reload(cur.id).then(function () { flash(cur.name + (turnOn ? ' is switched on.' : ' is switched off.'), 'ok'); });
+    }, function (e) { busy(btn, false); flash(e.message, 'err'); });
+  }
+
+  $('add').onclick = function () { open({ id: 0 }); };
+  $('back').onclick = close;
+  $('shade').onclick = close;
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('tm-edit')) { close(); } });
+
+  api.get('team.list').then(function (d) {
+    D = d; paintList(); paintEdit();
+  }, function (e) { $('list').innerHTML = ''; flash(e.message, 'err'); });
+});
+</script>
+</body>
+</html>

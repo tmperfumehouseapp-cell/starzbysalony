@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E0E10">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="robots" content="noindex, nofollow">
+<title>Offer login lock - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .ol-card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;max-width:900px}
+  .ol-card h2{font-size:15px;margin:0 0 4px}
+  .ol-card>p{color:var(--text-2);font-size:13px;margin:0 0 12px;line-height:1.5}
+  .ol-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .ol-mode{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:13px;display:flex;gap:8px;align-items:flex-start}
+  .ol-mode b{display:block;font-size:13.5px}.ol-mode span{color:var(--text-2)}
+  .ol-mode.on{border-color:var(--text);background:var(--surface-2)}
+  .ol-mode input{margin-top:3px}
+  .ol-pick{margin-top:12px}
+  .ol-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .ol-chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface-3);border-radius:999px;padding:5px 6px 5px 11px;font-size:12.5px;font-weight:600}
+  .ol-chip button{border:0;background:var(--surface);border-radius:50%;width:20px;height:20px;cursor:pointer;color:var(--text-2)}
+  .ol-res{border:1px solid var(--line);border-radius:12px;margin-top:6px;max-height:240px;overflow:auto}
+  .ol-res button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:9px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--text)}
+  .ol-res button:first-child{border-top:0}.ol-res button:hover{background:var(--hover)}
+  .ol-k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .ol-k div{background:var(--surface-2);border-radius:12px;padding:10px}
+  .ol-k span{font-size:12px;color:var(--text-2)}.ol-k b{display:block;font-size:20px;font-weight:780}
+  .ol-seg{display:inline-flex;background:var(--surface-3);border-radius:10px;padding:2px;margin-left:auto}
+  .ol-seg button{border:0;background:none;font:inherit;font-size:12.5px;font-weight:650;padding:5px 10px;border-radius:8px;color:var(--text-2);cursor:pointer}
+  .ol-seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .ol-days{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+  .ol-days th,.ol-days td{padding:7px 6px;border-top:1px solid var(--line);text-align:right}
+  .ol-days th:first-child,.ol-days td:first-child{text-align:left}
+  .ol-days th{font-size:11.5px;color:var(--text-3);font-weight:650;text-transform:uppercase}
+  .ol-lead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+  .ol-lead small{color:var(--text-2)}.ol-yes{color:var(--ok);font-weight:700}
+  .ol-wa{background:#25D366;color:#fff!important;border-radius:9px;padding:6px 10px;font-weight:700;font-size:12.5px;text-decoration:none!important;align-self:center}
+  @media (max-width:700px){.ol-modes{grid-template-columns:1fr}.ol-k{grid-template-columns:repeat(2,minmax(0,1fr))}.ol-k div:last-child{grid-column:1/-1}.ol-days th:nth-child(4),.ol-days td:nth-child(4){display:none}}
+</style>
+</head>
+<body class="adm pending" data-nav="store.offerlock">
+<main class="adm-main">
+  <div class="adm-head"><h1>Offer login lock</h1><button class="adm-btn primary" type="button" id="save">Save</button></div>
+  <div class="adm-flash" id="msg" style="display:none;max-width:900px"></div>
+
+  <div class="ol-card">
+    <h2>"Login to check" on product pages</h2>
+    <p>The secret 20 ml offer (dark strip under Add to Cart, the green "1 will cost you just ₹…" line and the popup lines) stays locked until the visitor logs in with mobile + OTP. Price, sizes, combo cards and Add to Cart stay open: nobody is blocked from buying. <b id="pcttxt"></b></p>
+    <div class="ol-modes" id="modes">
+      <label class="ol-mode" data-m="off"><input type="radio" name="mode" value="off"><span><b>Off</b><span>The offer shows to everyone, as before.</span></span></label>
+      <label class="ol-mode" data-m="some"><input type="radio" name="mode" value="some"><span><b>Only these products</b><span>Test on one or a few perfumes first.</span></span></label>
+      <label class="ol-mode" data-m="all"><input type="radio" name="mode" value="all"><span><b>All product pages</b><span>Every perfume.</span></span></label>
+    </div>
+    <div class="ol-pick" id="pick" hidden>
+      <label class="adm-muted" for="q" style="font-size:12.5px;font-weight:650">Products with the lock</label>
+      <div class="ol-chips" id="chips"></div>
+      <input class="adm-inp" id="q" placeholder="Search a perfume to add…" autocomplete="off" style="width:100%">
+      <div class="ol-res" id="res" hidden></div>
+    </div>
+    <p class="adm-muted" style="font-size:12.5px;margin:12px 0 0">Each new login sends one OTP SMS (Settings &gt; Customer login). Customers stay logged in for 30 days, and the checkout does not ask for the number again.</p>
+  </div>
+
+  <div class="ol-card">
+    <h2 style="display:flex;align-items:center;gap:8px">Offer logins <span class="ol-seg" id="days"><button type="button" data-d="1">Today</button><button type="button" data-d="7" class="on">7 days</button><button type="button" data-d="30">30 days</button></span></h2>
+    <div class="ol-k" id="kpis"></div>
+    <table class="ol-days"><thead><tr><th>Day</th><th>Saw</th><th>Tapped</th><th>OTP sent</th><th>Verified</th><th>Ordered</th></tr></thead><tbody id="daily"></tbody></table>
+    <h2 style="margin-top:16px">Numbers (verified, agreed to WhatsApp offers)</h2>
+    <div id="leads"></div>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function flash(t, bad) { var f = $('msg'); f.textContent = t; f.className = 'adm-flash ' + (bad ? 'err' : 'ok'); f.style.display = t ? 'block' : 'none'; }
+  var mode = 'off', chosen = [], days = 7, st = null;
+  function paint() {
+    Array.prototype.forEach.call(document.querySelectorAll('.ol-mode'), function (l) { var on = l.getAttribute('data-m') === mode; l.classList.toggle('on', on); l.querySelector('input').checked = on; });
+    $('pick').hidden = mode !== 'some';
+    $('chips').innerHTML = chosen.length ? chosen.map(function (p, i) { return '<span class="ol-chip">' + esc(p.title.replace(/\s*\|.*$/, '')) + '<button type="button" data-rm="' + i + '" aria-label="Remove">×</button></span>'; }).join('') : '<span class="adm-muted" style="font-size:12.5px">No product chosen yet.</span>';
+  }
+  api.get('offerlock.get').then(function (r) {
+    mode = r.settings.mode; chosen = r.chosen;
+    $('pcttxt').textContent = r.pct ? 'The lock says "up to ' + r.pct + '% OFF" (from your 20 ml combo price).' : '';
+    if (!r.sms_ready) { flash('Choose the SMS company first: Settings > Customer login.', true); }
+    paint();
+  }, function (e) { flash(e.message, true); });
+  $('modes').addEventListener('change', function (e) { if (e.target.name === 'mode') { mode = e.target.value; paint(); } });
+  $('chips').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (b) { chosen.splice(+b.getAttribute('data-rm'), 1); paint(); } });
+  $('q').addEventListener('input', function () {
+    var v = this.value.trim(); clearTimeout(st);
+    if (!v) { $('res').hidden = true; return; }
+    st = setTimeout(function () {
+      api.get('offerlock.products', { q: v }).then(function (r) {
+        $('res').hidden = false;
+        $('res').innerHTML = r.products.length ? r.products.map(function (p) { return '<button type="button" data-h="' + esc(p.handle) + '" data-t="' + esc(p.title) + '">' + esc(p.title) + '</button>'; }).join('') : '<div style="padding:10px" class="adm-muted">Nothing found.</div>';
+      });
+    }, 250);
+  });
+  $('res').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-h]'); if (!b) { return; }
+    var h = b.getAttribute('data-h'); if (!chosen.some(function (p) { return p.handle === h; })) { chosen.push({ handle: h, title: b.getAttribute('data-t') }); }
+    $('q').value = ''; $('res').hidden = true; paint();
+  });
+  $('save').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    api.post('offerlock.save', { mode: mode, products: chosen.map(function (p) { return p.handle; }) })
+      .then(function (r) { mode = r.settings.mode; chosen = r.chosen; paint(); flash(mode === 'off' ? 'Saved. The lock is OFF.' : 'Saved. The lock is ON' + (mode === 'some' ? ' for ' + chosen.length + ' product' + (chosen.length === 1 ? '' : 's') : ' for all product pages') + '.'); },
+        function (e) { flash(e.message, true); }).then(function () { b.disabled = false; });
+  });
+  function report() {
+    Array.prototype.forEach.call($('days').children, function (b) { b.classList.toggle('on', +b.getAttribute('data-d') === days); });
+    api.get('offerlock.report', { days: days }).then(function (r) {
+      var t = r.totals;
+      $('kpis').innerHTML = [['Saw the lock', t.saw], ['Tapped', t.tap], ['OTP sent', t.sent], ['Verified', t.verified], ['Ordered', t.ordered]].map(function (k) { return '<div><span>' + k[0] + '</span><b>' + Number(k[1]).toLocaleString('en-IN') + '</b></div>'; }).join('');
+      $('daily').innerHTML = r.daily.slice().reverse().map(function (d) { return '<tr><td>' + esc(new Date(d.day + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) + '</td><td>' + d.saw + '</td><td>' + d.tap + '</td><td>' + d.sent + '</td><td>' + d.verified + '</td><td>' + d.ordered + '</td></tr>'; }).join('');
+      $('leads').innerHTML = r.leads.length ? r.leads.map(function (l) {
+        var when = new Date(l.verified_at.replace(' ', 'T'));
+        return '<div class="ol-lead"><span><b>' + esc(l.name || 'Customer') + '</b> · +91 ' + esc(l.phone) + '<br><small>' + esc((l.product_title || l.product_handle).replace(/\s*\|.*$/, '')) + ' · ' + when.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', ' + when.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + ' · ' + (l.ordered ? '<span class="ol-yes">ordered ' + esc(l.last_order_number) + '</span>' : 'not ordered yet') + '</small></span>' +
+          '<a class="ol-wa" target="_blank" rel="noopener" href="https://wa.me/91' + esc(l.phone) + '">WhatsApp</a></div>';
+      }).join('') : '<div class="adm-muted" style="padding:10px 0">No verified numbers yet for these dates.</div>';
+    }, function (e) { flash(e.message, true); });
+  }
+  $('days').addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) { days = +b.getAttribute('data-d'); report(); } });
+  report();
+});
+</script>
+</body>
+</html>

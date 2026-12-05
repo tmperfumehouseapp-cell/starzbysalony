@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Integrations - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .in-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .in-card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;color:inherit;text-decoration:none!important;transition:border-color .12s,box-shadow .12s}
+  .in-card:hover{border-color:var(--line-2);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .in-top{display:flex;align-items:center;gap:10px}
+  .in-logo{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;font-size:15px}
+  .in-top b{font-size:15px;flex:1}
+  .in-card p{margin:0;color:var(--text-2);font-size:13px;line-height:1.45;flex:1}
+  .in-st{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface-3);color:var(--text-2);align-self:flex-start}
+  .in-st.on{background:color-mix(in srgb,#d3f5e2 var(--tint),var(--surface));color:color-mix(in srgb,#0d5c3d var(--tx),#fff)}
+  .in-go{font-size:13px;font-weight:700;color:var(--link)}
+</style>
+</head>
+<body class="adm pending" data-nav="settings.integrations">
+<main class="adm-main">
+  <div class="adm-head"><h1 style="margin:0">Integrations</h1></div>
+  <div class="adm-flash error" id="err" style="display:none" role="alert"></div>
+  <p class="adm-muted" style="margin:-6px 0 14px">Every outside service your store is connected to. Open one to connect it or change its settings.</p>
+  <div class="in-grid" id="grid"><div class="adm-card adm-muted">Loading…</div></div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var COLORS = { login: '#0f9d58', shiprocket: '#7b3fe4', payments: '#1f6feb', pixel: '#1877f2', ga: '#e37400', shopify: '#5e8e3e', api: '#c94c0a' };
+  var LOGO = { login: 'OTP', shiprocket: 'SR', payments: '₹', pixel: 'f', ga: 'GA', shopify: 'S', api: '{ }' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  // the cards show at once (names and links never change); the state of each one comes from the server (owner, 28 Nov 2026:
+  // the page stayed on "Loading…" when the answer was slow)
+  var BASE = [
+    { key: 'shiprocket', name: 'Shiprocket', href: 'settings/shiprocket.html', about: 'Send orders to Shiprocket, assign couriers, print labels, request pickups, and get tracking back automatically.' },
+    { key: 'login', name: 'Customer login (OTP)', href: 'settings/customer-login.html', about: 'Customers log in with their mobile number and an OTP by SMS, and see their orders and tracking.' },
+    { key: 'payments', name: 'Payment gateways', href: 'orders/checkout-settings.html', about: 'PhonePe, Easebuzz and other gateways used by the checkout and payment links.' },
+    { key: 'pixel', name: 'Meta Pixel', href: 'online-store/pixel.html', about: 'Facebook / Instagram ads tracking and the product catalog.' },
+    { key: 'ga', name: 'Google Analytics', href: 'online-store/google-analytics.html', about: 'Visitors, speed, best products, searches, WhatsApp taps and errors in Google Analytics 4.' },
+    { key: 'shopify', name: 'Shopify import', href: 'import/index.html', about: 'Copy products, collections and metafields from your Shopify store.' },
+    { key: 'api', name: 'API keys', href: 'settings/api-keys.html', about: 'Let other companies (ERP, accounting, marketing tools) read or update your store.' }
+  ];
+  function draw(items, note) {
+    document.getElementById('grid').innerHTML = items.map(function (i) {
+      var known = typeof i.on === 'boolean';
+      return '<a class="in-card" href="' + esc((window.TM_ROOT || '../') + i.href) + '" data-k="' + esc(i.key) + '">' +
+        '<span class="in-top"><span class="in-logo" style="background:' + (COLORS[i.key] || '#555') + '">' + esc(LOGO[i.key] || i.name.charAt(0)) + '</span><b>' + esc(i.name) + '</b></span>' +
+        '<span class="in-st' + (i.on ? ' on' : '') + '">' + esc(known ? i.state : note) + '</span>' +
+        '<p>' + esc(i.about) + '</p><span class="in-go">' + (known ? (i.on ? 'Manage' : 'Set up') : 'Open') + ' →</span></a>';
+    }).join('');
+  }
+  function load() {
+    var f = document.getElementById('err'); f.style.display = 'none';
+    draw(BASE, 'Checking…');
+    api.get('integrations.list').then(function (r) { draw(r.items, ''); }, function (e) {
+      draw(BASE, 'State not loaded');
+      f.innerHTML = ''; f.appendChild(document.createTextNode('Could not load the state of the apps (' + e.message + ') '));
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'adm-btn sm'; b.textContent = 'Try again'; b.onclick = load; f.appendChild(b);
+      f.style.display = 'block';
+    });
+  }
+  load();
+});
+</script>
+</body>
+</html>

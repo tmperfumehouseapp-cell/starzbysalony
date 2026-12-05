@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Order - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="../assets/orders.css?v=20261290">
+</head>
+<body class="adm pending" data-nav="orders.all">
+<main class="adm-main">
+  <div class="od-head"><a class="adm-back" href="index.html" aria-label="Back to orders">&#8592;</a><h1 id="title">Order</h1><span id="pills"></span><span style="flex:1"></span><a class="od-btn" id="draftlink" href="#" hidden>Open draft</a><a class="od-btn" id="invbtn" href="#" hidden>🧾 Invoice</a><a class="od-btn" id="dupbtn" href="#" hidden title="A new order with the same products, customer and address">Duplicate</a><a class="od-btn" href="create.html">Create another</a></div>
+  <div class="od-flash" id="flash" role="alert"></div>
+  <div class="od-flash ok on" id="newbanner" hidden></div>
+  <div class="od-grid">
+    <div class="od-col">
+      <section class="od-card"><h3>Items</h3><div class="od-wrapx"><table class="od-table"><thead><tr><th>Product</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead><tbody id="items"></tbody></table></div>
+        <div class="od-sum" id="sum" style="margin-top:14px;max-width:360px;margin-left:auto"></div></section>
+      <section class="od-card"><h3>Timeline</h3><div id="events"></div></section>
+    </div>
+    <div class="od-col">
+      <section class="od-card" id="linkcard" hidden><h3>Payment link <span id="lstate"></span></h3>
+        <input class="od-in od-mono" id="lurl" readonly aria-label="Payment link">
+        <div class="od-acts"><button class="od-btn primary sm" id="l-copy" type="button">Copy link</button><button class="od-btn wa sm" id="l-wa" type="button">Send on WhatsApp</button></div>
+        <dl class="od-kv" id="linfo" style="margin-top:12px"></dl>
+        <div id="lmanage" class="od-acts" style="align-items:center">
+          <select class="od-in" id="lhours" style="width:auto" aria-label="Open for"><option value="24">24 hours</option><option value="48" selected>2 days</option><option value="72">3 days</option><option value="168">7 days</option></select>
+          <button class="od-btn sm" id="l-extend" type="button">Open again</button>
+          <button class="od-btn sm" id="l-cancel" type="button" style="color:color-mix(in srgb,#b42318 var(--tx),#fff)">Cancel link</button>
+        </div>
+      </section>
+      <section class="od-card" id="statuscard" hidden><h3>Fulfilment</h3>
+        <label class="od-lab" for="st">Status</label>
+        <select class="od-in" id="st"><option value="unfulfilled">Not packed</option><option value="packed">Packed</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option><option value="rto">Returned (RTO)</option><option value="cancelled">Cancelled</option></select>
+        <div id="shipf" style="margin-top:10px" hidden>
+          <label class="od-lab" for="st-courier">Courier</label><input class="od-in" id="st-courier" maxlength="100" autocomplete="off" placeholder="e.g. Delhivery">
+          <label class="od-lab" for="st-awb" style="margin-top:8px">AWB (tracking number)</label><input class="od-in od-mono" id="st-awb" maxlength="100" autocomplete="off">
+          <label class="od-lab" for="st-track" style="margin-top:8px">Tracking link (optional)</label><input class="od-in" id="st-track" maxlength="1000" autocomplete="off" inputmode="url" placeholder="https://">
+        </div>
+        <div class="od-acts"><button class="od-btn primary sm" id="st-save" type="button">Update status</button><button class="od-btn sm" id="st-del" type="button" style="color:color-mix(in srgb,#b42318 var(--tx),#fff);margin-left:auto" hidden>Delete order</button></div>
+        <div class="od-help" id="st-help" hidden>Only an order with no money paid can be deleted. For a paid order choose Cancelled, so the record stays.</div>
+      </section>
+      <section class="od-card" id="wacard"><h3>WhatsApp</h3>
+        <div class="od-help" id="wafrom" style="margin:0 0 10px"></div>
+        <button class="od-btn wa full" id="btn-wa" type="button">Send order on WhatsApp</button>
+        <div class="od-help" id="wahelp">Opens WhatsApp Web with the message ready to send.</div></section>
+      <section class="od-card"><h3>Customer</h3><dl class="od-kv" id="cust"></dl></section>
+      <section class="od-card"><h3>Shipping address</h3><div id="addr"></div></section>
+      <section class="od-card"><h3>Order</h3><dl class="od-kv" id="info"></dl></section>
+    </div>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/shiprocket-order.js?v=20261116"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script>
+document.addEventListener('tm:ready', function (ev) {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var ME = (ev.detail && ev.detail.user) || null;                     // null = design preview on your computer
+  function can(p) { return !ME || ME.role === 'owner' || (ME.permissions || []).indexOf(p) !== -1; }
+  var qs = new URLSearchParams(location.search), id = +qs.get('id') || 0, WA = null;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function rs(n) { n = Number(n) || 0; return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: (n % 1 ? 2 : 0), maximumFractionDigits: 2 }); }
+  function when(s) { var d = new Date(String(s).replace(' ', 'T')); return isNaN(d) ? s : d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  function kv(pairs) { return pairs.filter(function (p) { return p[1]; }).map(function (p) { return '<dt>' + esc(p[0]) + '</dt><dd>' + p[1] + '</dd>'; }).join(''); }
+  var MODE = { cod: 'Cash on delivery', paid: 'Paid (UPI / Bank)', later: 'Pay later', prepaid: 'Prepaid', emi: 'EMI', link: 'Payment link' };
+  var LINK = null;
+  function flashErr(m) { var f = $('flash'); f.textContent = m; f.className = 'od-flash on err'; }
+  function payPill(o, l) {
+    if (l) {
+      if (l.state === 'paid') { return o.payment_status === 'paid' ? ['Paid', 'green'] : ['Advance paid', 'green']; }
+      if (l.state === 'expired') { return ['Link expired', 'red']; }
+      if (l.state === 'cancelled') { return ['Link cancelled', 'gray']; }
+      return [l.sent ? 'Link sent' : 'Awaiting payment', ''];
+    }
+    return o.payment_status === 'paid' ? ['Paid', 'green'] : (o.pay_mode === 'cod' ? ['COD', ''] : ['Unpaid', '']);
+  }
+  function paintLink(o) {
+    var l = LINK; $('linkcard').hidden = !l;
+    if (!l) { return; }
+    var pp = payPill(o, l);
+    $('lstate').innerHTML = '<span class="od-pill ' + pp[1] + '">' + esc(pp[0]) + '</span>';
+    $('lurl').value = l.url;
+    $('linfo').innerHTML = kv([['Customer pays', rs(l.amount) + (l.later > 0 ? ' <span class="adm-muted">(balance ' + rs(l.later) + ' on delivery)</span>' : '')], [l.state === 'paid' ? 'Paid on' : 'Works till', esc(l.state === 'paid' ? l.paid_at : l.expires)], ['Opened by customer', l.views ? l.views + ' time' + (l.views === 1 ? '' : 's') + (l.last_viewed ? ', last ' + esc(l.last_viewed) : '') : 'Not opened yet'], ['Sent on WhatsApp', esc(l.sent || 'Not yet')]]);
+    var paid = l.state === 'paid';
+    $('lmanage').hidden = paid; $('l-wa').hidden = paid; $('l-copy').hidden = false;
+    $('l-extend').textContent = l.state === 'active' ? 'Extend' : 'Open again';
+    $('l-cancel').hidden = l.state === 'cancelled';
+    // the WhatsApp card sends the payment link while it is unpaid, the order confirmation after
+    if (!paid) { WA = l.whatsapp; $('wacard').hidden = true; } else { $('wacard').hidden = false; }
+  }
+  function linkCall(name, extra, btn) {
+    btn.disabled = true;
+    var body = Object.assign({ id: id }, extra || {});
+    api.post(name, body).then(function (l) { LINK = l; paintLink(window.__o); load(); }, function (e) { flashErr(e.message); }).then(function () { btn.disabled = false; });
+  }
+  $('l-copy').addEventListener('click', function () {
+    var b = this, i = $('lurl');
+    var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy link'; }, 1600); };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(LINK.url).then(done, function () { i.select(); }); } else { i.focus(); i.select(); try { document.execCommand('copy'); done(); } catch (e) {} }
+  });
+  $('l-wa').addEventListener('click', function () {
+    if (!LINK.whatsapp.phone) { flashErr('This order has no valid mobile number.'); return; }
+    window.open('https://wa.me/' + LINK.whatsapp.phone + '?text=' + encodeURIComponent(LINK.whatsapp.text), '_blank');
+    api.post('orders.link_sent', { id: id }).then(function (l) { LINK = l; paintLink(window.__o); }, function () {});
+  });
+  $('l-extend').addEventListener('click', function () { linkCall('orders.link_extend', { hours: +$('lhours').value }, this); });
+  $('l-cancel').addEventListener('click', function () { if (confirm('Cancel this payment link? The customer will no longer be able to pay on it.')) { linkCall('orders.link_cancel', {}, this); } });
+
+  $('btn-wa').addEventListener('click', function () {
+    if (!WA || !WA.phone) { var f = $('flash'); f.textContent = 'This order has no valid mobile number, so WhatsApp cannot be opened.'; f.className = 'od-flash on err'; return; }
+    window.open('https://web.whatsapp.com/send?phone=' + WA.phone + '&text=' + encodeURIComponent(WA.text), 'tmwa');
+  });
+
+  // fulfilment: status, courier / AWB, cancel, delete
+  function shipFields() { $('shipf').hidden = ['shipped', 'delivered', 'rto'].indexOf($('st').value) === -1; }
+  $('st').addEventListener('change', shipFields);
+  $('st-save').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    var s = $('st').value;
+    if (s === 'cancelled' && !confirm('Cancel this order? If a payment link is open it will be closed.')) { b.disabled = false; return; }
+    api.post('orders.status', { id: id, status: s, courier: $('st-courier').value, awb: $('st-awb').value, tracking_url: $('st-track').value })
+      .then(function () { $('flash').className = 'od-flash'; return load(); }, function (e) { flashErr(e.message); })
+      .then(function () { b.disabled = false; });
+  });
+  $('st-del').addEventListener('click', function () {
+    if (!confirm('Delete this order for good? This cannot be undone.')) { return; }
+    var b = this; b.disabled = true;
+    api.post('orders.delete', { id: id }).then(function () { location.replace('index.html'); }, function (e) { flashErr(e.message); b.disabled = false; });
+  });
+
+  if (!id) { $('flash').textContent = 'No order selected.'; $('flash').className = 'od-flash on err'; return; }
+  document.addEventListener('tm:order-changed', function () { load(); });   // the Shiprocket box changed something
+  // "Change size" (owner, 3 Dec 2026): the same perfume in another size; price and total stay the same
+  function sizePick(i, ok) {
+    if (!ok || !i.sizes || i.sizes.length < 2) { return ''; }
+    var cur = i.sizes.filter(function (s) { return s.variant_id === i.variant_id; })[0];
+    var curSize = cur ? cur.size : ((i.variant || '').split(' / ')[0] || '');
+    return '<label class="od-sizepick">Size <select data-item="' + i.id + '" aria-label="Change the size of ' + esc(i.title) + '">' +
+      i.sizes.map(function (s) { var on = s.size.replace(/\s+/g, '').toLowerCase() === curSize.replace(/\s+/g, '').toLowerCase(); return '<option value="' + s.variant_id + '"' + (on ? ' selected' : '') + '>' + esc(s.size) + '</option>'; }).join('') +
+      '</select></label>';
+  }
+  document.addEventListener('change', function (e) {
+    var sel = e.target.closest && e.target.closest('select[data-item]');
+    if (!sel) { return; }
+    var txt = sel.options[sel.selectedIndex].text;
+    if (!window.confirm('Change this line to ' + txt + '? The price and the order total stay the same.')) { load(); return; }
+    sel.disabled = true;
+    api.post('orders.change_size', { id: id, item: +sel.getAttribute('data-item'), variant_id: +sel.value }).then(function () {
+      $('flash').textContent = 'Size changed to ' + txt + '.'; $('flash').className = 'od-flash on'; load();
+    }, function (er) { $('flash').textContent = er.message; $('flash').className = 'od-flash on err'; load(); });
+  });
+  function load() { return api.get('orders.get', { id: id }).then(function (g) {
+    var o = g.order; WA = g.whatsapp; LINK = g.link; window.__o = o;
+    document.title = o.number + ' - TM Admin';
+    $('title').textContent = o.number;
+    if (!o.is_draft) { $('invbtn').hidden = false; $('invbtn').href = 'invoice.html?id=' + o.id; }
+    if (!o.is_draft && can('orders.create')) { $('dupbtn').hidden = false; $('dupbtn').href = 'create.html?copy=' + o.id; }
+    if (o.is_draft) { $('draftlink').hidden = false; $('draftlink').href = 'create.html?draft=' + o.id; $('pills').innerHTML = '<span class="od-pill">Draft</span>'; $('btn-wa').disabled = true; $('wahelp').textContent = 'Create the order first.'; }
+    else { var pp = payPill(o, LINK); $('pills').innerHTML = '<span class="od-pill ' + pp[1] + '">' + esc(pp[0]) + '</span> <span class="od-pill gray">' + esc(o.fulfillment) + '</span>' +
+      // RTO re-ship (owner, 3 Dec 2026): which returned order this one sends again
+      (o.rto_of ? ' <a class="od-pill" style="text-decoration:none" href="' + (o.rto_of_id ? 'view.html?id=' + o.rto_of_id : 'rto.html') + '">RTO re-ship of ' + esc(o.rto_of) + '</a>' : '') +
+      (o.fulfillment === 'rto' && can('orders.create') ? ' <a class="od-btn" href="rto.html?q=' + encodeURIComponent(o.number) + '">Re-ship (RTO)</a>' : ''); }
+    paintLink(o);
+    var placed = !o.is_draft;
+    $('statuscard').hidden = !(placed && (can('orders.edit') || can('orders.delete')));
+    $('st-save').hidden = $('st').disabled = !can('orders.edit');
+    $('st').value = o.fulfillment; $('st-courier').value = o.courier || ''; $('st-awb').value = o.awb || ''; $('st-track').value = o.tracking_url || '';
+    shipFields();
+    var canDel = placed && can('orders.delete') && o.paid <= 0.004;
+    $('st-del').hidden = !canDel; $('st-help').hidden = !(placed && can('orders.delete') && !canDel);
+    if (qs.get('new')) { var b = $('newbanner'); b.hidden = false; b.textContent = 'Order ' + o.number + ' created. Total ' + rs(o.total) + (o.total - o.paid > 0.004 ? ', balance ' + rs(o.total - o.paid) + '.' : ', fully paid.'); }
+    $('wafrom').textContent = WA.from ? 'Order taken on ' + WA.from + '. Make sure WhatsApp Web is logged in with this number.' : 'No WhatsApp number was chosen for this order.';
+    var sizeOk = placed && can('orders.edit') && !o.awb && (o.fulfillment === 'unfulfilled' || o.fulfillment === 'packed');
+    $('items').innerHTML = g.items.map(function (i) { return '<tr><td><b>' + esc(i.title) + '</b>' + (i.variant ? '<div class="adm-muted">' + esc(i.variant) + '</div>' : '') + sizePick(i, sizeOk) + (i.hsn || i.gst !== null ? '<div class="adm-muted" style="font-size:12px">' + (i.hsn ? 'HSN ' + esc(i.hsn) : '') + (i.hsn && i.gst !== null ? ' · ' : '') + (i.gst !== null ? 'GST ' + i.gst + '%' : '') + '</div>' : '') + '</td><td class="num">' + rs(i.price) + '</td><td class="num">' + i.qty + '</td><td class="num">' + rs(i.price * i.qty) + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="adm-muted">No items saved (draft).</td></tr>';
+    var due = Math.max(0, o.total - o.paid);
+    $('sum').innerHTML = '<div class="r"><span>Subtotal</span><span>' + rs(o.subtotal) + '</span></div>' +
+      (o.discount > 0 ? '<div class="r red"><span>Discount' + (o.discount_code ? ' (' + esc(o.discount_code) + ')' : '') + '</span><span>- ' + rs(o.discount) + '</span></div>' : '') +
+      (o.shipping > 0 ? '<div class="r"><span>Shipping</span><span>' + rs(o.shipping) + '</span></div>' : '') +
+      (o.cod_fee > 0 ? '<div class="r"><span>COD fee</span><span>' + rs(o.cod_fee) + '</span></div>' : '') +
+      (o.tax_added && o.tax > 0 ? '<div class="r"><span>GST</span><span>' + rs(o.tax) + '</span></div>' : '') +
+      '<div class="r tot"><span>Total</span><span>' + rs(o.total) + '</span></div>' + (!o.tax_added && o.tax > 0 ? '<div class="r" style="font-size:12px;color:var(--text-2)"><span>Includes GST</span><span>' + rs(o.tax) + '</span></div>' : '') + '<div class="r"><span>Paid</span><span>' + rs(o.paid) + '</span></div>' +
+      (due > 0.004 ? '<div class="r bal' + (o.pay_mode === 'cod' || o.payment_method === 'cod' ? ' due' : '') + '"><span>' + (o.pay_mode === 'cod' || o.payment_method === 'cod' ? 'Collect on delivery (COD)' : 'Balance') + '</span><span>' + rs(due) + '</span></div>' : '');
+    $('cust').innerHTML = kv([['Name', esc(o.name)], ['Mobile', esc(o.phone)], ['Email', esc(o.email)]]);
+    $('addr').innerHTML = o.address.length ? o.address.map(esc).join('<br>') : '<span class="adm-muted">No address yet.</span>';
+    $('info').innerHTML = kv([['Created', esc(when(o.date))], ['Salesperson', esc(o.salesperson)], ['Payment', esc(MODE[o.pay_mode] || o.pay_mode)], ['Reference', esc(o.payment_ref)], ['Discount reason', esc(o.discount_reason)], ['Note', esc(o.note)], ['Courier', esc(o.courier)], ['AWB', esc(o.awb)]]);
+    $('events').innerHTML = g.events.length ? g.events.map(function (e) { return '<div class="od-ev">' + esc(e.detail || e.event) + '<small>' + esc(when(e.at)) + (e.by ? ' - ' + esc(e.by) : '') + '</small></div>'; }).join('') : '<div class="adm-muted">Nothing yet.</div>';
+  }, function (e) { var f = $('flash'); f.textContent = e.message; f.className = 'od-flash on err'; }); }
+  load();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="robots" content="noindex, nofollow">
+<title>Order notifications - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .nt-card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);margin-bottom:16px;padding:16px;max-width:720px}
+  .nt-card h2{font-size:15px;margin:0 0 4px}
+  .nt-card>p{color:var(--text-2);font-size:13.5px;margin:0 0 12px;line-height:1.5}
+  .nt-demo{display:flex;gap:10px;align-items:flex-start;background:var(--surface-2);border-radius:14px;padding:12px;max-width:420px;margin-bottom:14px}
+  .nt-demo img{width:36px;height:36px;border-radius:9px;flex:none}
+  .nt-demo b{display:block;font-size:13.5px}.nt-demo span{font-size:13px;color:var(--text-2)}
+  .nt-demo span.nt-okbtn{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line-2);font-weight:600;color:var(--text)}
+  .nt-state{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:14px;font-weight:650}
+  .nt-dot{width:10px;height:10px;border-radius:50%;background:var(--text-3)}.nt-dot.on{background:#1F9D55}
+  .nt-row{display:flex;gap:10px;flex-wrap:wrap}
+  .nt-list{margin:0;padding:0;list-style:none}
+  .nt-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+  .nt-list li:first-child{border-top:0}
+  .nt-list small{display:block;color:var(--text-2);font-size:12px}
+  .nt-help{font-size:13px;line-height:1.6;color:var(--text-2);margin:0;padding-left:18px}
+  .nt-snd{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .nt-snd:first-of-type{border-top:0}
+  .nt-snd label{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0;font-size:14px;font-weight:600;cursor:pointer}
+  .nt-snd input{accent-color:var(--brand-btn);width:18px;height:18px}
+  .nt-snd .adm-btn{padding:6px 12px;font-size:13px}
+  .nt-opt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;font-size:14px}
+  .nt-opt select{width:auto}
+  .nt-sw{display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+  .nt-sw input{accent-color:var(--brand-btn);width:18px;height:18px}
+  .nt-warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;margin-bottom:12px;display:none}
+</style>
+</head>
+<body class="adm pending" data-nav="orders.phone">
+<main class="adm-main">
+  <div class="adm-head"><h1>Order notifications</h1></div>
+  <div class="adm-flash" id="msg" style="display:none;max-width:720px"></div>
+
+  <div class="nt-card">
+    <h2>New order on your phone</h2>
+    <p>Like the Shopify app: when a customer places an order on the website (checkout or a checkout link) or pays a payment link, the owner's phones show a notification. Tap it to open the order.</p>
+    <div class="nt-demo"><img src="../assets/app/apple-180.png" alt=""><div><b>🛍️ New order #TM1234 · ₹1,499</b><span>Paid online · Riya · Surat</span></div></div>
+    <p><b>Orders you create in the admin:</b> when the order is created (COD or paid) or the customer pays its payment link, <b>your</b> phone shows <i>“✅ Order TM… created. Tap OK to send it to Shiprocket.”</i> Tap <b>OK, send</b> and it is done, no need to tick it on the Orders page.</p>
+    <div class="nt-demo"><img src="../assets/app/apple-180.png" alt=""><div><b>✅ Order TM1235 created · ₹1,299</b><span>COD · Riya, Surat · Tap OK to send it to Shiprocket.</span><span class="nt-okbtn">OK, send</span></div></div>
+    <div class="nt-warn" id="warn"></div>
+    <div class="nt-state"><i class="nt-dot" id="dot"></i><span id="state">Checking this phone…</span></div>
+    <div class="nt-row">
+      <button class="adm-btn primary" type="button" id="on">Turn on for this phone</button>
+      <button class="adm-btn" type="button" id="off" style="display:none">Turn off for this phone</button>
+      <button class="adm-btn" type="button" id="test">Send a test</button>
+    </div>
+  </div>
+
+  <div class="nt-card" id="sndcard">
+    <h2>Order sound</h2>
+    <p>The sound for a new order while the admin is open. Cha-ching is the default; you can also upload your own (an MP3, a few seconds). Press ▶ to hear it.</p>
+    <div id="sounds"></div>
+    <div class="nt-opt"><label class="nt-sw"><input type="checkbox" id="snd-on"> Ring when the admin is open on this phone</label></div>
+    <div class="nt-opt"><label class="nt-sw"><input type="checkbox" id="snd-voice"> Also say it out loud (optional)</label>
+      <select class="adm-inp" id="snd-lang"><option value="gu">ગુજરાતી</option><option value="hi">हिंदी</option><option value="en">English</option></select>
+      <button class="adm-btn" type="button" id="snd-try">Try it</button></div>
+    <p class="nt-say" id="snd-say" style="margin:8px 0 0;font-size:13px;color:var(--text-2)"></p>
+    <h2 style="margin-top:16px">Same sound when the admin is closed (Android)</h2>
+    <ol class="nt-help">
+      <li>Press <b>Download</b> next to the cha-ching sound. It is saved in your phone's <b>Downloads</b>.</li>
+      <li>Open the phone's <b>Settings → Apps → Chrome → Notifications</b>.</li>
+      <li>Under <b>Sites</b>, tap <b>tmperfumehouse.com</b> → <b>Sound</b> → choose the downloaded file (or any sound you like).</li>
+      <li>Done: only order notifications ring with this sound. Names of the menus differ a little between phone brands.</li>
+    </ol>
+    <p style="margin:8px 0 0;font-size:13px;color:var(--text-2)">iPhone: Apple does not allow a custom sound for web app notifications, so the normal sound plays. The sound and voice above still work while the admin is open.</p>
+  </div>
+
+  <div class="nt-card">
+    <h2>Phones that get notifications</h2>
+    <ul class="nt-list" id="list"><li>Loading…</li></ul>
+  </div>
+
+  <div class="nt-card">
+    <h2>iPhone</h2>
+    <ol class="nt-help">
+      <li>Open this admin in <b>Safari</b> and tap <b>Share → Add to Home Screen</b> (or use “Install TM Admin app” in the menu).</li>
+      <li>Open <b>TM Admin</b> from the home screen icon, come to this page and tap <b>Turn on for this phone</b>.</li>
+      <li>Apple only allows notifications for apps on the home screen (iOS 16.4 or newer).</li>
+    </ol>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/order-sound.js?v=20261222"></script>
+<script>
+/* Order sound: choose, hear, download; voice on / off and language. Kept on this phone. */
+document.addEventListener('tm:ready', function (ev) {
+  'use strict';
+  var S = window.tmOrderSound; if (!S) { return; }
+  var OWNER = !!(ev.detail && (ev.detail.demo || (ev.detail.user && ev.detail.user.role === 'owner')));      // only the owner uploads the shop's own sound
+  var $ = function (id) { return document.getElementById(id); }, p = S.prefs();
+  var DEMO = { total: 2200, city: 'Surat', pay: 'paid' };
+  var mine = p.custom || '';                 // the owner's own uploaded sound (shared by every phone; the choice is per phone)
+  function list() {
+    $('sounds').innerHTML = '<div class="nt-snd"><label><input type="radio" name="snd" value="custom"' + (p.sound === 'custom' && mine ? ' checked' : '') + (mine ? '' : ' disabled') + '> Your own sound' + (mine ? '' : ' <small style="font-weight:400;color:var(--text-2)">(upload an MP3)</small>') + '</label>' +
+      (mine ? '<button class="adm-btn" type="button" data-play="custom">▶ Play</button>' + (OWNER ? '<button class="adm-btn" type="button" id="snd-rm">Remove</button>' : '') : '') +
+      (OWNER ? '<label class="adm-btn" style="flex:none;font-weight:600">' + (mine ? 'Change' : 'Upload') + '<input type="file" id="snd-file" accept="audio/*,.mp3,.m4a,.ogg,.wav" hidden></label>' : '') + '</div>' +
+      Object.keys(S.SOUNDS).map(function (k) {
+        return '<div class="nt-snd"><label><input type="radio" name="snd" value="' + k + '"' + (p.sound === k ? ' checked' : '') + '> ' + S.SOUNDS[k] + '</label>' +
+          '<button class="adm-btn" type="button" data-play="' + k + '">▶ Play</button><a class="adm-btn" href="' + S.url(k) + '" download="TM-order-' + k + '.mp3">Download</a></div>';
+      }).join('') + '<div class="nt-snd"><label><input type="radio" name="snd" value="none"' + (p.sound === 'none' ? ' checked' : '') + '> No sound (voice only)</label></div>';
+  }
+  function setMine(url) {
+    mine = url || ''; p.custom = mine;
+    if (mine) { p.sound = 'custom'; } else if (p.sound === 'custom') { p.sound = 'cash'; }
+    S.save(p); list();
+  }
+  list();
+  api.get('push.get').then(function (d) { if ((d.sound || '') !== mine) { setMine(d.sound || ''); } }, function () { /* the rest of the page shows the error */ });
+  $('sounds').addEventListener('change', function (e) {
+    if (e.target.id !== 'snd-file') { return; }
+    var f = e.target.files && e.target.files[0]; if (!f) { return; }
+    if (f.size > 1048576) { alert('The sound is too big. Use a short sound (at most 1 MB).'); return; }
+    var r = new FileReader();
+    r.onload = function () {
+      api.post('push.sound_save', { data: String(r.result) }).then(function (d) { setMine(d.sound); S.play('custom'); }, function (x) { alert(x.message); });
+    };
+    r.readAsDataURL(f);
+  });
+  $('sounds').addEventListener('click', function (e) {
+    if (!e.target.closest('#snd-rm')) { return; }
+    if (!confirm('Remove your own sound? The cha-ching sound plays again.')) { return; }
+    api.post('push.sound_delete', {}).then(function () { setMine(''); }, function (x) { alert(x.message); });
+  });
+  $('snd-on').checked = !!p.on; $('snd-voice').checked = !!p.voice; $('snd-lang').value = p.lang;
+  function sayText() { $('snd-say').textContent = p.voice ? 'It will say: “' + S.words(DEMO, p.lang) + '”' : ''; }
+  function keep() { S.save(p); sayText(); }
+  sayText();
+  $('sounds').addEventListener('click', function (e) { var b = e.target.closest('[data-play]'); if (b) { S.play(b.getAttribute('data-play')); } });
+  $('sounds').addEventListener('change', function (e) { if (e.target.name === 'snd') { p.sound = e.target.value; keep(); S.play(p.sound); } });
+  $('snd-on').addEventListener('change', function () { p.on = this.checked; keep(); });
+  $('snd-voice').addEventListener('change', function () { p.voice = this.checked; keep(); });
+  $('snd-lang').addEventListener('change', function () { p.lang = this.value; keep(); });
+  $('snd-try').addEventListener('click', function () { S.ring(DEMO, p); });
+});
+</script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); }, KEY = '', mine = '';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function flash(t, bad) { var f = $('msg'); f.textContent = t; f.className = 'adm-flash' + (bad ? ' err' : ''); f.style.display = 'block'; clearTimeout(flash.t); flash.t = setTimeout(function () { f.style.display = 'none'; }, bad ? 9000 : 4000); }
+  function u8(b64) { var s = atob((b64 + '==='.slice((b64.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) { a[i] = s.charCodeAt(i); } return a; }
+  function device() {
+    var ua = navigator.userAgent, os = /iPhone|iPad/.test(ua) ? 'iPhone' : (/Android/.test(ua) ? 'Android' : (/Mac/.test(ua) ? 'Mac' : (/Windows/.test(ua) ? 'Windows' : 'Computer')));
+    var br = /Edg\//.test(ua) ? 'Edge' : (/CriOS|Chrome\//.test(ua) ? 'Chrome' : (/Firefox|FxiOS/.test(ua) ? 'Firefox' : (/Safari/.test(ua) ? 'Safari' : 'Browser')));
+    return os + ' · ' + br + (window.matchMedia && matchMedia('(display-mode: standalone)').matches ? ' (app)' : '');
+  }
+  var can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
+  function reg() { return navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin/' }).then(function () { return navigator.serviceWorker.ready; }); }
+  function paint(on) {
+    $('dot').className = 'nt-dot' + (on ? ' on' : '');
+    $('state').textContent = on ? 'On for this phone' : 'Off for this phone';
+    $('on').style.display = on ? 'none' : ''; $('off').style.display = on ? '' : 'none';
+  }
+  function list(d) {
+    $('list').innerHTML = d.devices.length ? d.devices.map(function (x) {
+      return '<li><div>' + esc(x.device || 'A phone') + (mine && mine.slice(-24) === x.endpoint_end ? ' <b>(this one)</b>' : '') + '<small>On since ' + esc(String(x.since).slice(0, 16)) + (x.last_ok ? ' · last sent ' + esc(String(x.last_ok).slice(0, 16)) : '') + '</small></div>' +
+        '<button class="adm-btn" type="button" data-rm="' + x.id + '">Remove</button></li>';
+    }).join('') : '<li>No phone yet. Tap “Turn on for this phone” on each phone that should get new orders.</li>';
+  }
+  function warn(t) { $('warn').textContent = t; $('warn').style.display = t ? 'block' : 'none'; }
+
+  api.get('push.get').then(function (d) {
+    KEY = d.key; list(d);
+    if (!can) {
+      paint(false); $('on').disabled = true;
+      warn(/iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, add TM Admin to the home screen first and open it from there (see below).' : 'This browser cannot show notifications. Use Chrome, Edge, Firefox or Safari.');
+      return;
+    }
+    if (Notification.permission === 'denied') { warn('Notifications are blocked for this site. Allow them in the browser / phone settings for tmperfumehouse.com, then come back.'); }
+    reg().then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) { mine = s ? s.endpoint : ''; paint(!!s); list(d); }).catch(function () { paint(false); });
+  }, function (e) { flash(e.message, true); });
+
+  $('on').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') { throw new Error('Notifications were not allowed. Tap Allow when the phone asks.'); }
+      return reg();
+    }).then(function (r) {
+      return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(KEY) }); });
+    }).then(function (s) {
+      var j = s.toJSON(); mine = j.endpoint;
+      return api.post('push.subscribe', { endpoint: j.endpoint, keys: j.keys, device: device() });
+    }).then(function (d) { paint(true); list(d); warn(''); flash('Turned on. Tap “Send a test” to see one.'); }, function (e) { flash(e.message || 'Could not turn it on.', true); })
+      .then(function () { b.disabled = false; });
+  });
+
+  $('off').addEventListener('click', function () {
+    reg().then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) {
+      var ep = s ? s.endpoint : mine;
+      return (s ? s.unsubscribe() : Promise.resolve()).then(function () { return api.post('push.unsubscribe', { endpoint: ep }); });
+    }).then(function (d) { mine = ''; paint(false); list(d); flash('Turned off for this phone.'); }, function (e) { flash(e.message, true); });
+  });
+
+  $('test').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    api.post('push.test', {}).then(function (r) { flash(r.sent ? 'Sent to ' + r.sent + ' of ' + r.phones + ' phone(s). It should show in a few seconds.' : 'Could not reach any phone. Turn it off and on again on that phone.', !r.sent); }, function (e) { flash(e.message, true); })
+      .then(function () { b.disabled = false; });
+  });
+
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rm]'); if (!b) { return; }
+    api.post('push.unsubscribe', { id: +b.getAttribute('data-rm') }).then(function (d) { list(d); if (!d.devices.some(function (x) { return mine && mine.slice(-24) === x.endpoint_end; })) { paint(false); } }, function (e2) { flash(e2.message, true); });
+  });
+});
+</script>
+</body>
+</html>

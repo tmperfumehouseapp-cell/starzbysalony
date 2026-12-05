@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Edit code - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<style>
+  .te-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .te-top h1{font-size:18px}
+  .te-warn{background:color-mix(in srgb,#fff4d6 var(--tint),var(--surface));color:color-mix(in srgb,#7a4d00 var(--tx),#fff);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:13px}
+  .te{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
+  .te-side{background:var(--surface);border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.08);padding:12px;position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}
+  .te-side h4{font-size:11px;letter-spacing:.5px;color:var(--text-2);margin:12px 0 6px;text-transform:uppercase}
+  .te-side h4:first-child{margin-top:0}
+  .te-quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  .te-q{display:block;text-align:left;padding:8px 10px;min-width:0;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--text)}
+  .te-q:hover{background:color-mix(in srgb,#fff4e6 var(--tint),var(--surface));border-color:color-mix(in srgb,#f0b878 var(--tintb),var(--surface))}
+  .te-q.on{background:var(--brand-btn);color:#fff;border-color:var(--brand-btn)}
+  .te-q small{display:block;font-weight:400;color:var(--text-2);font-size:11px;margin-top:1px;word-break:break-all}
+  .te-q.on small{color:#cfcfcf}
+  .te-grp{margin-top:6px}
+  .te-gh{display:flex;align-items:center;gap:6px;width:100%;padding:6px 6px;border:0;background:none;font:inherit;font-weight:700;font-size:13px;cursor:pointer;text-align:left;border-radius:6px;color:var(--text)}
+  .te-gh:hover{background:var(--surface-2)}
+  .te-gh i{font-style:normal;color:var(--text-3);width:12px;display:inline-block}
+  .te-gh span{margin-left:auto;color:var(--text-3);font-weight:400;font-size:12px}
+  .te-files{margin:0 0 4px 8px;border-left:2px solid var(--line)}
+  .te-f{display:block;width:100%;text-align:left;padding:5px 8px;border:0;background:none;font:inherit;font-size:13px;cursor:pointer;border-radius:6px;color:var(--text);word-break:break-word}
+  .te-f:hover{background:var(--surface-2)}
+  .te-f.on{background:color-mix(in srgb,#e8f0ff var(--tint),var(--surface));font-weight:600;color:color-mix(in srgb,#1e3a8a var(--tx),#fff)}
+  .te-f small{display:block;color:var(--text-3);font-size:11px;font-weight:400}
+  .te-main{background:var(--surface);border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.08);overflow:hidden;min-width:0}
+  .te-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .te-path{font-weight:700;font-size:14px;word-break:break-all}
+  .te-state{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--surface-3);color:color-mix(in srgb,#0d5c2a var(--tx),#fff)}
+  .te-state.dirty{background:color-mix(in srgb,#fff1d6 var(--tint),var(--surface));color:color-mix(in srgb,#7a4d00 var(--tx),#fff)}
+  .te-chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);align-items:center}
+  .te-chips b{font-size:12px;color:var(--text-2);margin-right:2px}
+  .te-chip{border:1px solid color-mix(in srgb,#cfd8ea var(--tintb),var(--surface));background:var(--surface);border-radius:99px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer;color:color-mix(in srgb,#1e3a8a var(--tx),#fff)}
+  .te-chip:hover{background:color-mix(in srgb,#e8f0ff var(--tint),var(--surface))}
+  .te-chip.no{color:var(--text-3);border-color:var(--line-2);cursor:default;background:var(--surface-2)}
+  .te-ed{height:calc(100vh - 290px);min-height:360px}
+  .te-ed .CodeMirror{height:100%;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .te-ed textarea{width:100%;height:100%;border:0;padding:12px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:none;outline:0;tab-size:2}
+  .te-empty{padding:60px 20px;text-align:center;color:var(--text-2)}
+  .te-ver{max-width:230px}
+  .te-new{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .te-new input{flex:1;min-width:120px}
+  .te-msg{padding:8px 12px;font-size:13px;border-bottom:1px solid var(--line);white-space:pre-wrap}
+  .te-msg.err{background:color-mix(in srgb,#fde2e2 var(--tint),var(--surface));color:color-mix(in srgb,#8a1f1f var(--tx),#fff)}
+  .te-msg.ok{background:color-mix(in srgb,#d4f0dd var(--tint),var(--surface));color:color-mix(in srgb,#0d5c2a var(--tx),#fff)}
+  .te-msg.warn{background:color-mix(in srgb,#fff4d6 var(--tint),var(--surface));color:color-mix(in srgb,#7a4d00 var(--tx),#fff)}
+  @media (max-width:900px){.te{grid-template-columns:1fr}.te-side{position:static;max-height:360px}.te-ed{height:60vh}}
+</style>
+</head>
+<body class="adm pending" data-nav="store.themes.editor">
+<main class="adm-main">
+  <div class="te-top">
+    <a class="adm-back" href="themes.html">&larr; Themes</a>
+    <h1 id="tname">Edit code</h1><span id="tlive"></span>
+    <span class="adm-sp"></span>
+    <a class="adm-btn" id="view" href="/" target="_blank" rel="noopener" style="display:none">View store</a>
+  </div>
+  <div class="adm-flash error" id="err" style="display:none" role="alert"></div>
+  <div class="te-warn" id="livewarn" style="display:none"><b>You are editing the live theme.</b> A saved change shows on your store within about 20 seconds. To try something risky first, go back to Themes, click <b>Duplicate</b> and edit the copy. Every save keeps the old text, so you can always go back (History).</div>
+
+  <div class="te">
+    <aside class="te-side" aria-label="Theme files">
+      <h4>Quick edit</h4>
+      <div class="te-quick" id="quick"></div>
+      <h4>All files</h4>
+      <input class="adm-inp" id="q" type="search" placeholder="Search files (e.g. price, header)" aria-label="Search files">
+      <div id="tree" style="margin-top:6px"></div>
+      <h4>New file</h4>
+      <div class="te-new"><input class="adm-inp" id="newname" placeholder="sections/my-banner.liquid" aria-label="New file name"><button class="adm-btn" id="newbtn" type="button">Create</button></div>
+      <div class="adm-muted" style="margin-top:6px;font-size:12px">Start with a folder: sections/, snippets/, blocks/, templates/, assets/</div>
+    </aside>
+
+    <section class="te-main">
+      <div class="te-bar" id="bar" style="display:none">
+        <span class="te-path" id="path"></span><span class="te-state" id="state">Saved</span>
+        <span class="adm-sp"></span>
+        <select class="adm-inp te-ver" id="hist" aria-label="History"></select>
+        <button class="adm-btn" id="restore" type="button" disabled>Restore</button>
+        <button class="adm-btn" id="pull" type="button" title="Take this file from your live Shopify theme">⬇ Copy from Shopify</button>
+        <button class="adm-btn" id="del" type="button">Delete</button>
+        <button class="adm-btn primary" id="save" type="button">Save (Ctrl+S)</button>
+      </div>
+      <div class="te-chips" id="chips" style="display:none"></div>
+      <div id="msg"></div>
+      <div class="te-ed" id="ed" style="display:none"></div>
+      <div class="te-empty" id="empty">Pick a page on the left (Home, Collection, Product ...) or any file.</div>
+    </section>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script>
+document.addEventListener('tm:ready', function (ev) {
+  var $ = function (id) { return document.getElementById(id); };
+  var demo = !!ev.detail.demo;
+  var themeId = parseInt(new URLSearchParams(location.search).get('id') || '0', 10);
+  var files = [], cur = null, dirty = false, editor = null, ta = null, loading = false, openGroups = {}, versions = [];
+
+  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
+  function showErr(m) { var e = $('err'); e.textContent = m || ''; e.style.display = m ? 'block' : 'none'; }
+  function note(kind, text) { var m = $('msg'); m.textContent = ''; if (text) { var d = mk('div', 'te-msg ' + kind, text); m.appendChild(d); } }
+  function when(s) { var d = new Date(String(s).replace(' ', 'T')); return isNaN(d) ? '' : new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(d); }
+  function has(p) { return files.some(function (f) { return f.path === p; }); }
+
+  // ---------- friendly names ----------
+  var TEMPLATE_NAMES = { index: 'Home page', collection: 'Collection page', product: 'Product page', cart: 'Cart page', page: 'Pages (default)', 'list-collections': 'All collections list', search: 'Search results', '404': 'Not found (404)', blog: 'Blog', article: 'Blog article', password: 'Password page', gift_card: 'Gift card' };
+  function nice(s) { return s.replace(/[-_]+/g, ' ').replace(/^\w/, function (c) { return c.toUpperCase(); }); }
+  function label(p) {
+    var m = p.match(/^templates\/([^.]+)(?:\.(.+))?\.(json|liquid)$/);
+    if (m) { var base = TEMPLATE_NAMES[m[1]] || nice(m[1]); return m[2] ? base + ' - ' + m[2] : base; }
+    m = p.match(/^(sections|blocks|snippets)\/(.+)\.(liquid|json)$/);
+    if (m) { return nice(m[2].replace(/^_/, '')); }
+    return p.split('/').pop();
+  }
+  var GROUPS = [
+    ['templates', 'Pages (templates)'], ['sections', 'Sections'], ['blocks', 'Blocks'], ['snippets', 'Snippets (small parts)'],
+    ['layout', 'Layout (head + body wrapper)'], ['config', 'Settings'], ['assets', 'Styles and scripts'], ['locales', 'Translations']
+  ];
+
+  // ---------- editor ----------
+  function modeFor(p) {
+    if (/\.json$/.test(p)) { return { name: 'javascript', json: true }; }
+    if (/\.js$/.test(p)) { return 'javascript'; }
+    if (/\.css$/.test(p)) { return 'css'; }
+    return 'htmlmixed';
+  }
+  function makeEditor() {
+    var host = $('ed'); host.textContent = '';
+    if (window.CodeMirror) {
+      editor = CodeMirror(host, { value: '', lineNumbers: true, lineWrapping: false, indentUnit: 2, tabSize: 2, indentWithTabs: false, matchBrackets: true, styleActiveLine: true, mode: 'htmlmixed',
+        extraKeys: { Tab: function (cm) { if (cm.somethingSelected()) { cm.indentSelection('add'); } else { cm.replaceSelection('  ', 'end'); } } } });
+      editor.on('change', function () { if (!loading) { setDirty(true); } });
+    } else {
+      ta = mk('textarea'); ta.spellcheck = false; host.appendChild(ta);
+      ta.addEventListener('input', function () { if (!loading) { setDirty(true); } });
+    }
+  }
+  function getText() { return editor ? editor.getValue() : ta.value; }
+  function setText(t, p) {
+    loading = true;
+    if (editor) { editor.setOption('mode', modeFor(p)); editor.setValue(t); editor.clearHistory(); } else { ta.value = t; }
+    loading = false; setDirty(false);
+    if (editor) { editor.refresh(); editor.scrollTo(0, 0); }
+  }
+  function setDirty(v) { dirty = v; var s = $('state'); s.textContent = v ? 'Unsaved changes' : 'Saved'; s.className = 'te-state' + (v ? ' dirty' : ''); }
+
+  // ---------- file list ----------
+  function drawQuick() {
+    var q = $('quick'); q.textContent = '';
+    var items = [
+      ['Home page', 'templates/index.json'], ['Collection page', 'templates/collection.json'], ['Product page', 'templates/product.json'],
+      ['Cart', 'templates/cart.json'], ['Header', 'sections/header.liquid'], ['Footer', 'sections/footer.liquid'],
+      ['Product card', 'blocks/_product-card.liquid'], ['Page wrapper', 'layout/theme.liquid'], ['Theme settings', 'config/settings_data.json']
+    ];
+    items.forEach(function (it) {
+      if (!has(it[1])) { return; }
+      var b = mk('button', 'te-q' + (cur === it[1] ? ' on' : ''), it[0]); b.type = 'button';
+      b.appendChild(mk('small', null, it[1])); b.addEventListener('click', function () { openFile(it[1]); }); q.appendChild(b);
+    });
+  }
+  function drawTree() {
+    var t = $('tree'); t.textContent = ''; var term = $('q').value.trim().toLowerCase();
+    GROUPS.forEach(function (g) {
+      var list = files.filter(function (f) { return f.path.indexOf(g[0] + '/') === 0 && (!term || f.path.toLowerCase().indexOf(term) >= 0 || label(f.path).toLowerCase().indexOf(term) >= 0); });
+      if (!list.length) { return; }
+      var open = term ? true : !!openGroups[g[0]] || (cur && cur.indexOf(g[0] + '/') === 0);
+      var box = mk('div', 'te-grp'); var h = mk('button', 'te-gh'); h.type = 'button';
+      h.appendChild(mk('i', null, open ? '▾' : '▸')); h.appendChild(document.createTextNode(g[1])); h.appendChild(mk('span', null, String(list.length)));
+      h.addEventListener('click', function () { openGroups[g[0]] = !open; drawTree(); });
+      box.appendChild(h);
+      if (open) {
+        var w = mk('div', 'te-files');
+        list.forEach(function (f) {
+          var b = mk('button', 'te-f' + (f.path === cur ? ' on' : ''), label(f.path)); b.type = 'button'; b.title = f.path;
+          b.appendChild(mk('small', null, f.path.slice(g[0].length + 1)));
+          b.addEventListener('click', function () { openFile(f.path); }); w.appendChild(b);
+        });
+        box.appendChild(w);
+      }
+      t.appendChild(box);
+    });
+    if (!t.firstChild) { t.appendChild(mk('div', 'adm-muted', 'No file matches.')); }
+  }
+
+  // ---------- sections used by the open page ----------
+  function drawChips(p, text) {
+    var c = $('chips'); c.textContent = ''; c.style.display = 'none';
+    if (!/^(templates|sections)\/.+\.json$/.test(p)) { return; }
+    var j; try { j = JSON.parse(text.replace(/^\s*\/\*[\s\S]*?\*\//, '')); } catch (e) { return; }
+    if (!j || !j.sections) { return; }
+    var order = j.order || Object.keys(j.sections);
+    c.appendChild(mk('b', null, 'Sections on this page (click to edit):'));
+    order.forEach(function (id) {
+      var s = j.sections[id]; if (!s || !s.type) { return; }
+      var file = 'sections/' + s.type + '.liquid'; var ok = has(file);
+      var b = mk('button', 'te-chip' + (ok ? '' : ' no'), nice(s.type)); b.type = 'button'; b.title = ok ? file : 'Built in (no file)';
+      if (ok) { b.addEventListener('click', function () { openFile(file); }); }
+      c.appendChild(b);
+    });
+    c.style.display = '';
+  }
+
+  // ---------- open / save ----------
+  function confirmLeave() { return !dirty || window.confirm('You have unsaved changes in this file. Leave without saving?'); }
+  function openFile(p) {
+    if (p === cur) { return; }
+    if (!confirmLeave()) { return; }
+    note('', ''); showErr('');
+    if (demo) { return showFile({ path: p, content: '{% comment %}Design preview only{% endcomment %}\n<div class="demo">' + p + '</div>\n', versions: [], protected: false, live: true }); }
+    api.get('themefiles.get', { id: themeId, path: p }).then(showFile, function (e) { showErr(e.message); });
+  }
+  function showFile(d) {
+    cur = d.path; versions = d.versions || [];
+    $('empty').style.display = 'none'; $('ed').style.display = ''; $('bar').style.display = '';
+    $('path').textContent = d.path; $('del').style.display = d.protected ? 'none' : '';
+    if (!editor && !ta) { makeEditor(); }
+    setText(d.content, d.path); drawHist(); drawChips(d.path, d.content); drawQuick(); drawTree();
+    try { history.replaceState(null, '', '?id=' + themeId + '&file=' + encodeURIComponent(d.path)); } catch (e) {}
+  }
+  function drawHist() {
+    var s = $('hist'); s.textContent = '';
+    var o0 = mk('option', null, versions.length ? 'History (' + versions.length + ')' : 'No older versions yet'); o0.value = ''; s.appendChild(o0);
+    versions.forEach(function (v) { var o = mk('option', null, when(v.at) + ' - ' + (v.by || '') + (v.note ? ' - ' + v.note : '')); o.value = v.id; s.appendChild(o); });
+    $('restore').disabled = true;
+  }
+  $('hist').addEventListener('change', function () { $('restore').disabled = !this.value; });
+  $('restore').addEventListener('click', function () {
+    var id = $('hist').value; if (!id || !window.confirm('Put this older version back? Your current text is kept in History.')) { return; }
+    api.post('themefiles.restore', { id: themeId, path: cur, version_id: parseInt(id, 10) }).then(function () { var p = cur; cur = null; dirty = false; openFile(p); note('ok', 'Older version restored.'); }, function (e) { note('err', e.message); });
+  });
+  function save() {
+    if (!cur) { return; }
+    var b = $('save'); b.disabled = true; note('', '');
+    if (demo) { setDirty(false); b.disabled = false; note('ok', 'Preview only.'); return; }
+    api.post('themefiles.save', { id: themeId, path: cur, content: getText() }).then(function (r) {
+      b.disabled = false; setDirty(false);
+      note(r.warnings && r.warnings.length ? 'warn' : 'ok', 'Saved.' + (r.live ? ' Your store updates in about 20 seconds.' : ' (This is not the live theme, the store is unchanged.)') + (r.warnings && r.warnings.length ? '\n' + r.warnings.join('\n') : ''));
+      api.get('themefiles.get', { id: themeId, path: cur }).then(function (d) { versions = d.versions || []; drawHist(); });
+      drawChips(cur, getText());
+    }, function (e) { b.disabled = false; note('err', e.message); });
+  }
+  $('save').addEventListener('click', save);
+  // Copy from Shopify: this one file from the live Shopify theme replaces ours (the old text stays in History)
+  $('pull').addEventListener('click', function () {
+    if (!cur) { return; }
+    if (dirty && !window.confirm('You have changes that are not saved. They will be lost. Continue?')) { return; }
+    if (!window.confirm('Replace ' + cur + ' with the version from your live Shopify theme?\n\nThe current text is kept in History, so you can Restore it.')) { return; }
+    var b = $('pull'); b.disabled = true; note('', 'Copying from Shopify...');
+    if (demo) { b.disabled = false; note('ok', 'Preview only.'); return; }
+    api.post('themefiles.pull', { id: themeId, path: cur }).then(function (r) {
+      b.disabled = false; var p = cur; cur = null; dirty = false; openFile(p);
+      note(r.warnings && r.warnings.length ? 'warn' : 'ok', (r.same ? 'Already the same as Shopify ("' + r.from + '"). Nothing changed.' : 'Copied from Shopify ("' + r.from + '").' + (r.live ? ' Your store updates in about 20 seconds.' : '')) + (r.warnings && r.warnings.length ? '\n' + r.warnings.join('\n') : ''));
+    }, function (e) { b.disabled = false; note('err', e.message); });
+  });
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } });
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------- new / delete ----------
+  $('newbtn').addEventListener('click', function () {
+    var n = $('newname').value.trim(); if (!n) { return; }
+    if (!confirmLeave()) { return; }
+    api.post('themefiles.create', { id: themeId, path: n }).then(function (r) { $('newname').value = ''; return load().then(function () { cur = null; openFile(r.path); }); }, function (e) { showErr(e.message); });
+  });
+  var armed = false;
+  $('del').addEventListener('click', function () {
+    var b = this;
+    if (!armed) { armed = true; b.textContent = 'Click again to delete'; b.style.color = '#b42318'; setTimeout(function () { armed = false; b.textContent = 'Delete'; b.style.color = ''; }, 4000); return; }
+    armed = false; b.textContent = 'Delete'; b.style.color = '';
+    api.post('themefiles.delete', { id: themeId, path: cur }).then(function () { cur = null; dirty = false; $('bar').style.display = 'none'; $('chips').style.display = 'none'; $('ed').style.display = 'none'; $('empty').style.display = ''; load(); note('ok', 'File deleted. (Its text stays in History for this file name.)'); }, function (e) { note('err', e.message); });
+  });
+  $('q').addEventListener('input', drawTree);
+
+  // ---------- load ----------
+  function load() {
+    if (demo) { return Promise.resolve(); }
+    return api.get('themefiles.tree', { id: themeId }).then(function (d) {
+      files = d.files; $('tname').textContent = d.theme.name; $('tlive').innerHTML = '';
+      if (d.theme.live) { $('tlive').appendChild(mk('span', 'adm-badge ok', 'Live')); $('livewarn').style.display = ''; $('view').style.display = ''; }
+      drawQuick(); drawTree();
+    }, function (e) { showErr(e.message); });
+  }
+
+  if (!themeId && !demo) { showErr('No theme selected. Go back to Themes and click Edit code.'); return; }
+  if (demo) {
+    files = ['templates/index.json', 'templates/collection.json', 'templates/product.json', 'templates/cart.json', 'sections/header.liquid', 'sections/footer.liquid', 'sections/main-collection.liquid', 'sections/product-information.liquid', 'blocks/_product-card.liquid', 'snippets/price.liquid', 'layout/theme.liquid', 'config/settings_data.json', 'assets/base.css'].map(function (p) { return { path: p }; });
+    $('tname').textContent = 'savor new theme (demo)'; $('tlive').appendChild(mk('span', 'adm-badge ok', 'Live')); $('livewarn').style.display = ''; drawQuick(); drawTree();
+  } else {
+    load().then(function () { var f = new URLSearchParams(location.search).get('file'); if (f && has(f)) { openFile(f); } });
+  }
+});
+</script>
+</body>
+</html>

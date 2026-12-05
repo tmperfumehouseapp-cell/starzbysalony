@@ -1,0 +1,30 @@
+/* Black Friday look for the bundle (offer) pages, 27-30 Nov 2026 only (store/js/bf-wall.js adds class .bfw to #nvc).
+   The page stays exactly the same (box ring, details, the row list, the bottom bar); only the look says Black Friday:
+   a swinging orange sale tag in place of the heading and light garland, old price and -% on the size tabs. */
+.nvc-wrap.bfw{--bcream:#FFF9EC;--bbrown:#3B1608;--borange:#C94C0A;--borange2:#E8742F;--byellow:#FFD25E;--bred:#B42318;--bfd:'Archivo Black','Arial Black',system-ui,sans-serif}
+.bfw .nvc-lights{display:none!important}
+
+/* the top: a big orange sale tag on a string, swinging gently, with a shine and sparkles (heading hidden) */
+.bfw .nvc-hero{display:none!important}
+.bfw__sky{position:relative;height:200px;background:radial-gradient(70% 70% at 50% 30%,#FFE2B8,transparent 70%);overflow:hidden}
+.bfw__string{position:absolute;left:50%;top:0;width:2px;height:34px;margin-left:-1px;background:var(--bbrown)}
+.bfw__tag{position:absolute;left:50%;top:30px;width:230px;margin-left:-115px;transform-origin:50% 0;animation:bfwSwing 3.2s ease-in-out infinite;filter:drop-shadow(0 12px 14px rgba(201,76,10,.35))}
+.bfw__tagin{position:relative;overflow:hidden;text-align:center;color:var(--bcream);background:linear-gradient(160deg,var(--borange2),var(--borange));border-radius:14px 14px 18px 18px;padding:22px 14px 14px;clip-path:polygon(50% 0,100% 18%,100% 100%,0 100%,0 18%)}
+.bfw__hole{position:absolute;left:50%;top:10px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--bcream);box-shadow:inset 0 2px 3px rgba(0,0,0,.3)}
+.bfw__shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);animation:bfwShine 2.6s ease-in-out infinite;pointer-events:none}
+.bfw__bf{display:block;font-family:var(--bfd);font-weight:900;font-size:32px;line-height:.95;letter-spacing:-.5px}
+.bfw__bf i{font-style:normal;color:var(--byellow)}
+.bfw__upto{display:inline-block;margin-top:7px;font-family:var(--bfd);font-size:13px;background:var(--bcream);color:var(--borange);padding:4px 11px;border-radius:99px}
+.bfw__spark{position:absolute;width:10px;height:10px;background:#F6B640;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:bfwTw 1.8s ease-in-out infinite}
+@media (min-width:750px){.bfw__sky{height:220px}.bfw__tag{width:290px;margin-left:-145px}.bfw__bf{font-size:42px}.bfw__upto{font-size:15px}}
+
+/* size tabs: old price on the same line + red % tag */
+.bfw .nvc-tab{position:relative;overflow:visible}
+.bfw .nvc-tab s{margin-left:4px;font-size:.85em;opacity:.65}
+.bfw .bfw__off{position:absolute;top:-8px;right:-4px;background:var(--bred);color:#fff;font-family:var(--bfd);font-size:9px;line-height:1.3;padding:1px 5px;border-radius:6px;transform:rotate(8deg);z-index:2}
+
+@keyframes bfwSwing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes bfwShine{0%,30%{transform:translateX(-100%)}70%,100%{transform:translateX(100%)}}
+@keyframes bfwTw{0%,100%{transform:scale(.4);opacity:.3}50%{transform:scale(1);opacity:1}}
+@keyframes bfwLive{0%{box-shadow:0 0 0 0 rgba(229,50,45,.6)}100%{box-shadow:0 0 0 7px rgba(229,50,45,0)}}
+@media (prefers-reduced-motion:reduce){.bfw__tag,.bfw__shine,.bfw__spark{animation:none!important}}

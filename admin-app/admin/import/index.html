@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Import from Shopify - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+</head>
+<body class="adm pending" data-nav="products.import">
+<main class="adm-main">
+  <div class="adm-head"><h1>Import from Shopify</h1></div>
+
+  <div class="adm-card" id="noconf" style="display:none">
+    <h3>Shopify login is not set up yet</h3>
+    <p class="adm-muted">Add a <code>shopify</code> block to <code>backend/config/config.php</code> on the server (shop name plus your app's Client ID and Secret). Then refresh this page.</p>
+  </div>
+
+  <div id="panel" style="display:none">
+    <div class="adm-card">
+      <h3>Copy everything from Shopify</h3>
+      <p class="adm-muted">Products, variants, images, tags, metafields, collections (with their product order) and related products. This only <b>reads</b> from Shopify and never changes your store. You can stop at any time and continue later, and running it again updates records instead of duplicating them. Keep this page open while it runs.</p>
+      <div class="adm-imp-actions">
+        <button class="adm-btn primary" id="imp-start" type="button">Start / continue import</button>
+        <button class="adm-btn" id="imp-stop" type="button" disabled>Pause</button>
+        <button class="adm-btn" id="imp-retry" type="button">Retry failed images</button>
+        <button class="adm-btn" id="imp-reset" type="button">Start over from the beginning</button>
+      </div>
+    </div>
+
+    <div class="adm-card">
+      <h3>Copy only what is new</h3>
+      <p class="adm-muted" style="margin-bottom:10px">New products and new collections made in Shopify and Shopify menus that are missing here. Nothing that already exists here is changed: your prices, stock and edits stay.</p>
+      <button class="adm-btn primary" id="sync-new" type="button">Copy new products, collections &amp; menus</button>
+      <div id="sync-out" class="adm-flash" style="display:none;margin-top:10px;white-space:pre-line"></div>
+    </div>
+    <div class="adm-card" id="ph-card">
+      <h3>Update photos from Shopify</h3>
+      <p class="adm-muted" style="margin-bottom:10px">For one collection: every product gets the same photos as in Shopify (new ones added, deleted ones removed, order the same). Only the photos change: names, prices, stock and offers stay as they are here, and photos you uploaded in this admin are kept. Products that are in the Shopify collection but not on this site yet are copied in full. Keep this page open while it runs.</p>
+      <div class="adm-imp-actions"><select class="adm-inp" id="ph-col" style="max-width:320px"><option>Loading…</option></select>
+        <button class="adm-btn primary" id="ph-go" type="button">Update photos</button><button class="adm-btn" id="ph-stop" type="button" style="display:none">Stop</button></div>
+      <div class="adm-bar" id="ph-barw" hidden style="margin-top:12px"><i id="ph-bar" style="width:0%"></i></div>
+      <div id="ph-out" class="adm-muted" style="margin-top:8px;font-size:13.5px"></div>
+      <pre class="adm-log" id="ph-log" style="display:none"></pre>
+    </div>
+
+    <div class="adm-card">
+      <h3>Progress</h3>
+      <div class="adm-imp-now"><b id="imp-label">Not started</b> <span class="adm-muted" id="imp-detail"></span></div>
+      <div class="adm-bar"><i id="imp-bar" style="width:0%"></i></div>
+      <div class="adm-stats adm-imp-stats">
+        <div class="adm-stat"><div class="adm-muted">Products</div><div class="adm-stat-n" id="c-products">0</div></div>
+        <div class="adm-stat"><div class="adm-muted">Variants</div><div class="adm-stat-n" id="c-variants">0</div></div>
+        <div class="adm-stat"><div class="adm-muted">Collections</div><div class="adm-stat-n" id="c-collections">0</div></div>
+        <div class="adm-stat"><div class="adm-muted">Images saved</div><div class="adm-stat-n" id="c-images">0</div></div>
+      </div>
+      <div id="imp-error" class="adm-flash error" style="display:none"></div>
+      <pre class="adm-log" id="imp-log"></pre>
+    </div>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script>
+/* "Update photos from Shopify": a few products per call until Shopify says there are no more */
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); }, stop = false;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  api.get('import.photos_collections').then(function (d) {
+    $('ph-col').innerHTML = d.collections.length ? d.collections.map(function (c) { return '<option value="' + c.id + '">' + esc(c.title) + ' (' + c.count + ' products)</option>'; }).join('') : '<option value="">No Shopify collections</option>';
+  }, function () { $('ph-card').hidden = true; });
+  $('ph-stop').addEventListener('click', function () { stop = true; this.disabled = true; });
+  $('ph-go').addEventListener('click', function () {
+    var cid = +$('ph-col').value, t = { done: 0, total: 0, updated: 0, added: 0, new_photos: 0, removed: 0, sizes: 0, failed: 0 }, go = this;
+    if (!cid) { return; }
+    stop = false; go.disabled = true; $('ph-col').disabled = true; $('ph-stop').style.display = ''; $('ph-stop').disabled = false;
+    $('ph-barw').hidden = false; $('ph-log').style.display = 'none'; $('ph-log').textContent = ''; $('ph-bar').style.width = '0%';
+    function paint(end) {
+      $('ph-out').innerHTML = (end ? '<b>' + esc(end) + '</b> ' : '<b>Working…</b> ') + t.done + ' of ' + t.total + ' products checked · ' + t.updated + ' got new photos (' + t.new_photos + ' photos' + (t.removed ? ', ' + t.removed + ' old removed' : '') + ')' +
+        (t.sizes ? ' · ' + t.sizes + ' sizes got their own photo' : '') + (t.added ? ' · ' + t.added + ' new products copied' : '') + (t.failed ? ' · <span style="color:var(--bad)">' + t.failed + ' photos could not be downloaded (press Update again later)</span>' : '');
+      $('ph-bar').style.width = (t.total ? Math.min(100, Math.round(t.done / t.total * 100)) : 0) + '%';
+    }
+    function finish(msg) { go.disabled = false; $('ph-col').disabled = false; $('ph-stop').style.display = 'none'; paint(msg); }
+    (function step(after, tries) {
+      if (stop) { finish('Stopped.'); return; }
+      api.post('import.photos_step', { collection_id: cid, after: after || '' }).then(function (r) {
+        t.total = r.total; ['done', 'updated', 'added', 'new_photos', 'removed', 'sizes', 'failed'].forEach(function (k) { t[k] += r[k] || 0; });
+        if (r.names.length) { $('ph-log').style.display = ''; $('ph-log').textContent += r.names.join('\n') + '\n'; $('ph-log').scrollTop = 1e9; }
+        paint();
+        if (r.next) { step(r.next, 0); } else { finish('Done.'); }
+      }, function (e) {
+        if (tries < 2) { setTimeout(function () { step(after, tries + 1); }, 3000); return; }       // a slow moment: try the same products again
+        finish('Stopped: ' + e.message);
+      });
+    })('', 0);
+  });
+});
+</script>
+<script>
+document.addEventListener('tm:ready', function (ev) {
+  if (ev.detail.demo) { return; }
+
+  var order = ['start', 'metaobjects', 'products', 'collections', 'relations', 'files', 'images', 'done'];
+  var running = false;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function show(d) {
+    if (d.configured === false) { $('noconf').style.display = 'block'; $('panel').style.display = 'none'; return; }
+    $('panel').style.display = 'block';
+    if (d.label) { $('imp-label').textContent = d.label; }
+    if (typeof d.detail === 'string') { $('imp-detail').textContent = d.detail; }
+    if (d.stage) { $('imp-bar').style.width = Math.round(order.indexOf(d.stage) / (order.length - 1) * 100) + '%'; }
+    if (d.counts) {
+      ['products', 'variants', 'collections', 'images'].forEach(function (k) { $('c-' + k).textContent = Number(d.counts[k]).toLocaleString(); });
+    }
+    if (d.log) { var l = $('imp-log'); l.textContent = d.log.join('\n'); l.scrollTop = l.scrollHeight; }
+    var er = $('imp-error');
+    if (d.error) { er.textContent = d.error; er.style.display = 'block'; } else { er.style.display = 'none'; }
+    if (d.message && !d.error) { $('imp-detail').textContent = d.message; }
+  }
+
+  function showError(e) {
+    var er = $('imp-error');
+    $('panel').style.display = 'block';
+    er.textContent = e.message; er.style.display = 'block';
+  }
+
+  function setRunning(on) {
+    running = on;
+    $('imp-start').disabled = on;
+    $('imp-stop').disabled = !on;
+    $('imp-reset').disabled = on;
+  }
+
+  var fails = 0;
+
+  // Temporary problems (server busy, connection refused for a moment) are retried by themselves.
+  function temporary(msg) {
+    return /SQLSTATE|connect|timed? ?out|Too many|gone away|unexpected reply|Cannot reach|HTTP 5\d\d|Something went wrong/i.test(String(msg || ''));
+  }
+
+  function retryLater(msg) {
+    fails++;
+    if (fails > 20 || !temporary(msg)) { setRunning(false); return false; }
+    $('panel').style.display = 'block';
+    var wait = Math.min(5 + fails * 3, 30);
+    var er = $('imp-error');
+    er.textContent = 'The server did not answer in time (' + msg + '). Trying again in ' + wait + ' seconds (' + fails + '/20)...';
+    er.style.display = 'block';
+    setTimeout(loop, wait * 1000);
+    return true;
+  }
+
+  function loop() {
+    if (!running) { return; }
+    api.post('import.run', {}).then(function (d) {
+      show(d);
+      if (d.error) { if (!retryLater(d.error)) { showError(new Error(d.error)); } return; }
+      fails = 0;
+      $('imp-error').style.display = 'none';
+      if (d.finished) { setRunning(false); return; }
+      setTimeout(loop, d.busy ? 3000 : 400);
+    }, function (e) { if (!retryLater(e.message)) { showError(e); } });
+  }
+
+  $('imp-start').onclick = function () { setRunning(true); loop(); };
+  $('imp-stop').onclick  = function () { setRunning(false); };
+  $('imp-retry').onclick = function () { api.post('import.retry', {}).then(show, showError); };
+  $('imp-reset').onclick = function () {
+    if (confirm('Start over from the beginning? Data already imported stays; it will just be checked again.')) {
+      api.post('import.reset', {}).then(show, showError);
+    }
+  };
+
+  api.get('import.status').then(show, showError);
+});
+</script>
+<script>
+document.addEventListener('tm:ready', function () {
+  var b = document.getElementById('sync-new'), out = document.getElementById('sync-out');
+  if (!b) { return; }
+  b.addEventListener('click', function () {
+    b.disabled = true; b.textContent = 'Copying… (can take a minute)'; out.style.display = 'none';
+    // the server copies for ~25 s per call and says "more" until everything is copied
+    var all = { collections: [], renamed: [], products: 0, product_names: [], menus: [], skipped: [], errors: [] }, rounds = 0;
+    function step() {
+      return api.post('import.sync_new', { at: Date.now() }).then(function (r) {
+        ['collections', 'renamed', 'product_names', 'menus', 'errors'].forEach(function (k) { all[k] = all[k].concat(r[k] || []); });
+        all.skipped = r.skipped || [];
+        all.products += r.products || 0;
+        rounds++;
+        if (r.more && rounds < 60) {
+          b.textContent = 'Copying… ' + all.products + ' new product' + (all.products === 1 ? '' : 's') + ' so far';
+          return step();
+        }
+        return all;
+      });
+    }
+    step().then(function (r) {
+      var lines = [];
+      lines.push(r.collections.length ? 'New collections: ' + r.collections.join(', ') : 'No new collections.');
+      if (r.renamed.length) { lines.push('Renamed (new address, old one still works): ' + r.renamed.join(', ')); }
+      lines.push(r.products ? 'New products copied: ' + r.products + (r.product_names.length ? ' (' + r.product_names.slice(0, 30).join(', ') + (r.product_names.length > 30 ? ', …' : '') + ')' : '') : 'No new products.');
+      lines.push(r.menus.length ? 'New menus: ' + r.menus.join(', ') : 'No new menus.');
+      r.skipped.forEach(function (x) { lines.push('Not copied: ' + x); });
+      r.errors.forEach(function (x) { lines.push('Problem: ' + x); });
+      out.textContent = lines.join('\n'); out.className = 'adm-flash ' + (r.errors.length ? 'error' : 'ok'); out.style.display = 'block';
+    }, function (e) { out.textContent = e.message + (all.products ? '\n' + all.products + ' new products were copied before this. Press the button again to carry on.' : ''); out.className = 'adm-flash error'; out.style.display = 'block'; })
+      .then(function () { b.disabled = false; b.textContent = 'Copy new products, collections & menus'; });
+  });
+});
+</script>
+</body>
+</html>

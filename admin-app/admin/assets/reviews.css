@@ -1,0 +1,55 @@
+/* Admin > Reviews (reviews/index.html): call alert, number tiles, tabs, one card per review. */
+.rva-call{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--bad-bg);color:var(--text);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:14px;box-shadow:0 0 0 1px color-mix(in srgb,var(--bad) 30%,transparent)}
+.rva-call[hidden]{display:none}
+.rva-call b{color:var(--bad);font-size:15px}
+.rva-call p{margin:4px 0 0;font-size:13px;color:var(--text-2);max-width:62ch}
+.rva-link h2,.rva-set h2{font-size:15px;margin:0 0 6px}
+.rva-link p{margin:0 0 10px;font-size:13px;color:var(--text-2);line-height:1.5;max-width:70ch}
+.rva-link[hidden]{display:none}
+.rva-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rva-row .adm-inp{width:auto;min-width:160px;flex:0 1 220px}
+.rva-out{margin:10px 0 0!important;font-size:13.5px;overflow-wrap:anywhere;color:var(--text)!important}
+.rva-out[hidden]{display:none}
+.rva-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.rva-tile{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:12px 14px}
+.rva-tile span{display:block;font-size:12.5px;color:var(--text-2)}
+.rva-tile b{display:block;font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.rva-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.rva-tabs button{border:1px solid var(--line-2);background:var(--surface);color:var(--text);border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.rva-tabs button.on{background:var(--brand-btn);border-color:var(--brand-btn);color:#fff}
+.rva-tabs button i{font-style:normal;font-size:11.5px;font-weight:700;opacity:.8}
+.rva-tabs button i:empty{display:none}
+.rva-tabs button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.adm-toolbar select.adm-inp{min-width:0}
+.rva-list{display:flex;flex-direction:column;gap:0}
+.rva-card{display:flex;flex-direction:column;gap:6px}
+.rva-card.is-call{box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 55%,transparent)}
+.rva-card p{margin:0}
+.rva-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rva-stars{color:#F5B301;font-size:16px;letter-spacing:1px;margin-right:4px}
+.rva-stars i{color:var(--line-2);font-style:normal}
+.rva-date{margin-left:auto;font-size:12px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.rva-prod{font-size:13px}
+.rva-prod a{color:var(--link)}
+.rva-title{font-weight:650}
+.rva-body{white-space:pre-line;line-height:1.5;font-size:14px;max-width:80ch;overflow-wrap:anywhere}
+.rva-pics{display:flex;gap:6px;flex-wrap:wrap}
+.rva-pics img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block;border:1px solid var(--line)}
+.rva-reply,.rva-note{font-size:13px;background:var(--surface-2);border-left:3px solid var(--brand);border-radius:6px;padding:6px 10px}
+.rva-note{border-left-color:var(--ok)}
+.rva-who{font-size:13px;color:var(--text-2)}
+.rva-who b{color:var(--text)}
+.rva-who a{color:var(--link)}
+.rva-no{color:var(--text-3)}
+.rva-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.rva-acts .adm-btn{padding:6px 12px;font-size:12.5px;text-decoration:none}
+.rva-callnow{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important}
+.rva-del{color:var(--bad)!important}
+.rva-edit{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px solid var(--line);margin-top:4px}
+.rva-edit[hidden]{display:none}
+.rva-lab{font-size:12.5px;font-weight:600;margin:0}
+.rva-empty{color:var(--text-2);font-size:14px}
+.rva-pager{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--text-2);margin:6px 0 18px}
+.rva-set{display:flex;flex-direction:column;gap:10px}
+.rva-set .adm-muted{margin:0;font-size:13px}
+@media (max-width:760px){.rva-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.rva-tile b{font-size:19px}.adm-toolbar .adm-inp{min-width:0;flex:1 1 100%}.rva-date{margin-left:0;width:100%}}

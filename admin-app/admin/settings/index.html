@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Settings - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .st-wrap{max-width:1000px}
+  .st-hero{position:relative;overflow:hidden;border-radius:18px;padding:20px 22px 18px;margin:0 0 20px;background:linear-gradient(135deg,#FFF4EA,#FFE4CF);border:1px solid #FFD8BC}
+  [data-theme=dark] .st-hero{background:linear-gradient(135deg,#2a1d14,#3a2414);border-color:#4a2e1a}
+  .st-hero h1{margin:0 0 4px;font-size:24px}
+  .st-hero p{margin:0 0 14px;color:var(--text-2);font-size:13.5px}
+  .st-hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,47,.22),transparent 70%);animation:stGlow 6s ease-in-out infinite}
+  .st-find{display:block;position:relative;max-width:480px;z-index:1}
+  .st-find input{width:100%;padding:12px 14px 12px 42px;border:1px solid #FFCBA6;border-radius:12px;font:inherit;font-size:15px;background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(255,122,47,.08)}
+  .st-find input:focus{outline:0;border-color:#FF7A2F;box-shadow:0 0 0 4px rgba(255,122,47,.16)}
+  .st-find svg{position:absolute;left:14px;top:50%;margin-top:-9px;width:18px;height:18px;stroke:#E8742F;fill:none;stroke-width:2.2;stroke-linecap:round}
+  .st-group{margin-bottom:24px}
+  .st-group h2{display:flex;align-items:center;gap:8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--text);margin:0 0 10px 2px}
+  .st-group h2:before{content:"";width:9px;height:9px;border-radius:3px;background:var(--gc);box-shadow:0 0 0 3px color-mix(in srgb,var(--gc) 20%,transparent)}
+  .st-group h2 small{font-size:11.5px;text-transform:none;letter-spacing:0;color:var(--text-3);font-weight:500}
+  .st-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .st-card{position:relative;display:flex;gap:13px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:15px;color:inherit;text-decoration:none!important;overflow:hidden;
+    transition:border-color .2s,box-shadow .2s,transform .2s;opacity:0;transform:translateY(10px);animation:stIn .45s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 35ms)}
+  .st-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gc);opacity:.85}
+  .st-card:hover,.st-card:focus-visible{border-color:color-mix(in srgb,var(--gc) 45%,var(--line));box-shadow:0 10px 24px color-mix(in srgb,var(--gc) 18%,transparent);transform:translateY(-3px)}
+  .st-card:active{transform:scale(.98)}
+  .st-ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--gc) 14%,var(--surface));transition:transform .25s}
+  .st-card:hover .st-ic{transform:rotate(-8deg) scale(1.08)}
+  .st-ic svg{width:22px;height:22px;stroke:var(--gc);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .st-card b{display:block;font-size:15px;margin-bottom:3px}
+  .st-card .st-d{display:block;color:var(--text-2);font-size:12.5px;line-height:1.45}
+  .st-go{position:absolute;right:12px;top:14px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:var(--gc);background:color-mix(in srgb,var(--gc) 10%,transparent);opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .2s}
+  .st-card:hover .st-go{opacity:1;transform:none}
+  .st-none{display:none;color:var(--text-2);padding:20px 4px}
+  /* each card's own little scene in the background (owner, 28 Nov 2026): money coming in, an invoice being written, a truck driving … */
+  .st-bg{position:absolute;right:12px;top:12px;width:92px;height:50px;pointer-events:none;color:var(--gc);opacity:.4;transition:opacity .25s}
+  .st-card:hover .st-bg{opacity:.75}
+  .st-card{flex-direction:column;gap:10px}
+  .st-go{display:none}
+  .st-card>span:not(.st-bg){position:relative;z-index:1}
+  .st-bg i,.st-bg b,.st-bg u,.st-bg em{position:absolute;font-style:normal;text-decoration:none;font-weight:800;line-height:1}
+  .bg-card i{bottom:14px;width:16px;height:16px;border-radius:50%;background:var(--gc);color:var(--surface);font-size:10px;display:grid;place-items:center;animation:stCoin 2.4s ease-in infinite}
+  .bg-card i:nth-child(1){left:22px}.bg-card i:nth-child(2){left:44px;animation-delay:.8s}.bg-card i:nth-child(3){left:66px;animation-delay:1.6s}
+  .bg-card b{left:14px;right:6px;bottom:0;height:12px;border-radius:4px 4px 7px 7px;border:2px solid currentColor}
+  @keyframes stCoin{0%{transform:translateY(-34px);opacity:0}25%{opacity:1}70%{transform:translateY(4px);opacity:1}100%{transform:translateY(8px);opacity:0}}
+  .bg-hash b{right:0;bottom:4px;height:22px;overflow:hidden;font-size:19px;letter-spacing:-.5px}
+  .bg-hash b span{display:block;height:22px;animation:stTick 4.5s steps(1) infinite}
+  @keyframes stTick{0%{transform:translateY(0)}33%{transform:translateY(-22px)}66%{transform:translateY(-44px)}100%{transform:translateY(0)}}
+  .bg-tax i{bottom:0;font-size:16px;animation:stRise 3s ease-out infinite}
+  .bg-tax i:nth-child(1){left:28px}.bg-tax i:nth-child(2){left:52px;animation-delay:1s;font-size:12px}.bg-tax i:nth-child(3){left:72px;animation-delay:2s}
+  @keyframes stRise{0%{transform:translateY(6px);opacity:0}30%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
+  .bg-doc b{right:18px;bottom:0;width:46px;height:50px;border:2px solid currentColor;border-radius:5px}
+  .bg-doc u{right:27px;height:3px;border-radius:2px;background:currentColor;width:0;animation:stWrite 3.6s ease-in-out infinite}
+  .bg-doc u:nth-of-type(1){bottom:34px}.bg-doc u:nth-of-type(2){bottom:24px;animation-delay:.6s}.bg-doc u:nth-of-type(3){bottom:14px;animation-delay:1.2s}
+  .bg-doc em{right:4px;bottom:18px;font-size:16px;animation:stPen 3.6s ease-in-out infinite}
+  @keyframes stWrite{0%{width:0}35%{width:28px}85%{width:28px;opacity:1}100%{width:28px;opacity:0}}
+  @keyframes stPen{0%,100%{transform:translate(-28px,16px) rotate(-10deg)}35%{transform:translate(0,16px)}50%{transform:translate(-28px,6px)}70%{transform:translate(0,-4px) rotate(8deg)}}
+  .bg-truck svg{position:absolute;bottom:8px;left:0;width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;animation:stDrive 3.4s linear infinite}
+  .bg-truck b{left:0;right:0;bottom:2px;height:3px;background:repeating-linear-gradient(90deg,currentColor 0 10px,transparent 10px 18px);animation:stRoad .6s linear infinite}
+  @keyframes stDrive{0%{transform:translateX(-36px)}100%{transform:translateX(96px)}}
+  @keyframes stRoad{from{background-position:18px 0}to{background-position:0 0}}
+  .bg-chat i{height:12px;border-radius:7px;background:currentColor;transform:scale(0);transform-origin:right bottom;animation:stPopIn 3.6s ease-out infinite}
+  .bg-chat i:nth-child(1){right:0;bottom:32px;width:44px}.bg-chat i:nth-child(2){right:22px;bottom:16px;width:52px;animation-delay:.6s;transform-origin:left bottom}.bg-chat i:nth-child(3){right:0;bottom:0;width:30px;animation-delay:1.2s}
+  @keyframes stPopIn{0%{transform:scale(0)}12%{transform:scale(1.08)}18%,85%{transform:scale(1)}100%{transform:scale(0)}}
+  .bg-lock i{bottom:10px;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;animation:stDot 3.2s steps(1) infinite}
+  .bg-lock i:nth-child(1){right:66px}.bg-lock i:nth-child(2){right:44px;animation-delay:.4s}.bg-lock i:nth-child(3){right:22px;animation-delay:.8s}.bg-lock i:nth-child(4){right:0;animation-delay:1.2s}
+  @keyframes stDot{0%{background:transparent}25%,85%{background:currentColor}100%{background:transparent}}
+  .bg-star i{bottom:6px;font-size:16px;opacity:.25;animation:stStar 3s ease-in-out infinite}
+  .bg-star i:nth-child(1){right:72px}.bg-star i:nth-child(2){right:54px;animation-delay:.25s}.bg-star i:nth-child(3){right:36px;animation-delay:.5s}.bg-star i:nth-child(4){right:18px;animation-delay:.75s}.bg-star i:nth-child(5){right:0;animation-delay:1s}
+  @keyframes stStar{0%,100%{opacity:.25;transform:scale(.9)}30%,70%{opacity:1;transform:scale(1.15)}}
+  .bg-team i{bottom:0;width:20px;height:26px;animation:stNod 2.4s ease-in-out infinite}
+  .bg-team i:before{content:"";position:absolute;left:5px;top:0;width:10px;height:10px;border-radius:50%;background:currentColor}
+  .bg-team i:after{content:"";position:absolute;left:0;bottom:0;width:20px;height:13px;border-radius:10px 10px 3px 3px;background:currentColor}
+  .bg-team i:nth-child(1){right:52px}.bg-team i:nth-child(2){right:26px;animation-delay:.3s}.bg-team i:nth-child(3){right:0;animation-delay:.6s}
+  @keyframes stNod{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .bg-phone b{right:20px;bottom:0;width:26px;height:44px;border:2px solid currentColor;border-radius:6px}
+  .bg-phone em{right:24px;bottom:12px;font-size:17px;animation:stOk 2.6s ease-out infinite}
+  @keyframes stOk{0%{transform:scale(0)}25%{transform:scale(1.25)}35%,85%{transform:scale(1)}100%{transform:scale(0)}}
+  .bg-clock b{right:14px;bottom:0;width:44px;height:44px;border:2px solid currentColor;border-radius:50%}
+  .bg-clock u{right:35px;bottom:21px;width:2px;height:16px;background:currentColor;transform-origin:50% 100%;animation:stHand 4s linear infinite}
+  @keyframes stHand{to{transform:rotate(360deg)}}
+  .bg-plug b{bottom:16px;width:14px;height:14px;border:2px solid currentColor;border-radius:4px}
+  .bg-plug b:nth-of-type(1){right:76px}.bg-plug b:nth-of-type(2){right:0}
+  .bg-plug i{bottom:21px;right:76px;width:5px;height:5px;border-radius:50%;background:currentColor;animation:stData 1.8s linear infinite}
+  .bg-plug i:nth-of-type(2){animation-delay:.6s}.bg-plug i:nth-of-type(3){animation-delay:1.2s}
+  @keyframes stData{from{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}to{transform:translateX(64px);opacity:0}}
+  .bg-blocks i{width:18px;height:14px;border-radius:3px;background:currentColor;animation:stDrop 3.6s ease-in infinite}
+  .bg-blocks i:nth-child(1){right:40px;bottom:0}.bg-blocks i:nth-child(2){right:18px;bottom:0;animation-delay:.5s}.bg-blocks i:nth-child(3){right:29px;bottom:16px;animation-delay:1s}
+  @keyframes stDrop{0%{transform:translateY(-40px);opacity:0}25%{transform:translateY(0);opacity:1}85%{opacity:1}100%{opacity:0}}
+  .bg-key svg{position:absolute;right:10px;bottom:4px;width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transform-origin:35% 65%;animation:stTurn 2.8s ease-in-out infinite}
+  @keyframes stTurn{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(-70deg)}}
+  @media (max-width:640px){.st-bg{right:6px;top:8px;transform:scale(.62);transform-origin:right top}}
+  @media (prefers-reduced-motion:reduce){.st-bg *{animation:none!important}}
+
+  @keyframes stIn{to{opacity:1;transform:none}}
+  @keyframes stGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+  @media (max-width:1000px){.st-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:640px){
+    .st-hero{padding:16px 15px 14px}.st-hero h1{font-size:21px}
+    .st-group h2 small{display:none}
+    .st-grid{gap:9px}
+    .st-card{flex-direction:column;gap:9px;padding:13px 12px 12px 14px}
+    .st-ic{width:40px;height:40px}
+    .st-card b{font-size:14px}
+    .st-card .st-d{font-size:11.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .st-go{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){.st-card{animation:none;opacity:1;transform:none}.st-hero:after{animation:none}}
+</style>
+</head>
+<body class="adm pending" data-nav="settings">
+<main class="adm-main">
+  <div class="st-wrap">
+    <div class="st-hero">
+    <h1>Settings</h1>
+    <p>Every setting of your store, sorted by topic. Type to find one, or tap a card.</p>
+    <label class="st-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="st-q" type="search" placeholder="Find a setting: GST, Shiprocket…" aria-label="Find a setting" autocomplete="off"></label>
+    </div>
+    <div id="st-list"></div>
+    <p class="st-none" id="st-none">No setting found. Try another word.</p>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script>
+/* Settings home: every setting as a card, in clear groups (owner, 28 Nov 2026). Each thing is in ONE place only: website
+   settings stay in Online Store, Pixel / Google Analytics in Marketing, the Shopify import in Products. Owner-only cards hide for others. */
+(function () {
+  'use strict';
+  var I = {
+    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
+    hash: '<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>',
+    tax: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    truck: '<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/>',
+    team: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/>',
+    phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    plug: '<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+    blocks: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+    num: '<path d="M4 18V8l-2 2M9 8h5v4H9v6h5M17 8h4l-3 4a3 3 0 1 1-2 5"/>',
+    bag: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    circles: '<circle cx="6" cy="12" r="3"/><circle cx="12" cy="12" r="3"/><circle cx="18" cy="12" r="3"/>',
+    filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+    meta: '<path d="M3 15c0-4 2-8 4.5-8 3.5 0 5.5 10 9 10 2 0 3.5-2 3.5-5s-1.5-5-3.5-5c-3.5 0-5.5 10-9 10C5 17 3 16.5 3 15z"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    download: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>'
+  };
+  var G = [
+    { t: 'Orders & money', col: '#E8742F', s: 'how customers pay and how orders look', c: [
+      ['../orders/checkout-settings.html', 'card', 'Payments & checkout', 'Online payment (PhonePe, Easebuzz), cash on delivery, COD fee and advance, OTP at checkout, delivery days.'],
+      ['../orders/settings.html', 'hash', 'Order numbers & staff', 'Order number (TM…), salespeople, prepaid discount.'],
+      ['taxes.html', 'tax', 'Taxes (GST)', 'GST inside or on top of prices, GST % and HSN code for each collection.'],
+      ['invoices.html', 'doc', 'Invoices', 'Your GSTIN, address and invoice number for the GST invoice of every order.']] },
+    { t: 'Shipping & messages', col: '#1F8A5B', s: 'after the order is placed', c: [
+      ['shiprocket.html', 'truck', 'Shipping (Shiprocket)', 'Send orders to Shiprocket, weight of each item, box sizes, pickup, tracking.'],
+      ['whatsapp.html', 'chat', 'WhatsApp order message', 'The WhatsApp message the customer gets when the order is placed.']] },
+    { t: 'Customers', col: '#7B3FE4', s: '', c: [
+      ['customer-login.html', 'lock', 'Customer login (OTP)', '"My account" with mobile + OTP, so customers see their orders. SMS company.'],
+      ['reviews.html', 'star', 'Reviews (Judge.me)', 'Copy all your Judge.me reviews to the product pages, with photos.']] },
+    { t: 'Team & safety', col: '#B45309', s: 'owner only', c: [
+      ['../team/index.html', 'team', 'Team & access', 'Add salespeople and content staff, choose what each person may do.', 'owner'],
+      ['devices.html', 'phone', 'Devices', 'Approve new phones and laptops of your team, remove lost ones, backup codes.', 'owner'],
+      ['activity.html', 'clock', 'Activity log', 'Who changed what and when: prices, orders, settings, logins.'],
+      ['activity.html?kind=important', 'clock', 'Important changes', 'Only the risky ones: prices, sizes (10 ml), Website / Admin, deletes, payment settings.']] },
+    { t: 'Apps & data', col: '#0E7490', s: '', c: [
+      ['integrations.html', 'plug', 'Apps & integrations', 'Every connected service and its state: Shiprocket, payments, Pixel, Shopify.'],
+      ['custom-data.html', 'blocks', 'Custom data', 'Metaobjects (perfume notes …) and product metafields.'],
+      ['api-keys.html', 'key', 'API keys', 'Keys for other software (ERP, accounting) to read or update your store.', 'owner']] }
+  ];
+
+  var TRUCK = '<svg viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>';
+  var KEY = '<svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>';
+  var BG = {
+    card: '<i>₹</i><i>₹</i><i>₹</i><b></b>',
+    hash: '<b><span>#1041</span><span>#1042</span><span>#1043</span></b>',
+    tax: '<i>%</i><i>%</i><i>%</i>',
+    doc: '<b></b><u></u><u></u><u></u><em>✎</em>',
+    truck: TRUCK + '<b></b>',
+    chat: '<i></i><i></i><i></i>',
+    lock: '<i></i><i></i><i></i><i></i>',
+    star: '<i>★</i><i>★</i><i>★</i><i>★</i><i>★</i>',
+    team: '<i></i><i></i><i></i>',
+    phone: '<b></b><em>✓</em>',
+    clock: '<b></b><u></u>',
+    plug: '<b></b><b></b><i></i><i></i><i></i>',
+    blocks: '<i></i><i></i><i></i>',
+    key: KEY
+  };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var isOwner = true;
+  function draw() {
+    var q = (document.getElementById('st-q').value || '').trim().toLowerCase(), any = false, out = '', n = 0;
+    G.forEach(function (g) {
+      var cards = g.c.filter(function (c) { return (isOwner || c[4] !== 'owner') && (!q || (c[2] + ' ' + c[3] + ' ' + g.t).toLowerCase().indexOf(q) > -1); });
+      if (!cards.length) { return; }
+      any = true;
+      out += '<section class="st-group" style="--gc:' + g.col + '"><h2>' + esc(g.t) + (g.s ? ' <small>· ' + esc(g.s) + '</small>' : '') + '</h2><div class="st-grid">' +
+        cards.map(function (c) { n++; return '<a class="st-card" style="--i:' + n + '" href="' + c[0] + '"><span class="st-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + I[c[1]] + '</svg></span><span><b>' + esc(c[2]) + '</b><span class="st-d">' + esc(c[3]) + '</span></span>' + (BG[c[1]] ? '<span class="st-bg bg-' + c[1] + '" aria-hidden="true">' + BG[c[1]] + '</span>' : '') + '<span class="st-go" aria-hidden="true">→</span></a>'; }).join('') +
+        '</div></section>';
+    });
+    document.getElementById('st-list').innerHTML = out;
+    document.getElementById('st-none').style.display = any ? 'none' : 'block';
+  }
+  document.getElementById('st-q').addEventListener('input', draw);
+  draw();
+  document.addEventListener('tm:ready', function (ev) {
+    var u = ev.detail && ev.detail.user;
+    isOwner = !u || u.role === 'owner' || u.demo;
+    draw();
+  });
+})();
+</script>
+</body>
+</html>

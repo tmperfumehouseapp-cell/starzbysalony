@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Customer login - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .cl-card{background:var(--surface);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px;max-width:760px}
+  .cl-card h2{margin:0 0 10px;font-size:15px}
+  .cl-f{display:block;margin-bottom:11px}
+  .cl-f>span{display:block;font-size:12.5px;color:var(--text-2);margin-bottom:4px;font-weight:600}
+  .cl-tg{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+  .cl-tg input{width:20px;height:20px;accent-color:#1fb855;flex:none;margin-top:1px}
+  .cl-tg b{display:block;font-size:14px}
+  .cl-tg small{display:block;color:var(--text-2);font-size:12.5px;line-height:1.45;margin-top:2px}
+  .cl-pro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .cl-pro label{border:1.5px solid var(--line-2);border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center}
+  .cl-pro label.on{border-color:var(--brand-btn);box-shadow:0 0 0 1px var(--brand-btn) inset}
+  .cl-pro input{accent-color:#c94c0a}
+  .cl-steps{margin:0 0 12px;padding-left:20px;font-size:13px;line-height:1.6;color:var(--text)}
+  .cl-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .cl-stats{display:flex;gap:10px;flex-wrap:wrap}
+  .cl-stat{flex:1;min-width:110px;background:var(--surface-2);border-radius:10px;padding:10px 12px}
+  .cl-stat b{display:block;font-size:20px}
+  .cl-stat span{font-size:12px;color:var(--text-2)}
+  .cl-safe{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px;color:var(--text)}
+  .cl-safe li:before{content:"✓ ";color:#1fb855;font-weight:800}
+  .cl-test{background:var(--surface-2);color:color-mix(in srgb,#7a3d0d var(--tx),#fff);border-radius:8px;padding:9px 11px;font-size:13px;margin-bottom:10px}
+  @media (max-width:700px){.cl-pro{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="adm pending" data-nav="settings.login">
+<main class="adm-main">
+  <div class="adm-head"><h1 style="margin:0">Customer login (OTP)</h1></div>
+  <div class="adm-flash error" id="err" style="display:none" role="alert"></div>
+  <div class="adm-flash success" id="ok" style="display:none" role="status"></div>
+  <div id="app"><div class="cl-card adm-muted">Loading…</div></div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var D = null, pick = '', flashT = null;
+  var HELP = {
+    msg91: ['Sign up at msg91.com and finish DLT registration (sender ID + OTP template).', 'In MSG91: OTP → create an OTP template with ##OTP## and copy its <b>Template ID</b>.', 'Copy your <b>Auth key</b> (top right → Authkey).'],
+    fast2sms: ['Sign up at fast2sms.com and add balance.', 'Open <b>Dev API</b> and copy the <b>API Authorization key</b>.', 'The OTP route sends only the code, without your shop name (cheapest, no DLT needed).'],
+    fast2sms_q: ['Same Fast2SMS account and the same <b>API Authorization key</b>.', 'Uses Fast2SMS <b>Quick SMS</b>: customers get "TM Perfume House: 482915 is your login OTP. Valid for 10 minutes. Do not share it with anyone."', 'Sent from a number (not a sender name), no DLT needed. Quick SMS costs more per SMS: check the price in your Fast2SMS panel.'],
+    smsalert: ['Sign up at smsalert.co.in. In SMS Alert add your DLT <b>Template ID</b> (from Airtel) and wait for its approval.', 'Copy your <b>API key</b> (Settings → API Keys) and paste it below. It is saved encrypted and never shown again.', 'Sender ID is <b>FOPIVE</b>. The OTP text is fixed to match your DLT template exactly. Cost about Rs 0.25 per OTP.'],
+    '2factor': ['Sign up at 2factor.in.', 'Copy your <b>API key</b> from the dashboard.', 'Optional: the name of your approved OTP template (for your own sender name).']
+  };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function flash(msg, type) {
+    var ok = type !== 'err';
+    $('err').style.display = ok ? 'none' : 'block'; $('ok').style.display = ok ? 'block' : 'none';
+    (ok ? $('ok') : $('err')).textContent = msg;
+    clearTimeout(flashT); if (ok) { flashT = setTimeout(function () { $('ok').style.display = 'none'; }, 5000); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function fail(e) { flash(e && e.message ? e.message : 'Something went wrong.', 'err'); }
+
+  function paint() {
+    var s = D.sms, st = D.stats, P = s.providers;
+    pick = pick || s.provider;
+    var p = P[pick];
+    $('app').innerHTML =
+      '<div class="cl-card"><label class="cl-tg"><input type="checkbox" id="en"' + (D.enabled ? ' checked' : '') + '><span><b>Customers can log in to "My account"</b>' +
+        '<small>The Account button in the shop menu opens a login page: mobile number → OTP by SMS → their orders, tracking and details. When off, the Account page says "coming soon" and offers order tracking on WhatsApp.</small></span></label></div>' +
+      '<div class="cl-card"><h2>SMS company for the OTP</h2>' + (s.test_mode ? '<div class="cl-test">Test mode is on in this server\'s config: no SMS is sent, the code is written to the log.</div>' : '') +
+        '<div class="cl-pro">' + Object.keys(P).map(function (k) { return '<label class="' + (k === pick ? 'on' : '') + '"><input type="radio" name="pro" value="' + k + '"' + (k === pick ? ' checked' : '') + '> ' + esc(P[k].label) + '</label>'; }).join('') + '</div>' +
+        (p ? '<ol class="cl-steps">' + HELP[pick].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
+          '<label class="cl-f"><span>' + esc(p.needs.key) + (s.has_key && pick.split('_')[0] === (s.provider || '').split('_')[0] ? ' (saved, ends …' + esc(s.key_end) + ' — leave empty to keep)' : '') + '</span><input class="adm-inp" id="key" type="password" autocomplete="off" spellcheck="false"></label>' +
+          (p.needs.sender ? '<label class="cl-f"><span>' + esc(p.needs.sender) + '</span><input class="adm-inp" id="snd" value="' + esc(s.sender || 'FOPIVE') + '" spellcheck="false" maxlength="11"></label>' : '') +
+          (p.needs.template ? '<label class="cl-f"><span>' + esc(p.needs.template) + '</span><input class="adm-inp" id="tpl" value="' + esc(pick === s.provider ? s.template : '') + '" spellcheck="false"></label>' : '')
+          : '<p class="adm-muted">Choose the company you have an account with.</p>') +
+        '<button class="adm-btn primary" type="button" id="save">Save</button></div>' +
+      '<div class="cl-card"><h2>Send a test OTP</h2><div class="cl-row"><input class="adm-inp" id="tph" inputmode="numeric" maxlength="10" placeholder="Your mobile number" style="max-width:220px"><button class="adm-btn" type="button" id="tgo">Send test</button></div>' +
+        '<p class="adm-muted" style="margin:8px 0 0">Save first. If the SMS does not arrive, check the key, the template and your SMS balance.</p></div>' +
+      '<div class="cl-card"><h2>Today</h2><div class="cl-stats"><div class="cl-stat"><b>' + st.otps_today + '</b><span>OTPs sent</span></div><div class="cl-stat"><b>' + st.logins_today + '</b><span>logins</span></div><div class="cl-stat"><b>' + st.wrong_today + '</b><span>wrong OTPs</span></div><div class="cl-stat"><b>' + st.active_sessions + '</b><span>logged-in devices</span></div></div></div>' +
+      '<div class="cl-card"><h2>Built-in safety</h2><ul class="cl-safe"><li>6 digit code, works 10 minutes, only once, 5 wrong tries then a new code is needed</li><li>Max 1 OTP per 30 seconds and 5 per hour per number; 15 per hour per network (stops SMS-bill attacks)</li>' +
+        '<li>Only a locked fingerprint of the code is stored; your SMS key is stored encrypted</li><li>Login cookie is secret, secure and HTTP-only, 30 days; customers can log out of every device</li><li>Customers see only orders placed with their own mobile number</li></ul></div>';
+    $('app').querySelectorAll('input[name=pro]').forEach(function (r) { r.onchange = function () { pick = r.value; paint(); }; });
+    $('save').onclick = function () {
+      var b = this; b.disabled = true;
+      api.post('customerlogin.save', { enabled: $('en').checked, provider: pick, key: $('key') ? $('key').value.trim() : '', template: $('tpl') ? $('tpl').value.trim() : '', sender: $('snd') ? $('snd').value.trim() : '' })
+        .then(function (r) { D = r; pick = r.sms.provider; paint(); flash('Saved.' + (r.enabled ? ' Customers can now log in.' : '')); }, function (e) { b.disabled = false; fail(e); api.get('customerlogin.get').then(function (r) { D = r; paint(); }); });
+    };
+    $('tgo').onclick = function () {
+      var b = this; b.disabled = true;
+      api.post('customerlogin.test', { phone: $('tph').value.trim() }).then(function () { flash('Test OTP sent. Check the phone.'); }, fail).then(function () { b.disabled = false; });
+    };
+  }
+  api.get('customerlogin.get').then(function (r) { D = r; paint(); }, fail);
+});
+</script>
+</body>
+</html>

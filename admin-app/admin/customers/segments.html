@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="robots" content="noindex, nofollow">
+<title>Customer segments - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="../assets/list-tools.css?v=20261274">
+<link rel="stylesheet" href="../assets/segments.css?v=20261215">
+</head>
+<body class="adm pending" data-nav="customers.segments">
+<main class="adm-main">
+  <div class="sg-head">
+    <div><h1>Customer segments</h1><p>Pick who you want (repeat buyers, people who looked at a perfume, abandoned checkouts…), save it as a segment, download the list.</p></div>
+    <span class="sg-sp"></span>
+    <button class="adm-btn" type="button" id="save">Save segment</button>
+    <button class="adm-btn primary" type="button" id="export">Export</button>
+  </div>
+  <div class="adm-flash" id="msg" style="display:none"></div>
+
+  <section class="sg-card sg-shop" id="shop" hidden></section>
+
+  <div class="sg-chips" id="chips" aria-label="Segments"></div>
+
+  <section class="sg-card">
+    <div class="sg-grid">
+      <div class="sg-f"><label>Number of orders</label><div class="sg-two"><input class="adm-inp" type="number" min="0" id="orders_min" placeholder="min"><span>to</span><input class="adm-inp" type="number" min="0" id="orders_max" placeholder="max"></div></div>
+      <div class="sg-f"><label>Total spent (₹)</label><div class="sg-two"><input class="adm-inp" type="number" min="0" id="spent_min" placeholder="min"><span>to</span><input class="adm-inp" type="number" min="0" id="spent_max" placeholder="max"></div></div>
+      <div class="sg-f"><label>Last order</label><div class="sg-two"><select class="adm-inp" id="last"><option value="">Any time</option><option value="within">Ordered in the last</option><option value="not_within">NOT ordered in the last</option></select><input class="adm-inp sg-days" type="number" min="1" id="last_days" placeholder="days"><span>days</span></div></div>
+      <div class="sg-f"><label>Paid by</label><div class="sg-two"><select class="adm-inp" id="pay"><option value="">COD or prepaid</option><option value="cod">Has a COD order</option><option value="prepaid">Has a prepaid order</option></select><select class="adm-inp" id="rto"><option value="">RTO: include</option><option value="exclude">No RTO (exclude)</option><option value="only">Only RTO customers</option></select></div></div>
+      <div class="sg-f sg-wide"><label>Bought these perfumes <small>(any of them)</small></label><div class="sg-pick" id="bought"></div>
+        <div class="sg-two"><select class="adm-inp" id="size"><option value="">Any size</option></select></div></div>
+      <div class="sg-f sg-wide"><label>Looked at these perfumes <small>(only people we know by OTP)</small></label><div class="sg-pick" id="viewed"></div>
+        <div class="sg-two"><span>in the last</span><select class="adm-inp" id="viewed_days"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">1 year</option></select>
+        <label class="sg-ck"><input type="checkbox" id="viewed_not_bought"> but did not buy it</label></div></div>
+      <div class="sg-f"><label>Abandoned checkout</label><div class="sg-two"><select class="adm-inp" id="abandoned"><option value="">Any</option><option value="any">Abandoned (all kinds)</option><option value="failed">Payment failed</option><option value="left">Left at payment</option><option value="otp">Verified number, no order</option><option value="none">Not abandoned</option></select>
+        <select class="adm-inp" id="abandoned_days"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select></div></div>
+      <div class="sg-f"><label>City / State</label><div class="sg-two"><input class="adm-inp" id="city" placeholder="City e.g. Surat"><input class="adm-inp" id="state" placeholder="State e.g. Gujarat"></div></div>
+      <div class="sg-f sg-wide"><label>Channel <small>(where they ordered)</small></label><div class="sg-chan" id="channel"></div></div>
+    </div>
+    <div class="sg-acts"><button class="adm-btn" type="button" id="reset">Clear filters</button></div>
+  </section>
+
+  <div class="sg-kpis" id="kpis"></div>
+  <section class="sg-card sg-list">
+    <div class="sg-wrap"><table class="sg-table">
+      <thead><tr><th>Customer</th><th>City</th><th class="num">Orders</th><th class="num">Spent</th><th>Last order</th><th>Notes</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="6" class="sg-empty">Loading…</td></tr></tbody>
+    </table></div>
+    <div class="sg-pager"><span id="pinfo"></span><span><button class="adm-btn" type="button" id="prev">← Previous</button> <button class="adm-btn" type="button" id="next">Next →</button></span></div>
+  </section>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/csv.js?v=20261141"></script>
+<script src="../assets/modal.js?v=20261141"></script>
+<script src="../assets/segments.js?v=20261216"></script>
+</body>
+</html>

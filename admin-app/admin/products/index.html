@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<title>Products - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="../assets/list-tools.css?v=20261274">
+</head>
+<body class="adm pending" data-nav="products.all">
+<main class="adm-main">
+    <div class="adm-flash info" id="demo-note" style="display:none">Sample data: this screen is not connected to your products yet. The product list and editor get real data in the next step.</div>
+    <div class="adm-head">
+      <h1>Products</h1><span class="adm-sp"></span>
+      <button class="adm-btn" type="button" id="export">Export</button>
+      <button class="adm-btn" type="button" id="import">Import</button>
+      <button class="adm-btn primary" type="button" id="addNew" data-kind="product">Add product</button>
+    </div>
+    <div class="adm-tabs" id="tabs">
+      <button class="adm-tab on" type="button" data-status="all">All <small id="n-all"></small></button>
+      <button class="adm-tab" type="button" data-status="active">Active <small id="n-active"></small></button>
+      <button class="adm-tab" type="button" data-status="draft">Draft <small id="n-draft"></small></button>
+      <button class="adm-tab" type="button" data-status="archived">Archived <small id="n-archived"></small></button>
+    </div>
+    <div class="adm-card">
+      <div class="adm-toolbar">
+        <input class="adm-inp" id="tfilter" data-server type="search" placeholder="Search name, brand or SKU">
+        <select class="adm-inp" id="f-sort">
+          <option value="newest">Sort: Newest</option><option value="oldest">Oldest</option><option value="best">Best selling</option>
+          <option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option>
+          <option value="title">Title A-Z</option><option value="updated">Recently updated</option>
+        </select>
+      </div>
+      <div id="filters"></div>
+      <table class="adm-table" id="ptable">
+        <thead><tr><th style="width:30px"><input type="checkbox" data-check-all aria-label="Select all"></th><th>Product</th><th>Status</th><th>Inventory</th><th>Type</th><th>Vendor</th><th class="num">Price</th></tr></thead>
+        <tbody id="rows">
+        </tbody>
+      </table>
+      <div class="adm-pager"><span id="pg-info"></span><span><button class="adm-btn sm" type="button" id="pg-prev">Previous</button> <button class="adm-btn sm" type="button" id="pg-next">Next</button></span></div>
+    </div>
+  </main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script src="../assets/csv.js?v=20261141"></script>
+<script src="../assets/filters.js?v=20261141"></script>
+<script src="../assets/modal.js?v=20261141"></script>
+<script src="../assets/product-csv.js?v=20261275"></script>
+<script src="../assets/add-new.js?v=20261226"></script>
+<script>
+document.addEventListener('tm:ready', function (ev) {
+  var $ = function (id) { return document.getElementById(id); };
+  if (ev.detail.demo) { $('demo-note').style.display = 'block'; return; }   // double-clicked file: no data
+
+  var KEYS = ['collection', 'type', 'vendor', 'tag', 'stock'];
+  var F = tmFilters.fromUrl(KEYS);
+  var u = new URLSearchParams(location.search);
+  var state = { status: u.get('status') || 'all', q: u.get('q') || '', sort: u.get('sort') || 'newest', page: 1 };
+  var inr = new Intl.NumberFormat('en-IN');
+  var timer = null, seq = 0, last = null, filters = null;
+  $('tfilter').value = state.q;
+  $('f-sort').value = state.sort;
+  document.querySelectorAll('#tabs .adm-tab').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-status') === state.status); });
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function money(a, b) { return a === b ? '₹' + inr.format(a) : '₹' + inr.format(a) + ' - ₹' + inr.format(b); }
+  function badge(s) {
+    var cls = s === 'active' ? 'ok' : (s === 'draft' ? 'warn' : 'gray');
+    return '<span class="adm-badge ' + cls + '">' + esc(s.charAt(0).toUpperCase() + s.slice(1)) + '</span>';
+  }
+  function query(extra) {
+    var o = { status: state.status, q: state.q, sort: state.sort, page: state.page };
+    KEYS.forEach(function (k) { if (F[k]) { o[k] = F[k]; } });
+    Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; });
+    return o;
+  }
+  function saveUrl() { tmFilters.toUrl({ status: state.status === 'all' ? '' : state.status, q: state.q, sort: state.sort === 'newest' ? '' : state.sort }); }
+
+  filters = tmFilters($('filters'), [
+    { key: 'collection', label: 'Collection', type: 'one', search: true, options: [] },
+    { key: 'type', label: 'Product type', type: 'one', search: true, options: [] },
+    { key: 'vendor', label: 'Vendor', type: 'one', search: true, options: [] },
+    { key: 'tag', label: 'Tagged with', type: 'text', placeholder: 'Type a tag, e.g. bestseller' },
+    { key: 'stock', label: 'Inventory', type: 'one', options: [['in', 'In stock'], ['low', 'Low stock (1 to 10)'], ['out', 'Out of stock'], ['untracked', 'Not tracked']] }
+  ], F, function () { state.page = 1; tmFilters.toUrl(F); load(false); });
+
+  function row(p) {
+    var thumb = p.thumb ? '<img class="adm-thumb" src="' + esc(api.asset(p.thumb)) + '" alt="" loading="lazy" width="40" height="40" style="object-fit:cover">' : '<span class="adm-thumb g6"></span>';
+    var stock = p.stock === null ? 'Not tracked' : inr.format(p.stock) + ' in stock';
+    return '<tr><td><input type="checkbox" aria-label="Select ' + esc(p.title) + '" data-id="' + p.id + '"></td>' +
+      '<td><a class="adm-prod" href="edit.html?id=' + p.id + '">' + thumb + esc(p.title) + '</a></td>' +
+      '<td>' + badge(p.status) + '</td><td' + (p.stock !== null && p.stock <= 0 ? ' style="color:var(--bad)"' : '') + '>' + esc(stock) + '</td><td>' + esc(p.type || '') + '</td><td>' + esc(p.vendor || '') +
+      '</td><td class="num">' + money(p.priceMin, p.priceMax) + '</td></tr>';
+  }
+
+  function load(meta) {
+    var my = ++seq;
+    var q = query();
+    if (meta) { q.meta = 1; }
+    api.get('products.list', q).then(function (d) {
+      if (my !== seq) { return; }                       // an older answer arrived late: ignore it
+      last = d;
+      state.page = d.page;
+      var all = document.querySelector('[data-check-all]'); if (all) { all.checked = false; }
+      var any = state.q || KEYS.some(function (k) { return F[k]; });
+      $('rows').innerHTML = d.items.length ? d.items.map(row).join('') :
+        '<tr><td colspan="7" class="adm-muted" style="padding:28px;text-align:center">' + (d.counts.all === 0 ? 'No products yet. Run the Shopify import first.' : (any ? 'No products match these filters.' : 'No products here.')) + '</td></tr>';
+      ['all', 'active', 'draft', 'archived'].forEach(function (k) { $('n-' + k).textContent = inr.format(d.counts[k]); });
+      var from = d.total ? (d.page - 1) * d.per + 1 : 0, to = Math.min(d.total, d.page * d.per);
+      $('pg-info').textContent = from + '-' + to + ' of ' + inr.format(d.total) + ' products';
+      $('pg-prev').disabled = d.page <= 1;
+      $('pg-next').disabled = d.page >= d.pages;
+      if (meta) {
+        filters.options('collection', d.collections.map(function (c) { return [String(c.id), c.title]; }));
+        filters.options('type', d.types.map(function (t) { return [t, t]; }));
+        filters.options('vendor', (d.vendors || []).map(function (t) { return [t, t]; }));
+      }
+    }, function (e) {
+      $('rows').innerHTML = '<tr><td colspan="7" style="padding:20px;color:color-mix(in srgb,#8a1f1f var(--tx),#fff)">' + esc(e.message) + '</td></tr>';
+    });
+  }
+
+  document.querySelectorAll('#tabs .adm-tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      document.querySelectorAll('#tabs .adm-tab').forEach(function (x) { x.classList.remove('on'); });
+      t.classList.add('on'); state.status = t.getAttribute('data-status'); state.page = 1; saveUrl(); load(false);
+    });
+  });
+  $('tfilter').addEventListener('input', function () {
+    clearTimeout(timer);
+    var v = this.value;
+    timer = setTimeout(function () { state.q = v.trim(); state.page = 1; saveUrl(); load(false); }, 300);
+  });
+  $('f-sort').addEventListener('change', function () { state.sort = this.value; state.page = 1; saveUrl(); load(false); });
+  $('pg-prev').addEventListener('click', function () { state.page--; load(false); });
+  $('pg-next').addEventListener('click', function () { state.page++; load(false); });
+
+  tmProductCsv({
+    exportBtn: $('export'), importBtn: $('import'),
+    current: function () { return { last: last, query: query(), any: !!(state.q || state.status !== 'all' || KEYS.some(function (k) { return F[k]; })),
+      selected: Array.prototype.map.call(document.querySelectorAll('#rows input[data-id]:checked'), function (c) { return c.getAttribute('data-id'); }) }; },
+    reload: function () { load(false); }
+  });
+
+  $('rows').innerHTML = '<tr><td colspan="7" class="adm-muted" style="padding:28px;text-align:center">Loading...</td></tr>';
+  load(true);
+});
+</script>
+</body>
+</html>
