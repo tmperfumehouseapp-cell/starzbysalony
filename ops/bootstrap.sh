@@ -8,7 +8,7 @@ REPO_URL="${REPO_URL:-https://github.com/tmperfumehouseapp-cell/starzbysalony.gi
 REPO_DIR="${REPO_DIR:-$HOME/repos/starzbysalony}"
 SITE_DIR="${SITE_DIR:-$HOME/htdocs/www.starzbysalony.com}"
 BRANCH="${BRANCH:-main}"
-SITE_URL="${SITE_URL:-https://starzbysalony.com}"
+SITE_URL="${SITE_URL:-https://www.starzbysalony.com}"
 BRAND_NAME="${BRAND_NAME:-Starz by Salony}"
 
 for t in git php mysql rsync flock; do command -v "$t" >/dev/null || { echo "Missing tool: $t"; exit 1; }; done
