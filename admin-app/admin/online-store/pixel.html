@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Meta Pixel - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .od-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .od-head h1{margin:0}
+  .od-card{background:var(--surface);border-radius:12px;padding:16px 18px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+  .od-card h3{margin:0 0 10px;font-size:14px}
+  .od-in{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:9px 10px;font:inherit;background:var(--surface);color:var(--text)}
+  .od-in:focus{outline:2px solid var(--focus);outline-offset:-1px}
+  .od-btn{display:inline-block;padding:8px 14px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);font:inherit;font-weight:600;cursor:pointer;color:var(--text)}
+  .od-btn.primary{background:var(--brand-btn);border-color:var(--brand-btn);color:#fff}
+  .od-btn.primary:hover{background:var(--brand-btn-hover)}
+  .od-btn:disabled{opacity:.5;cursor:not-allowed}
+  .od-flash{border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:13px;display:none}
+  .od-flash.on{display:block}
+  .od-flash.err{background:color-mix(in srgb,#fde2e2 var(--tint),var(--surface));color:color-mix(in srgb,#8a1f1f var(--tx),#fff)}
+  .od-flash.ok{background:color-mix(in srgb,#d4f0dd var(--tint),var(--surface));color:color-mix(in srgb,#0d5c2a var(--tx),#fff)}
+  .px-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:760px}
+  .px-lab{display:block;font-size:12px;color:var(--text-2);margin:0 0 4px}
+  .px-help{color:var(--text-2);font-size:12px;margin-top:4px;line-height:1.45}
+  .px-id{font:600 16px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
+  .px-state{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--surface-3);color:var(--text-2)}
+  .px-state.live{background:color-mix(in srgb,#d3f5e2 var(--tint),var(--surface));color:color-mix(in srgb,#0d5c3d var(--tx),#fff)}
+  .px-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .px-top h3{margin:0}
+  .px-sw{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);font-size:13.5px;cursor:pointer}
+  .px-sw:first-of-type{border-top:0}
+  .px-sw input{margin-top:3px;width:18px;height:18px;flex:none}
+  .px-sw b{display:block}
+  .px-sw.fixed{cursor:default;opacity:.75}
+  .px-tog{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;background:var(--surface-2);margin-top:14px;cursor:pointer;font-size:14px}
+  .px-tog input{width:20px;height:20px;flex:none}
+  .px-note{background:color-mix(in srgb,#e8f0fe var(--tint),var(--surface));color:color-mix(in srgb,#1e3a8a var(--tx),#fff);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5}
+  .px-steps{margin:8px 0 0;padding-left:20px;font-size:13.5px;line-height:1.7}
+  @media (max-width:700px){ .od-head .od-btn{flex:1} .od-card{padding:14px} }
+</style>
+</head>
+<body class="adm pending" data-nav="marketing.pixel">
+<main class="adm-main">
+  <div class="od-head"><h1>Meta Pixel</h1><span id="state" class="px-state">Off</span><span style="flex:1"></span><button class="od-btn primary" id="save" type="button">Save</button></div>
+  <div class="od-flash" id="flash" role="alert"></div>
+
+  <div class="px-grid">
+    <div class="od-card">
+      <div class="px-top"><h3>Your pixel</h3></div>
+      <label class="px-lab" for="pid">Pixel ID</label>
+      <input class="od-in px-id" id="pid" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="e.g. 1234567890123456">
+      <div class="px-help">Meta Events Manager &rarr; Data sources &rarr; your pixel &rarr; the number under its name. Only the number, nothing else. It is not a password, every website shows it in its page source.</div>
+      <label class="px-tog"><input type="checkbox" id="on"><span><b>Send events to this pixel from the website</b><div class="px-help" style="margin:2px 0 0">Switch off to stop all tracking at once. Saving applies to every page right away.</div></span></label>
+    </div>
+
+    <div class="od-card">
+      <h3>What the website sends to Meta</h3>
+      <div class="px-sw fixed"><input type="checkbox" checked disabled><span><b>PageView</b><div class="px-help">Every page a visitor opens.</div></span></div>
+      <label class="px-sw"><input type="checkbox" id="ev_view_content"><span><b>ViewContent</b><div class="px-help">A product page is opened (with the product, price and the variant shown).</div></span></label>
+      <label class="px-sw"><input type="checkbox" id="ev_add_to_cart"><span><b>AddToCart</b><div class="px-help">A product is added to the cart, from a product page, the cart drawer or the cart page.</div></span></label>
+      <label class="px-sw"><input type="checkbox" id="ev_initiate_checkout"><span><b>InitiateCheckout</b><div class="px-help">The checkout page is opened with the cart items and total.</div></span></label>
+      <label class="px-sw"><input type="checkbox" id="ev_add_payment_info"><span><b>AddPaymentInfo</b><div class="px-help">The customer presses Pay on the checkout page (online or cash on delivery), with the total.</div></span></label>
+      <label class="px-sw"><input type="checkbox" id="ev_search"><span><b>Search</b><div class="px-help">A visitor searches the shop: the search results page, or typing in the quick search box.</div></span></label>
+      <label class="px-sw"><input type="checkbox" id="ev_whatsapp_click"><span><b>WhatsAppClick</b> <small style="color:var(--text-2)">(custom event)</small><div class="px-help">A visitor taps any WhatsApp link (wa.me, api.whatsapp.com). It carries the page type (product, category, home) and the page address. Same event you used on Shopify.</div></span></label>
+      <label class="px-sw"><input type="checkbox" id="ev_purchase"><span><b>Purchase</b><div class="px-help">The order is paid: the thank-you page, or a payment link that was just paid. Sent once per order. The order number is the event ID.</div></span></label>
+    </div>
+
+    <div class="od-card">
+      <h3>Product IDs (so ads match your catalog)</h3>
+      <label class="px-lab" for="idfmt">Send products to Meta as</label>
+      <select class="od-in" id="idfmt">
+        <option value="variant">Variant number (same as your Facebook catalog and the website product list) - recommended</option>
+        <option value="shopify">Shopify style (shopify_IN_productid_variantid)</option>
+        <option value="simple">Simple product number</option>
+      </select>
+      <div id="ccrow" style="margin-top:10px"><label class="px-lab" for="country">Country code in that format</label><input class="od-in" id="country" maxlength="2" style="max-width:100px;text-transform:uppercase" placeholder="IN"></div>
+      <div class="px-help">Use the first choice: your catalog (made by the Shopify app, and the website product list <b>/tm-feed/facebook.csv</b>) uses the variant number as the product ID, so the pixel, the catalog and your ads match. Products that came from Shopify keep their Shopify numbers.</div>
+    </div>
+
+    <div class="od-card" id="capiCard">
+      <div class="px-top"><h3>Conversions API (server side)</h3><span id="capiState" class="px-state">Off</span></div>
+      <div class="px-help" style="margin:0 0 12px;font-size:13px">When an order is paid, <b>your server</b> also tells Meta about the Purchase. Ad blockers and iPhone privacy cannot stop it, so Meta sees almost every sale (like Shopify does). The same order number is sent from the browser and the server, so Meta counts each sale <b>once</b>.</div>
+      <label class="px-lab" for="capiToken">Access token</label>
+      <input class="od-in" id="capiToken" type="password" autocomplete="new-password" placeholder="paste to set or change">
+      <div class="px-help" id="capiTokInfo">Events Manager &gt; your pixel &gt; Settings &gt; Conversions API &gt; <b>Generate access token</b>. Saved encrypted, never shown again.</div>
+      <label class="px-tog"><input type="checkbox" id="capiOn"><span><b>Send Purchase from the server too</b><div class="px-help" style="margin:2px 0 0">Website orders and payment links, when they are paid. Test payments are never sent.</div></span></label>
+      <details style="margin-top:12px"><summary class="px-help" style="cursor:pointer;font-size:13px">Test it first (recommended)</summary>
+        <div class="px-help" style="font-size:13px">Events Manager &gt; your pixel &gt; <b>Test events</b> &gt; copy the code that starts with TEST. Paste it here and press <b>Send test event</b>: a sample Purchase of ₹1 shows up there (it is not counted as a sale).</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="od-in" id="capiCode" autocomplete="off" placeholder="TEST12345" style="max-width:200px;text-transform:uppercase"><button class="od-btn" type="button" id="capiTest">Send test event</button></div>
+        <label class="px-sw" style="border-top:0;padding-bottom:0"><input type="checkbox" id="capiKeep"><span>Also send real orders as test events for now (they show in Test events only). Untick when everything looks right.</span></label>
+        <label class="px-sw" style="border-top:0;padding-top:4px"><input type="checkbox" id="capiClear"><span>Remove the saved token</span></label>
+      </details>
+      <div style="margin-top:12px"><button class="od-btn primary" type="button" id="capiSave">Save Conversions API</button></div>
+      <div id="capiRecent" style="margin-top:14px"></div>
+    </div>
+
+    <div class="od-card">
+      <h3>Your own script (optional)</h3>
+      <label class="px-lab" for="custom">Paste any extra tracking script here</label>
+      <textarea class="od-in" id="custom" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" style="font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto" placeholder="&lt;script&gt;&#10;  // your code&#10;&lt;/script&gt;"></textarea>
+      <div class="px-help">It goes into the head of every page, the checkout and payment-link pages too, <b>only while the switch above is on</b> and never for logged-in staff. So it starts together with the pixel at go-live. Do not paste the WhatsAppClick script here, it is already built in. Leave empty if you do not need it.</div>
+    </div>
+
+    <div class="od-card">
+      <h3>How to check that it works</h3>
+      <ol class="px-steps">
+        <li>Install the free <b>Meta Pixel Helper</b> extension in Chrome.</li>
+        <li>Open your website in a window where you are <b>not</b> logged in to this admin (staff are never tracked).</li>
+        <li>Open a product, add it to the cart, open the checkout. The Helper shows each event.</li>
+        <li>In Meta Events Manager, open <b>Test events</b> to see them arrive.</li>
+      </ol>
+      <div class="px-note" style="margin-top:12px"><b>Good to know.</b> Staff logged in to the admin are not counted. Test payments (while the gateway is in Test mode) never send Purchase. Pages that Chrome only pre-loads in the background send nothing until the visitor really opens them.</div>
+    </div>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); }, flashT = null;
+  var EV = ['view_content', 'add_to_cart', 'initiate_checkout', 'add_payment_info', 'search', 'whatsapp_click', 'purchase'];
+  function flash(msg, kind) { var f = $('flash'); f.textContent = msg; f.className = 'od-flash on ' + (kind || 'ok'); clearTimeout(flashT); flashT = setTimeout(function () { f.className = 'od-flash'; }, kind === 'err' ? 9000 : 3500); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function fail(e) { flash(e && e.message ? e.message : 'Something went wrong.', 'err'); }
+  function paintState() {
+    var live = $('on').checked && /\d/.test($('pid').value);
+    $('state').textContent = live ? 'Live on website' : 'Off';
+    $('state').className = 'px-state' + (live ? ' live' : '');
+    $('ccrow').hidden = $('idfmt').value !== 'shopify';
+  }
+  function fill(r) {
+    var c = r.pixel;
+    $('pid').value = c.id; $('on').checked = !!c.on;
+    EV.forEach(function (k) { $('ev_' + k).checked = !!c.events[k]; });
+    $('idfmt').value = c.idfmt; $('country').value = c.country; $('custom').value = c.custom || '';
+    paintState();
+  }
+  ['pid', 'on', 'idfmt'].forEach(function (id) { $(id).addEventListener('input', paintState); $(id).addEventListener('change', paintState); });
+  $('pid').addEventListener('input', function () { this.value = this.value.replace(/[^\d\s]/g, ''); });
+  $('save').addEventListener('click', function () {
+    var b = this, events = {}; b.disabled = true;
+    EV.forEach(function (k) { events[k] = $('ev_' + k).checked ? 1 : 0; });
+    api.post('pixel.save', { id: $('pid').value.replace(/\s+/g, ''), on: $('on').checked ? 1 : 0, events: events, idfmt: $('idfmt').value, country: $('country').value || 'IN', custom: $('custom').value })
+      .then(function (r) { fill(r); flash(r.pixel.on ? 'Saved. The pixel is live on your website now.' : 'Saved. The pixel is off, nothing is sent.'); }, fail)
+      .then(function () { b.disabled = false; });
+  });
+  // ---- Conversions API
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function capi(r) {
+    var c = r.capi, list = r.capi_recent || [];
+    $('capiOn').checked = !!c.on; $('capiToken').value = ''; $('capiClear').checked = false;
+    $('capiKeep').checked = !!c.test_code; if (c.test_code) { $('capiCode').value = c.test_code; $('capiCard').querySelector('details').open = true; }
+    $('capiTokInfo').innerHTML = c.token_saved ? 'A token is saved (encrypted). Paste a new one only to change it.' : 'Events Manager &gt; your pixel &gt; Settings &gt; Conversions API &gt; <b>Generate access token</b>. Saved encrypted, never shown again.';
+    $('capiState').textContent = c.on ? (c.test_code ? 'On (test mode)' : 'On') : 'Off';
+    $('capiState').className = 'px-state' + (c.on ? ' live' : '');
+    $('capiRecent').innerHTML = list.length ? '<div class="px-lab">Last orders sent by the server</div>' + list.map(function (x) {
+      return '<div class="px-help" style="display:flex;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0;margin:0"><span><b>' + esc(x.number) + '</b> · ' + esc(x.status) + (x.error ? ' · ' + esc(x.error) : '') + '</span><span>' + esc(x.at) + '</span></div>';
+    }).join('') : '';
+  }
+  $('capiSave').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    api.post('pixel.capi_save', { on: $('capiOn').checked ? 1 : 0, token: $('capiToken').value.trim(), token_clear: $('capiClear').checked ? 1 : 0, test_code: $('capiKeep').checked ? $('capiCode').value.trim() : '' })
+      .then(function (r) { capi(r); flash(r.capi.on ? 'Saved. Paid orders are now also sent to Meta from the server.' : 'Saved. The Conversions API is off.'); }, function (e) { fail(e); api.get('pixel.get').then(capi); })
+      .then(function () { b.disabled = false; });
+  });
+  $('capiTest').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    api.post('pixel.capi_test', { test_code: $('capiCode').value.trim() })
+      .then(function () { flash('Test event sent. Look in Events Manager > Test events (it can take a minute).'); }, fail)
+      .then(function () { b.disabled = false; });
+  });
+  api.get('pixel.get').then(function (r) { fill(r); capi(r); }, fail);
+});
+</script>
+</body>
+</html>

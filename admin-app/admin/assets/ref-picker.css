@@ -1,0 +1,30 @@
+/* Linked-item fields (files, entries, products) in the admin: chips + upload / choose, and the search dialog. */
+.rp{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rp-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.rp-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;background:var(--surface-2,var(--surface-2));border:1px solid var(--line,var(--line));border-radius:8px;padding:3px 4px 3px 4px;font-size:13px}
+.rp-chip img{width:32px;height:32px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:var(--surface)}
+.rp-chip audio{height:32px;max-width:220px}
+.rp-chip .rp-vid{width:120px;max-height:80px;border-radius:6px}
+.rp-chip.file{padding-left:4px}
+.rp-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:240px}
+.rp-rm{border:0;background:none;cursor:pointer;width:24px;height:24px;border-radius:50%;font-size:16px;line-height:1;color:var(--text-2,var(--text-2))}
+.rp-rm:hover{background:rgba(0,0,0,.08)}
+.rp-empty{font-size:13px;padding:4px 0}
+.rp-acts{display:flex;gap:6px;flex-wrap:wrap}
+.rp-up.busy{opacity:.6;pointer-events:none}
+.rp-dlg{border:0;border-radius:12px;padding:0;width:min(520px,calc(100vw - 32px));max-height:min(640px,calc(100vh - 48px));box-shadow:0 20px 60px rgba(0,0,0,.25);background:var(--surface,var(--surface));color:var(--text,var(--text))}
+.rp-dlg::backdrop{background:rgba(0,0,0,.35)}
+.rp-dlg-in{display:flex;flex-direction:column;gap:10px;padding:14px;max-height:inherit}
+.rp-dlg-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rp-dlg-t{font-size:15px;text-transform:capitalize}
+.rp-x{border:0;background:none;font-size:22px;cursor:pointer;width:32px;height:32px;border-radius:8px}
+.rp-x:hover{background:rgba(0,0,0,.06)}
+.rp-list{overflow:auto;display:flex;flex-direction:column;gap:2px;min-height:120px;max-height:52vh}
+.rp-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:8px;padding:6px 8px;cursor:pointer;font:inherit;color:inherit}
+.rp-item:hover{background:var(--surface-2,var(--surface-2))}
+.rp-item.on{background:var(--surface-3);border-color:color-mix(in srgb,#9fd3b0 var(--tintb),var(--surface))}
+.rp-item img,.rp-ph{width:36px;height:36px;border-radius:6px;object-fit:cover;flex:0 0 auto}
+.rp-ph{display:grid;place-items:center;background:color-mix(in srgb,#f3e6da var(--tint),var(--surface));color:color-mix(in srgb,#a0522d var(--tx),#fff);font-weight:700}
+.rp-item small{margin-left:auto;font-size:11px}
+.rp-wait{padding:16px 8px}
+.rp-dlg-f{display:flex;align-items:center;justify-content:space-between;gap:8px}

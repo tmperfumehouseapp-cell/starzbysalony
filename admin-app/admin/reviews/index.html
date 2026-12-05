@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E0E10">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="robots" content="noindex, nofollow">
+<title>Reviews - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<link rel="stylesheet" href="../assets/reviews.css?v=20261218">
+</head>
+<body class="adm pending" data-nav="reviews">
+<main class="adm-main">
+  <div class="adm-head"><h1>Reviews</h1><button class="adm-btn" type="button" id="linkBtn">Make a review link</button></div>
+  <div class="adm-flash" id="msg" hidden></div>
+
+  <div class="rva-call" id="callBox" hidden>
+    <div><b id="callTitle"></b><p>These customers gave 1 or 2 stars. Call them, solve the problem, then press <b>Mark as called</b>. 1 star reviews stay hidden from the website.</p></div>
+    <button class="adm-btn" type="button" id="callShow">Show them</button>
+  </div>
+
+  <div class="rva-link adm-card" id="linkBox" hidden>
+    <h2>Personal review link for one order</h2>
+    <p>Type the order number. Send the link to the customer on WhatsApp: they can review every perfume of the order without an OTP. The automatic WhatsApp message from HRMS will use the same link.</p>
+    <form class="rva-row" id="linkForm"><input class="adm-inp" id="linkOrder" placeholder="TM10482" autocomplete="off" aria-label="Order number"><button class="adm-btn primary" type="submit">Get link</button></form>
+    <p class="rva-out" id="linkOut" hidden></p>
+  </div>
+
+  <div class="rva-tiles">
+    <div class="rva-tile"><span>Waiting for approval</span><b id="n-wait">–</b></div>
+    <div class="rva-tile"><span>Need a call</span><b id="n-call">–</b></div>
+    <div class="rva-tile"><span>Average rating (live)</span><b id="n-avg">–</b></div>
+    <div class="rva-tile"><span>New this month</span><b id="n-month">–</b></div>
+  </div>
+
+  <div class="rva-tabs" role="tablist" id="tabs">
+    <button type="button" role="tab" data-f="waiting">Waiting <i id="t-waiting"></i></button>
+    <button type="button" role="tab" data-f="call">Need a call <i id="t-call"></i></button>
+    <button type="button" role="tab" data-f="live">Live <i id="t-live"></i></button>
+    <button type="button" role="tab" data-f="hidden">Hidden <i id="t-hidden"></i></button>
+    <button type="button" role="tab" data-f="all">All</button>
+  </div>
+  <div class="adm-toolbar">
+    <input class="adm-inp" id="q" type="search" placeholder="Search name, mobile, order, perfume, text" aria-label="Search reviews">
+    <select class="adm-inp" id="stars" aria-label="Stars"><option value="0">All stars</option><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select>
+    <select class="adm-inp" id="source" aria-label="Where from"><option value="">From everywhere</option><option value="website">Website form</option><option value="link">WhatsApp link</option><option value="judgeme">Judge.me (old)</option></select>
+    <label class="adm-switch"><input type="checkbox" id="photos"> With photos</label>
+  </div>
+
+  <div id="list" class="rva-list" aria-live="polite"><p class="adm-muted">Loading…</p></div>
+  <div class="rva-pager" id="pager"></div>
+
+  <div class="adm-card rva-set">
+    <h2>Review settings</h2>
+    <label class="adm-switch"><input type="checkbox" id="setForm"> Show the <b>Write a review</b> button on product pages</label>
+    <label class="adm-switch"><input type="checkbox" id="setAuto"> Show 4–5 star reviews from buyers at once (no approval needed)</label>
+    <p class="adm-muted" id="smsNote" hidden>The OTP SMS is not set up yet (Settings &gt; Customer login), so customers can only review through a WhatsApp link for now.</p>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/reviews.js?v=20261218"></script>
+</body>
+</html>

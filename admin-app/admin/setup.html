@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Create owner account - TM Admin</title>
+<link rel="stylesheet" href="assets/admin.css?v=20261252">
+</head>
+<body class="adm-bare pending">
+<div class="adm-auth">
+  <div class="adm-auth-brand">TM ADMIN</div>
+  <form class="adm-auth-card" id="f" style="display:none" autocomplete="off">
+    <h1 class="adm-auth-title">Create owner account</h1>
+    <p class="adm-muted">One-time setup. This page stops working as soon as the account exists.</p>
+    <div class="adm-flash error" id="err" style="display:none"></div>
+    <label class="adm-lab" for="name">Your name</label>
+    <input class="adm-inp" id="name" required>
+    <label class="adm-lab" for="email">Email</label>
+    <input class="adm-inp" id="email" type="email" required autocomplete="username">
+    <label class="adm-lab" for="password">Password (at least 10 characters)</label>
+    <input class="adm-inp" id="password" type="password" minlength="10" required autocomplete="new-password">
+    <label class="adm-lab" for="password2">Repeat password</label>
+    <input class="adm-inp" id="password2" type="password" minlength="10" required autocomplete="new-password">
+    <button class="adm-btn primary full" id="go" type="submit">Create account</button>
+  </form>
+  <div class="adm-auth-card" id="nope" style="display:none"><h1 class="adm-auth-title">Page not found</h1></div>
+</div>
+<script src="assets/api.js?v=20261108"></script>
+<script src="assets/pw-eye.js?v=20261144"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var key = new URLSearchParams(location.search).get('key') || '';
+
+  api.get('auth.setup_check', { key: key }).then(function (d) {
+    $(d.allowed ? 'f' : 'nope').style.display = 'block';
+    document.body.classList.remove('pending');
+  }, function () { $('nope').style.display = 'block'; document.body.classList.remove('pending'); });
+
+  $('f').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    $('err').style.display = 'none';
+    $('go').disabled = true;
+    api.post('auth.setup', {
+      key: key, name: $('name').value, email: $('email').value,
+      password: $('password').value, password2: $('password2').value
+    }).then(function () {
+      location.replace('dashboard.html');
+    }, function (e) {
+      $('err').textContent = e.message; $('err').style.display = 'block';
+      $('go').disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

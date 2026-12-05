@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Invoices - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .iv-card{background:var(--surface);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px;max-width:760px}
+  .iv-card h2{margin:0 0 10px;font-size:15px}
+  .iv-f{display:block;margin-bottom:11px}
+  .iv-f>span{display:block;font-size:12.5px;color:var(--text-2);margin-bottom:4px;font-weight:600}
+  .iv-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .iv-ex{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--surface-2);border-radius:6px;padding:2px 7px}
+  textarea.adm-inp{min-height:70px;resize:vertical}
+  @media (max-width:700px){.iv-two{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="adm pending" data-nav="settings.invoices">
+<main class="adm-main">
+  <div class="adm-head"><h1 style="margin:0;flex:1">Invoices</h1><button class="adm-btn primary" type="button" id="save">Save</button></div>
+  <div class="adm-flash error" id="err" style="display:none" role="alert"></div>
+  <div class="adm-flash success" id="ok" style="display:none" role="status"></div>
+  <p class="adm-muted" style="margin:-6px 0 14px;max-width:760px">These details print on every GST invoice. Open any order and press <b>Invoice</b> to print it or save it as PDF.
+    GST rates and HSN codes come from <a href="taxes.html">Settings → Taxes (GST)</a>.</p>
+  <div id="app"><div class="iv-card adm-muted">Loading…</div></div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); }, D = null, flashT = null;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function flash(msg, type) {
+    var ok = type !== 'err';
+    $('err').style.display = ok ? 'none' : 'block'; $('ok').style.display = ok ? 'block' : 'none';
+    (ok ? $('ok') : $('err')).textContent = msg;
+    clearTimeout(flashT); if (ok) { flashT = setTimeout(function () { $('ok').style.display = 'none'; }, 4000); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function fy() { var d = new Date(), y = d.getFullYear(), s = d.getMonth() >= 3 ? y : y - 1; return String(s).slice(2) + String(s + 1).slice(2); }
+  function paint() {
+    var c = D.config;
+    $('app').innerHTML =
+      '<div class="iv-card"><h2>Your business</h2>' +
+        '<label class="iv-f"><span>Legal / business name</span><input class="adm-inp" id="legal_name" maxlength="120" value="' + esc(c.legal_name) + '"></label>' +
+        '<div class="iv-two"><label class="iv-f"><span>GSTIN</span><input class="adm-inp" id="gstin" maxlength="15" value="' + esc(c.gstin) + '" placeholder="24ABCDE1234F1Z5" style="text-transform:uppercase"></label>' +
+        '<label class="iv-f"><span>State (decides CGST+SGST or IGST)</span><select class="adm-inp" id="state">' + D.states.map(function (s) { return '<option' + (s === c.state ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label></div>' +
+        '<label class="iv-f"><span>Address</span><textarea class="adm-inp" id="address" maxlength="400" placeholder="Shop no., building, area, city - pincode">' + esc(c.address) + '</textarea></label>' +
+        '<div class="iv-two"><label class="iv-f"><span>Phone</span><input class="adm-inp" id="phone" maxlength="40" value="' + esc(c.phone) + '"></label>' +
+        '<label class="iv-f"><span>Email</span><input class="adm-inp" id="email" type="email" maxlength="120" value="' + esc(c.email) + '"></label></div></div>' +
+      '<div class="iv-card"><h2>Invoice number</h2>' +
+        '<label class="iv-f"><span>Prefix (1 to 6 letters)</span><input class="adm-inp" id="prefix" maxlength="6" value="' + esc(c.prefix) + '" style="max-width:160px;text-transform:uppercase"></label>' +
+        '<p class="adm-muted" style="margin:0">Numbers go in order and start again every financial year (April). Example: <span class="iv-ex" id="ex"></span>. An order keeps its number once it is made.</p></div>' +
+      '<div class="iv-card"><h2>Bottom of the invoice</h2>' +
+        '<label class="iv-f"><span>Terms (optional)</span><textarea class="adm-inp" id="terms" maxlength="600">' + esc(c.terms) + '</textarea></label>' +
+        '<label class="iv-f"><span>Signature line</span><input class="adm-inp" id="signatory" maxlength="60" value="' + esc(c.signatory) + '"></label></div>';
+    var ex = function () { $('ex').textContent = ($('prefix').value.toUpperCase() || 'TMPH') + '/' + fy() + '/0001'; };
+    $('prefix').addEventListener('input', ex); ex();
+  }
+  $('save').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    var body = {}; ['legal_name', 'gstin', 'state', 'address', 'phone', 'email', 'prefix', 'terms', 'signatory'].forEach(function (k) { body[k] = $(k).value; });
+    api.post('invoice.save', body).then(function (r) { D = r; paint(); flash('Saved. New and re-opened invoices show these details.'); }, function (e) { flash(e.message, 'err'); }).then(function () { b.disabled = false; });
+  });
+  api.get('invoice.settings').then(function (r) { D = r; paint(); }, function (e) { flash(e.message, 'err'); });
+});
+</script>
+</body>
+</html>

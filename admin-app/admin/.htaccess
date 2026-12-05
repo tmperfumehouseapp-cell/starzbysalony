@@ -1,0 +1,36 @@
+# TM frontend (web root) - static HTML/CSS/JS + product images.
+#
+# SPEED: browsers keep assets/*.css and *.js for 7 days. Every page links them with "?v=20261108".
+# When you change a CSS or JS file, change that number in all pages (search and replace "?v=20261108"),
+# otherwise people keep the old file for up to a week.
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+
+# Hidden files and server folders are never served
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+    AddOutputFilterByType DEFLATE application/javascript application/json image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp  "access plus 1 year"
+    ExpiresByType image/jpeg  "access plus 1 year"
+    ExpiresByType image/png   "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType text/css    "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType text/javascript "access plus 7 days"
+    ExpiresByType text/html   "access plus 0 seconds"
+</IfModule>

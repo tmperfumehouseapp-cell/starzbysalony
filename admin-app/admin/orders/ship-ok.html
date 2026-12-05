@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E0E10">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="robots" content="noindex, nofollow">
+<title>Send AWB - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  /* "OK, send AWB": opened from the notification an order's creator gets (Services/ShipAsk.php) */
+  .so-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:520px}
+  .so-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .so-top h2{margin:0;font-size:20px}.so-tot{font-size:20px;font-weight:700}
+  .so-who{color:var(--text-2);margin:4px 0 12px;font-size:14px}
+  .so-pill{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface-2);margin-right:6px}
+  .so-items{list-style:none;padding:0;margin:12px 0;border-top:1px solid var(--line)}
+  .so-items li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .so-items li span:first-child{min-width:0;overflow-wrap:anywhere}
+  .so-ok{width:100%;font-size:17px;padding:15px;margin-top:6px}
+  .so-res{margin-top:14px;padding:14px;border-radius:12px;font-size:15px;line-height:1.5;display:none}
+  .so-res.good{display:block;background:color-mix(in srgb,#16a34a 12%,var(--surface));color:var(--text)}
+  .so-res.bad{display:block;background:color-mix(in srgb,#dc2626 12%,var(--surface));color:var(--text)}
+  .so-res b{font-size:17px}
+  .so-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body class="adm pending" data-nav="orders.all">
+<main class="adm-main">
+  <div class="adm-head"><h1>Send to Shiprocket</h1></div>
+  <div class="so-card" id="card"><div class="adm-muted">Loading the order…</div></div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var q = new URLSearchParams(location.search), id = parseInt(q.get('id') || '0', 10), go = q.get('go') === '1';
+  var card = document.getElementById('card');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function inr(n) { return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+  if (!id) { card.innerHTML = '<div class="adm-muted">No order chosen.</div>'; return; }
+
+  var O = null;
+  function done(row) {
+    var r = document.getElementById('res');
+    r.className = 'so-res good';
+    r.innerHTML = row && row.awb
+      ? '✅ <b>Done.</b> AWB <b>' + esc(row.awb) + '</b>' + (row.courier ? ' · ' + esc(row.courier) : '') + '<div class="so-links">' +
+        (row.label_url ? '<a class="adm-btn" href="' + esc(row.label_url) + '" target="_blank" rel="noopener">Label</a>' : '') +
+        (row.track_url ? '<a class="adm-btn" href="' + esc(row.track_url) + '" target="_blank" rel="noopener">Track</a>' : '') + '</div>'
+      : '✅ <b>Sent to Shiprocket</b> (it is in <b>New</b>; the courier is chosen in Shiprocket).';
+    var b = document.getElementById('ok'); b.textContent = row && row.awb ? 'Done' : 'Sent'; b.disabled = true;
+  }
+  function paint(o, items, sr) {
+    var row = sr && sr.row;
+    var pay = o.payment_status === 'paid' ? 'Paid' : (o.payment_method === 'cod' ? 'COD' : 'Payment pending');
+    card.innerHTML = '<div class="so-top"><h2>' + esc(o.number) + '</h2><span class="so-tot">' + inr(o.total) + '</span></div>' +
+      '<div class="so-who">' + esc(o.name) + (o.address && o.address.length ? ' · ' + esc(o.address[o.address.length - 2] || '') : '') + '</div>' +
+      '<span class="so-pill">' + esc(pay) + '</span>' + (o.salesperson ? '<span class="so-pill">' + esc(o.salesperson) + '</span>' : '') +
+      '<ul class="so-items">' + items.map(function (i) { return '<li><span>' + esc(i.title) + (i.variant ? ' · ' + esc(i.variant) : '') + '</span><span>×' + i.qty + '</span></li>'; }).join('') + '</ul>' +
+      '<button class="adm-btn primary so-ok" type="button" id="ok">OK, send to Shiprocket</button>' +
+      '<div class="so-res" id="res"></div>' +
+      '<div class="so-links"><a class="adm-btn" href="view.html?id=' + o.id + '">Open the order</a><a class="adm-btn" href="index.html">All orders</a></div>';
+    document.getElementById('ok').onclick = send;
+    if (sr && !sr.connected) { bad('Shiprocket is not connected. Ask the owner (Settings → Shipping).'); document.getElementById('ok').disabled = true; return false; }
+    if (o.is_draft || /^(LINK|DRAFT)-/.test(o.number)) { bad('This order is not ready to ship yet (not paid / still a draft).'); document.getElementById('ok').disabled = true; return false; }
+    if (row && row.awb) { done(row); return false; }
+    return true;
+  }
+  function bad(t) { var r = document.getElementById('res'); r.className = 'so-res bad'; r.textContent = t; }
+  function send() {
+    var b = document.getElementById('ok'); b.disabled = true; b.textContent = 'Sending… (up to a minute)';
+    document.getElementById('res').className = 'so-res';
+    api.post('shiprocket.bulk_push', { ids: [id], awb: 'setting' }).then(function (d) {      // courier only when Settings > Shipping says so
+      var r = (d.results || [])[0] || {};
+      if (r.result === 'failed') { throw new Error(r.msg || 'Shiprocket did not take it.'); }
+      return api.get('shiprocket.order', { id: id }).then(function (sr) {
+        if (sr.row && !sr.row.awb && /Courier not assigned/.test(r.msg || '')) { bad(r.msg); b.disabled = false; b.textContent = 'Try again'; return; }
+        done(sr.row);
+      });
+    }).catch(function (e) { bad('Not sent: ' + e.message); b.disabled = false; b.textContent = 'Try again'; });
+  }
+
+  Promise.all([api.get('orders.get', { id: id }), api.get('shiprocket.order', { id: id }).catch(function () { return null; })]).then(function (r) {
+    O = r[0].order;
+    if (paint(O, r[0].items || [], r[1]) && go) { send(); }      // tapped "OK, send AWB" on the notification: do it straight away
+  }, function (e) { card.innerHTML = '<div class="adm-muted">' + esc(e.message) + '</div>'; });
+});
+</script>
+</body>
+</html>

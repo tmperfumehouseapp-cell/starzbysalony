@@ -1,0 +1,114 @@
+/* Christmas look (Theme/Christmas.php, js/christmas.js), owner 4 Dec 2026: red and white in place of the orange and cream
+   (js/christmas.js turns the theme colours red/white), a bright red header with the logo in white, Santa hats, an animated
+   tree in the hero. Kept light: no extra bits on every card. Everything sits under html.xms. */
+html.xms{--xr:#C8262E;--xr2:#A51D24;--xg:#1F6B3A;--xo:#F6B640}
+/* the snowmen get a Santa hat and a green scarf */
+html.xms .tmso__media::after,html.xms .bfb::after,html.xms .tm-12reasons .bottom-cta a::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 56'%3E%3Cellipse cx='20' cy='53.5' rx='14' ry='2.2' fill='%234A2511' opacity='.12'/%3E%3Cpath d='M8 36L1 29M32 36l7-7' stroke='%237A4A1D' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='40' r='13' fill='%23fff' stroke='%23D3E2EE' stroke-width='1.2'/%3E%3Ccircle cx='20' cy='20' r='9' fill='%23fff' stroke='%23D3E2EE' stroke-width='1.2'/%3E%3Cpath d='M11 13.5Q14 1 26 3q4 1 5 6-4-3-6-1 2 3 4 5.5z' fill='%23C8262E'/%3E%3Crect x='10' y='12' width='20' height='3.4' rx='1.7' fill='%23fff' stroke='%23E3E3E3' stroke-width='.6'/%3E%3Ccircle cx='31' cy='9.5' r='2.6' fill='%23fff' stroke='%23E3E3E3' stroke-width='.6'/%3E%3Ccircle cx='17' cy='19' r='1.1' fill='%233B2416'/%3E%3Ccircle cx='23' cy='19' r='1.1' fill='%233B2416'/%3E%3Cpath d='M20 21.5l7 1.6-7 1.1z' fill='%23E8742F'/%3E%3Cpath d='M11.5 27q8.5 4 17 0v3.4q-8.5 4-17 0z' fill='%231F6B3A'/%3E%3Cpath d='M24 29.5l3.2 8.5h-3.8l-1.2-7.6z' fill='%2314532D'/%3E%3Ccircle cx='20' cy='36.5' r='1.3' fill='%23C8262E'/%3E%3Ccircle cx='20' cy='42' r='1.3' fill='%23C8262E'/%3E%3C/svg%3E")}
+/* hero: red ribbon and bow on each ice block, the line above the title in Christmas red */
+html.xms .ivh__ice::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:inherit;
+  background:linear-gradient(90deg,transparent calc(80% - 5px),rgba(200,38,46,.85) calc(80% - 5px),rgba(200,38,46,.85) calc(80% + 5px),transparent calc(80% + 5px)),
+  linear-gradient(180deg,transparent calc(20% - 5px),rgba(200,38,46,.85) calc(20% - 5px),rgba(200,38,46,.85) calc(20% + 5px),transparent calc(20% + 5px))}
+html.xms .ivh__ice::after{content:"";position:absolute;left:80%;top:20%;width:44px;height:26px;margin:-13px 0 0 -22px;pointer-events:none;z-index:4;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 28'%3E%3Cpath d='M24 14C16 2 3 3 4 11c1 6 12 6 20 3zM24 14c8-12 21-11 20-3-1 6-12 6-20 3z' fill='%23C8262E' stroke='%23A51D24' stroke-width='1'/%3E%3Cpath d='M22 14l-7 13 5-1 3 2 1-14zM26 14l7 13-5-1-3 2-1-14z' fill='%23B8232A'/%3E%3Ccircle cx='24' cy='14' r='4' fill='%23E0383F' stroke='%23A51D24' stroke-width='1'/%3E%3C/svg%3E") no-repeat center/contain}
+html.xms .ivh__ey{color:var(--xr)!important}
+html.xms .ivh__ey span{background:var(--xr)!important}
+/* gift box card and bundle page: orange with Christmas red */
+html.xms .bfb__ttl em{color:var(--xr)}
+html.xms .bfb__dot{background:var(--xr)}
+html.xms .nv-bft{background:var(--xr)}
+html.xms .bfw__tagin{background:#fff!important;color:#C8102E!important;box-shadow:inset 0 0 0 2.5px #C8102E}
+html.xms .bfw__bf i{color:#C8102E!important}
+html.xms .bfw__upto{background:#C8102E!important;color:#fff!important}
+html.xms .bfw__hole{background:#C8102E!important}
+html.xms .bfw__tag{filter:drop-shadow(0 10px 14px rgba(200,16,46,.28))!important}
+html.xms .tmph-top10-heading{color:var(--xr2)}
+/* header: a small Santa hat on the WhatsApp button (owner, 4 Dec: no lights under the header) */
+html.xms .hdr .wa-btn::after{content:"";position:absolute;left:3px;top:-9px;width:28px;height:21px;pointer-events:none;z-index:3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 76'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23EF4444'/%3E%3Cstop offset='.55' stop-color='%23D32F2F'/%3E%3Cstop offset='1' stop-color='%239F1C1C'/%3E%3C/linearGradient%3E%3CradialGradient id='w' cx='.4' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23E6E6E6'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 60C9 33 29 9 57 8c20-1 32 12 34 33l-7 3c-3-12-9-18-18-17 6 10 8 21 8 33z' fill='url(%23r)'/%3E%3Cpath d='M22 44C28 26 42 15 58 14' stroke='%23fff' stroke-opacity='.25' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M66 27c8-2 15 3 18 17l7-3c-1-9-5-16-11-20z' fill='%23000' opacity='.12'/%3E%3Cg fill='url(%23w)' stroke='%23D9D9D9' stroke-width='.6'%3E%3Crect x='4' y='54' width='78' height='14' rx='7' stroke='none'/%3E%3Ccircle cx='6' cy='60' r='8'/%3E%3Ccircle cx='15' cy='62' r='7.5'/%3E%3Ccircle cx='24' cy='60' r='8'/%3E%3Ccircle cx='33' cy='62' r='7.5'/%3E%3Ccircle cx='42' cy='60' r='8'/%3E%3Ccircle cx='51' cy='62' r='7.5'/%3E%3Ccircle cx='60' cy='60' r='8'/%3E%3Ccircle cx='69' cy='62' r='7.5'/%3E%3Ccircle cx='78' cy='60' r='8'/%3E%3C/g%3E%3Cg fill='url(%23w)' stroke='%23D9D9D9' stroke-width='.6'%3E%3Ccircle cx='88' cy='47' r='8'/%3E%3Ccircle cx='93' cy='51' r='5'/%3E%3Ccircle cx='84' cy='52' r='5'/%3E%3Ccircle cx='90' cy='42' r='5'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(14deg);transform-origin:30% 90%;animation:xmsHatW 2.6s ease-in-out infinite}
+@keyframes xmsHatW{0%,100%{transform:rotate(14deg)}50%{transform:rotate(7deg)}}
+/* product page: Add to Cart wrapped like a gift: a thin red-and-white candy ribbon with a small bow */
+.xms-rib{position:absolute!important;top:0;bottom:0;right:11%;width:9px;pointer-events:none;z-index:5;border-radius:1px;
+  background:repeating-linear-gradient(-45deg,#C8262E 0 3.5px,#fff 3.5px 7px);box-shadow:0 0 0 .5px rgba(165,29,36,.5);opacity:.95}
+.xms-rib::after{content:"";position:absolute;left:50%;top:-11px;width:34px;height:20px;margin-left:-17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 28'%3E%3Cpath d='M24 14C16 2 3 3 4 11c1 6 12 6 20 3zM24 14c8-12 21-11 20-3-1 6-12 6-20 3z' fill='%23C8262E' stroke='%23A51D24' stroke-width='1'/%3E%3Cpath d='M22 14l-7 13 5-1 3 2 1-14zM26 14l7 13-5-1-3 2-1-14z' fill='%23B8232A'/%3E%3Ccircle cx='24' cy='14' r='4' fill='%23E0383F' stroke='%23A51D24' stroke-width='1'/%3E%3C/svg%3E") no-repeat center/contain}
+/* gift box page: a Santa hat on the corner of the 20 / 50 / 100 ml boxes */
+html.xms .nvc-tab::before{content:"";position:absolute;left:-10px;top:-22px;width:50px;height:38px;pointer-events:none;z-index:6;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 76'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23EF4444'/%3E%3Cstop offset='.55' stop-color='%23D32F2F'/%3E%3Cstop offset='1' stop-color='%239F1C1C'/%3E%3C/linearGradient%3E%3CradialGradient id='w' cx='.4' cy='.35' r='.7'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23E6E6E6'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M8 60C9 33 29 9 57 8c20-1 32 12 34 33l-7 3c-3-12-9-18-18-17 6 10 8 21 8 33z' fill='url(%23r)'/%3E%3Cpath d='M22 44C28 26 42 15 58 14' stroke='%23fff' stroke-opacity='.25' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M66 27c8-2 15 3 18 17l7-3c-1-9-5-16-11-20z' fill='%23000' opacity='.12'/%3E%3Cg fill='url(%23w)' stroke='%23D9D9D9' stroke-width='.6'%3E%3Crect x='4' y='54' width='78' height='14' rx='7' stroke='none'/%3E%3Ccircle cx='6' cy='60' r='8'/%3E%3Ccircle cx='15' cy='62' r='7.5'/%3E%3Ccircle cx='24' cy='60' r='8'/%3E%3Ccircle cx='33' cy='62' r='7.5'/%3E%3Ccircle cx='42' cy='60' r='8'/%3E%3Ccircle cx='51' cy='62' r='7.5'/%3E%3Ccircle cx='60' cy='60' r='8'/%3E%3Ccircle cx='69' cy='62' r='7.5'/%3E%3Ccircle cx='78' cy='60' r='8'/%3E%3C/g%3E%3Cg fill='url(%23w)' stroke='%23D9D9D9' stroke-width='.6'%3E%3Ccircle cx='88' cy='47' r='8'/%3E%3Ccircle cx='93' cy='51' r='5'/%3E%3Ccircle cx='84' cy='52' r='5'/%3E%3Ccircle cx='90' cy='42' r='5'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(-18deg);transform-origin:60% 80%}
+html.xms .nvc-tab.active::before{animation:xmsHat 2.4s ease-in-out infinite}
+@keyframes xmsHat{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(-10deg)}}
+
+/* header: bright Christmas red, the logo in white and a little smaller, white icons */
+html.xms .hdr{background:#C8102E!important;box-shadow:0 2px 10px rgba(120,0,20,.25)!important;border-bottom:0!important}
+html.xms .hdr .logo img{filter:brightness(0) invert(1);transform:scale(.86);transform-origin:center}
+html.xms .hdr .wnt-lf{display:none}
+html.xms .hdr__in>*:not(.logo) svg,html.xms .hdr__in>*:not(.logo) a:not(.wa-btn),html.xms .hdr__in>*:not(.logo) button{color:#fff!important}
+html.xms .hdr .icon-btn{color:#fff!important}
+html.xms .hdr .icon-btn svg{stroke:#fff!important}
+html.xms .hdr__in .wa-btn svg{color:initial}
+/* WhatsApp label: white with red writing; a thin line of snow along the bottom of the red header */
+html.xms .wa-btn__tag span{background:#fff!important;color:#C8102E!important;box-shadow:0 2px 6px rgba(120,0,20,.25)!important}
+html.xms .wa-btn__tag:before{background:#fff!important}
+html.xms .hdr::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:12px;pointer-events:none;z-index:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 9C5 5 12 3 22 4C34 5 42 1 56 2C68 3 74 6 86 4C100 1 110 2 122 5C134 7 142 2 156 2C168 2 178 5 188 4C194 4 198 6 200 9V13C196 14 192 13 189 14C187 19 182 20 181 15C178 13 170 14 160 13C150 14 140 13 132 14C130 18 126 19 125 14C116 13 104 14 92 13C80 14 66 13 56 14C54 17 50 17 49 13C40 13 24 14 14 13C8 14 4 13 0 13Z'/%3E%3C/svg%3E") repeat-x 0 0/200px 12px;filter:drop-shadow(0 1px 1px rgba(120,0,20,.25))}
+html.xms .wnt-hs b{background:#fff;box-shadow:none;opacity:.55}
+/* the animated tree in the hero */
+.xms-tree{position:absolute;right:-4px;bottom:8px;width:56px;pointer-events:none;z-index:1;filter:drop-shadow(0 3px 4px rgba(22,59,42,.3))}
+.xms-tree svg{display:block;width:100%;height:auto;overflow:visible}
+.xms-tree .xb{animation:xmsTw 1.6s ease-in-out infinite}
+.xms-tree .x2{animation-delay:.55s}.xms-tree .x3{animation-delay:1.1s}
+.xms-tree .xs{transform-origin:40px 13px;animation:xmsStar 2.4s ease-in-out infinite}
+.xms-tree .xg{animation:xmsDash 3s linear infinite}
+html.xms .ivh__tree--4{visibility:hidden}
+@media (min-width:750px){.xms-tree{right:2%;width:126px;bottom:6px}}
+@keyframes xmsTw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes xmsStar{0%,100%{transform:scale(1) rotate(0);filter:drop-shadow(0 0 2px #FFD24A)}50%{transform:scale(1.15) rotate(8deg);filter:drop-shadow(0 0 7px #FFD24A)}}
+@keyframes xmsDash{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.xms-tree *,html.xms .nvc-tab::before,html.xms .hdr .wa-btn::after{animation:none!important}}
+/* side menu "C" (js/christmas.js menu()): big white words on Christmas red, white divider lines,
+   categories = the admin menu circles (Admin > Online Store > Menu circles) */
+html.xm-on #menu .menu-drawer>:not(.xm-menu){display:none!important}
+html.xm-on #menu .menu-drawer{padding:0!important;background:#8E0C22!important}
+.xm-menu{position:relative;display:flex;flex-direction:column;min-height:100%;padding:18px 20px 0;color:#fff;font-family:"Varela Round",system-ui,sans-serif;background:radial-gradient(120% 40% at 85% 0,#E3264A 0,transparent 60%),linear-gradient(170deg,#D7193A 0,#A30F28 40%,#6E0818 100%)}
+.xm-menu a,.xm-menu button{color:#fff!important;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.xm-hd{display:flex;align-items:center;gap:10px}
+.xm-logo{height:30px;width:auto;filter:brightness(0) invert(1)}
+.xm-brand{display:flex;flex-direction:column;gap:3px}
+.xm-hi{font-size:10.5px;letter-spacing:.18em;opacity:.85}
+.xm-x{margin-left:auto;width:40px;height:40px;flex:none;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.xm-search{margin-top:16px;display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border-radius:16px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.3);font:14px "Varela Round",sans-serif;text-align:left;cursor:pointer;color:rgba(255,255,255,.9)!important}
+.xm-big{margin-top:10px}
+.xm-big a{display:flex;align-items:center;gap:10px;padding:12px 2px;font:500 19px/1.2 Fredoka,"Varela Round",sans-serif;letter-spacing:-.01em;border-bottom:1px solid rgba(255,255,255,.3)}
+.xm-big a sup,.xm-big a em{font:10px/1 "Varela Round",sans-serif;font-style:normal;padding:4px 7px;border-radius:7px;background:rgba(255,255,255,.2);letter-spacing:0;vertical-align:middle}
+.xm-big a em{background:#15803D}
+.xm-big a i{margin-left:auto;font-size:12px;opacity:.6}
+.xm-lab{margin:24px 0 10px;font-size:11px;letter-spacing:.18em;opacity:.85}
+.xm-cats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.3)}
+.xm-cats a{display:flex;align-items:center;gap:9px;min-width:0;padding:9px 4px;font-size:13px;line-height:1.25;border-bottom:1px solid rgba(255,255,255,.3)}
+.xm-cats a:nth-child(odd){border-right:1px solid rgba(255,255,255,.3);padding-right:10px}
+.xm-cats a:nth-child(even){padding-left:12px}
+.xm-cats img,.xm-cats b{width:32px;height:32px;flex:none;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.15)}
+.xm-cats span{min-width:0;overflow-wrap:anywhere}
+.xm-sm{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xm-sm a{display:flex;align-items:center;gap:8px;padding:12px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);font-size:13.5px}
+.xm-biz .tmd-biz{display:flex!important;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.xm-biz .tmd-biz a{font-size:12px;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3)}
+.xm-biz .tmd-biz a::before,.xm-biz .tmd-biz a::after{display:none!important}
+.xm-care{display:block;margin-top:12px;font-size:13px;text-align:center;opacity:.9}
+.xm-care b{font-weight:700}
+.xm-wa-w{position:sticky;bottom:0;margin:14px -20px 0;padding:14px 20px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(110,8,24,0),#6E0818 35%)}
+.xm-wa{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:16px;background:#1FA855;font-weight:700;font-size:15.5px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.xm-wa i{font-size:22px}.xm-wa small{font-weight:400;opacity:.92}
+/* owner, 4 Dec 2026: "WhatsApp" in the popups is white, not red ("Christmas offers are on WhatsApp only!" and the
+   WHATSAPP tag on the product popup's offer cards: a green tag with white letters) */
+html.xms .tmph-sec-sub b{color:#fff!important}
+html.xms .tmo2-badge{background:#25A244!important;color:#fff!important;border-color:#25A244!important}
+/* offer buttons = "gift cards" (owner picked design 2, 4 Dec 2026): white card, red + gold ribbon on the left, green price.
+   Phone keeps the same size and place; desktop gets taller cards */
+html.xms #offer-grid .offer-btn{background:#fff!important;border:1.5px solid #F2D4D8!important;box-shadow:0 2px 6px rgba(200,16,46,.09)!important;color:#2B1215!important;padding-left:15px!important}
+html.xms #offer-grid .offer-btn::after{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:#C8102E;box-shadow:inset -2px 0 0 #F6B640;pointer-events:none}
+html.xms #offer-grid .offer-btn .offer-p{background:#15803D!important;color:#fff!important}
+html.xms #offer-grid .offer-btn:last-child .offer-p{background:#25A244!important}
+@media(min-width:769px){
+  html.xms #offer-grid .offer-btn{min-height:54px!important;padding:0 10px 0 28px!important;border-radius:16px!important;font-size:15px!important}
+  html.xms #offer-grid .offer-btn::after{width:13px;box-shadow:inset -4px 0 0 #F6B640}
+  html.xms #offer-grid .offer-btn .offer-p{padding:7px 11px!important;border-radius:10px!important;font:700 16px Fredoka,sans-serif!important}
+  html.xms .tmph-filter-btn{background:#C8102E!important;border-color:#C8102E!important;box-shadow:0 2px 0 #8E0C22!important;color:#fff!important}
+  html.xms .tmph-filter-btn i{color:#fff!important}
+}
+/* "Before you go" popup: "EXTRA 5% OFF" in white (owner, 4 Dec 2026) */
+html.xms .tmph-card-title b{color:#fff!important}

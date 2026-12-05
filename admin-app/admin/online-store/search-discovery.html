@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Search &amp; Discovery - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  [hidden]{display:none !important}
+  .sd-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .sd-top h1{margin:0;font-size:20px}
+  .sd-table td,.sd-table th{vertical-align:middle}
+  .sd-table tbody tr{cursor:pointer}
+  .sd-table tr.drop-above td{box-shadow:inset 0 2px 0 var(--focus)}
+  .sd-table tr.drag td{opacity:.4}
+  .sd-grip{cursor:grab;color:var(--text-3);letter-spacing:-3px;font-size:16px;user-select:none;width:26px}
+  .sd-name{font-weight:650}
+  .sd-pill{display:inline-block;border-radius:7px;padding:1px 8px;font-size:12px;font-weight:600;background:var(--surface-3);color:var(--text);margin-right:6px}
+  .sd-pill.mf{background:color-mix(in srgb,#dbe7ff var(--tint),var(--surface));color:color-mix(in srgb,#1b4bb5 var(--tx),#fff)}.sd-pill.op{background:color-mix(in srgb,#e6dcff var(--tint),var(--surface));color:color-mix(in srgb,#5333a6 var(--tx),#fff)}.sd-pill.tg{background:color-mix(in srgb,#ffe9bd var(--tint),var(--surface));color:color-mix(in srgb,#7a4b00 var(--tx),#fff)}.sd-pill.pf{background:var(--surface-3)}
+  .sd-key{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--surface-2);border-radius:5px;padding:1px 6px;color:var(--text-2)}
+  .sd-vals{color:var(--text-2);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sd-sw{position:relative;display:inline-block;width:36px;height:20px;flex:none}
+  .sd-sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+  .sd-sw i{position:absolute;inset:0;border-radius:20px;background:#c9c9c9;transition:background .15s;pointer-events:none}
+  .sd-sw i:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .sd-sw input:checked + i{background:var(--brand-btn)}
+  .sd-sw input:checked + i:after{transform:translateX(16px)}
+  .sd-sw input:focus-visible + i{outline:2px solid var(--focus);outline-offset:2px}
+  .sd-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+  .sd-hrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+  .sd-hrow:first-of-type{border-top:0}
+  .sd-hrow b{font-weight:700;white-space:nowrap}
+  .sd-hrow button.lnk{background:none;border:0;padding:0;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;color:inherit}
+  .sd-ok{color:color-mix(in srgb,#0d5c2a var(--tx),#fff)}
+  .sd-lab{display:block;font-size:12px;font-weight:650;margin:14px 0 5px}
+  .sd-help{font-size:12px;color:var(--text-2);margin-top:4px}
+  .sd-pick{display:flex;flex-wrap:wrap;gap:6px}
+  .sd-opt{border:1px solid var(--line-2);background:var(--surface);border-radius:20px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer}
+  .sd-opt.on{border-color:var(--focus);background:var(--brand-soft);color:var(--brand-btn-hover);font-weight:650}
+  .sd-opt:disabled{opacity:.45;cursor:not-allowed}
+  .sd-note{background:color-mix(in srgb,#fff7e8 var(--tint),var(--surface));border:1px solid color-mix(in srgb,#f1d9a6 var(--tintb),var(--surface));border-radius:10px;padding:9px 12px;font-size:13px;margin-top:12px}
+  .sd-note.good{background:var(--surface-2);border-color:color-mix(in srgb,#bfe5cc var(--tintb),var(--surface))}
+  .sd-note ul{margin:6px 0 0 18px;padding:0}
+  .sd-badge-live{background:color-mix(in srgb,#d3f5e2 var(--tint),var(--surface));color:color-mix(in srgb,#0d5c3d var(--tx),#fff);border-radius:8px;padding:2px 10px;font-size:12px;font-weight:650}
+  .sd-badge-off{background:var(--surface-3);color:var(--text-2);border-radius:8px;padding:2px 10px;font-size:12px;font-weight:650}
+  .sd-edit{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+  .sd-vrow{display:grid;grid-template-columns:24px 22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 4px;border-top:1px solid var(--line)}
+  .sd-vrow:first-child{border-top:0}
+  .sd-vrow.hid .nm{color:var(--text-3);text-decoration:line-through}
+  .sd-vrow.over{box-shadow:inset 0 2px 0 var(--focus)}
+  .sd-vrow.drag{opacity:.4}
+  .sd-vrow .nm{cursor:text;padding:3px 6px;border-radius:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sd-vrow .nm:hover{background:var(--surface-2)}
+  .sd-vrow input.rn{width:100%;padding:4px 8px;border:1px solid var(--focus);border-radius:6px;font:inherit}
+  .sd-vrow .ct{color:var(--text-2);font-size:12px;white-space:nowrap}
+  .sd-vrow .was{color:var(--text-3);font-size:11px;display:block}
+  .sd-vrow input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand-btn);margin:0}
+  .sd-vlist{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:2px 10px}
+  .sd-tagbox{border:1px solid var(--line);border-radius:10px;padding:8px;max-height:230px;overflow:auto;margin-top:8px}
+  .sd-tagbox label{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line-2);border-radius:16px;padding:3px 10px;margin:3px;font-size:13px;cursor:pointer;background:var(--surface)}
+  .sd-tagbox label.on{border-color:var(--focus);background:var(--brand-soft)}
+  .sd-tagbox input{margin:0}
+  .sd-tagbox em{color:var(--text-3);font-style:normal;font-size:11px}
+  .sd-grp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--surface-2)}
+  .sd-grp .top{display:flex;gap:8px;align-items:center}
+  .sd-grp .top input{flex:1}
+  .sd-grp select{margin-top:8px;max-width:280px}
+  .sd-grp details{margin-top:8px;font-size:12px;color:var(--text-2)}
+  .sd-grp details input{margin-top:6px}
+  .sd-grp .adm-chips{margin-top:8px}
+  .sd-gtag{font-size:10px;background:var(--surface-3);color:color-mix(in srgb,#0d5c2a var(--tx),#fff);border-radius:5px;padding:0 6px;margin-left:6px;font-weight:650}
+  .sd-phone{position:sticky;top:112px}
+  .sd-phone small{display:block;font-weight:650;color:var(--text-2);margin-bottom:6px}
+  .sd-frame{background:#1a1a1a;border-radius:34px;padding:11px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .sd-screen{background:var(--surface-2);border-radius:24px;padding:16px 14px;min-height:430px;max-height:560px;overflow:auto;font-size:13px}
+  .sd-screen h4{margin:0 0 8px;font-size:17px;letter-spacing:.04em}
+  .sd-pf{border-top:1px solid color-mix(in srgb,#e6dfcf var(--tintb),var(--surface));padding:10px 0}
+  .sd-pf.cur{padding-bottom:4px}
+  .sd-pf .h{display:flex;justify-content:space-between;font-weight:600}
+  .sd-pf label{display:flex;gap:8px;align-items:center;padding:5px 0;color:var(--text)}
+  .sd-pf label input{margin:0;width:14px;height:14px}
+  .sd-go{display:block;background:#00b45a;color:#fff;text-align:center;border-radius:8px;padding:11px;font-weight:700;margin-top:14px;letter-spacing:.04em}
+  .sd-empty{padding:30px 10px;text-align:center;color:var(--text-2)}
+  .sd-src-box{border:1px dashed var(--line-2);border-radius:10px;padding:12px;background:var(--surface-2);margin-top:10px}
+  @media (max-width:1100px){.sd-edit{grid-template-columns:minmax(0,1fr)}.sd-phone{position:static;max-width:340px}.sd-two{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:700px){.sd-table .hide-m{display:none}}
+</style>
+</head>
+<body class="adm pending" data-nav="store.search">
+<main class="adm-main">
+  <div class="adm-flash error" id="err" style="display:none" role="alert"></div>
+  <div class="adm-flash success" id="ok" style="display:none" role="status"></div>
+
+  <!-- ======================= LIST ======================= -->
+  <section id="v-list">
+    <div class="sd-top"><h1>Search &amp; filters</h1><span class="adm-sp"></span><button class="adm-btn primary" type="button" id="add-open">+ Add filter</button></div>
+
+    <div class="adm-card" style="padding:0;overflow:hidden">
+      <table class="adm-table sd-table" id="tbl">
+        <thead><tr><th></th><th>Filter</th><th>Source</th><th class="hide-m">Values (top)</th><th class="hide-m">Shown on</th><th class="num">Products</th><th>Live</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="7" class="adm-muted">Loading...</td></tr></tbody>
+      </table>
+    </div>
+    <p class="adm-muted" style="margin:-4px 2px 14px">Drag <span class="sd-grip" style="display:inline">&#8942;&#8942;</span> to change the order customers see. Click a row to edit it.</p>
+
+    <div class="sd-two">
+      <div class="adm-card" id="health">
+        <h3 style="margin-top:0">Health check</h3>
+        <div id="health-rows" class="adm-muted">Checking...</div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap"><button class="adm-btn" type="button" id="reindex">Re-read products now</button><span class="adm-muted" id="indexed">Runs by itself when products change.</span></div>
+      </div>
+
+      <div class="adm-card" id="add" hidden>
+        <h3 style="margin-top:0">Add filter</h3>
+        <span class="sd-lab" style="margin-top:0">Pick a source</span>
+        <select class="adm-inp" id="a-src" aria-label="Source"></select>
+        <div id="a-tags" hidden>
+          <div class="sd-help">Choose the tags. Each tag becomes one choice for customers.</div>
+          <input class="adm-inp" id="a-tagq" placeholder="Search tags" style="margin-top:6px">
+          <div class="sd-tagbox" id="a-tagbox"></div>
+        </div>
+        <span class="sd-lab">Name shown to customers</span>
+        <input class="adm-inp" id="a-name" maxlength="60">
+        <div class="sd-help" id="a-found"></div>
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="adm-btn primary" type="button" id="a-go">Add to filters</button><button class="adm-btn" type="button" id="a-cancel">Cancel</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= EDITOR ======================= -->
+  <section id="v-edit" hidden>
+    <div class="sd-top">
+      <button class="adm-btn" type="button" id="back" aria-label="Back to filters">&larr; Filters</button>
+      <h1 id="e-title">Edit filter</h1><span id="e-badge"></span>
+      <span class="adm-sp"></span>
+      <button class="adm-btn" type="button" id="e-del" style="color:color-mix(in srgb,#b42318 var(--tx),#fff)">Delete</button>
+    </div>
+    <div class="adm-savebar"><span>Unsaved changes</span><span class="adm-sp"></span><button class="adm-btn sm" type="button" id="discard">Discard</button><button class="adm-btn sm primary" type="button" id="save" style="background:var(--surface);color:var(--text);border-color:var(--surface)">Save</button></div>
+
+    <div class="sd-edit">
+      <div>
+        <div class="adm-card">
+          <span class="sd-lab" style="margin-top:0">Name shown to customers</span>
+          <input class="adm-inp" id="e-label" maxlength="60">
+          <span class="sd-lab">Where it gets its values</span>
+          <div id="e-source"></div>
+          <div id="e-tagswrap" hidden>
+            <span class="sd-lab">Tags used</span>
+            <input class="adm-inp" id="e-tagq" placeholder="Search tags">
+            <div class="sd-tagbox" id="e-tagbox"></div>
+          </div>
+          <div id="e-note"></div>
+        </div>
+
+        <div class="adm-card" id="e-valcard">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <h3 style="margin:0">Values</h3>
+            <label class="adm-muted">Order&nbsp;<select class="adm-inp" id="e-sort" style="width:auto;display:inline-block;padding:5px 8px"><option value="alpha">A to Z</option><option value="count">Most products first</option><option value="custom">My own order (drag)</option></select></label>
+          </div>
+          <div class="sd-help" style="margin-bottom:8px">Untick to hide a value. Click a name to rename it. Drag to put in your own order.</div>
+          <div class="sd-vlist" id="e-vals"></div>
+          <div class="sd-help" id="e-valsum"></div>
+        </div>
+
+        <div class="adm-card" id="e-grpcard">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <h3 style="margin:0">Groups</h3><button class="adm-btn" type="button" id="g-add">+ New group</button>
+          </div>
+          <div class="sd-help" style="margin-bottom:6px">Join several values into one choice. Example: Female + Famale + Women shown as one "Women". Customers see only the group.</div>
+          <div id="e-groups"></div>
+        </div>
+
+        <div class="adm-card">
+          <span class="sd-lab" style="margin-top:0">Show on</span>
+          <div class="sd-pick" id="e-show"></div>
+          <span class="sd-lab">Status</span>
+          <label class="adm-switch"><span class="sd-sw"><input type="checkbox" id="e-on"><i></i></span><span id="e-ontxt"></span></label>
+        </div>
+
+        <div class="adm-card">
+          <h3 style="margin-top:0">Health check</h3>
+          <div id="e-health" class="adm-muted"></div>
+          <div style="margin-top:10px"><button class="adm-btn" type="button" id="e-reindex">Re-read products for this filter</button></div>
+        </div>
+      </div>
+
+      <aside class="sd-phone" aria-label="Preview">
+        <small>Live preview (phone)</small>
+        <div class="sd-frame"><div class="sd-screen" id="pv"></div></div>
+        <div class="sd-help">Shows what customers will see after you save.</div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script>
+document.addEventListener('tm:ready', function (ev) {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var demo = !!ev.detail.demo;
+  var filters = [], kinds = {}, found = null, indexedAt = null;     // list view
+  var cur = null, base = null, vals = [], groupCnt = {}, health = null;             // editor
+  var addTags = {};
+
+  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
+  function showErr(m) { var e = $('err'); e.textContent = m || ''; e.style.display = m ? 'block' : 'none'; if (m) { $('ok').style.display = 'none'; window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+  function showOk(m) { var e = $('ok'); e.textContent = m || ''; e.style.display = m ? 'block' : 'none'; if (m) { $('err').style.display = 'none'; clearTimeout(showOk.t); showOk.t = setTimeout(function () { e.style.display = 'none'; }, 5000); } }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-IN'); }
+  function dirty(on) { window.TMAdmin.setDirty(on); }
+  var SHOW = { all: 'Collections, Search', collections: 'Collections', search: 'Search' };
+  var SRC_CLS = { metafield: 'mf', option: 'op', tag: 'tg' };
+  var SRC_TXT = { metafield: 'Metafield', option: 'Option', tag: 'Tags', product_type: 'Product field', vendor: 'Product field', price: 'Product field', availability: 'Product field' };
+
+  // ---------------------------------------------------------------- drag to reorder (works for table rows and value rows)
+  function sortable(box, sel, handle, onDone) {
+    var from = null;
+    box.addEventListener('mousedown', function (e) { var h = e.target.closest(handle); var it = h && h.closest(sel); if (it) { it.draggable = true; } });
+    box.addEventListener('mouseup', function () { box.querySelectorAll(sel).forEach(function (r) { r.draggable = false; }); });
+    box.addEventListener('dragstart', function (e) { from = e.target.closest(sel); if (!from) { return; } from.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'x'); } catch (x) {} });
+    box.addEventListener('dragover', function (e) {
+      if (!from) { return; } e.preventDefault();
+      var over = e.target.closest(sel); box.querySelectorAll('.over,.drop-above').forEach(function (r) { r.classList.remove('over', 'drop-above'); });
+      if (over && over !== from) { over.classList.add(sel === 'tr' ? 'drop-above' : 'over'); }
+    });
+    box.addEventListener('drop', function (e) {
+      if (!from) { return; } e.preventDefault();
+      var over = e.target.closest(sel);
+      if (over && over !== from) { over.parentNode.insertBefore(from, over); }
+      finish();
+    });
+    box.addEventListener('dragend', function () { if (from) { finish(); } });
+    function finish() {
+      var f = from; from = null;
+      box.querySelectorAll('.drag,.over,.drop-above').forEach(function (r) { r.classList.remove('drag', 'over', 'drop-above'); });
+      box.querySelectorAll(sel).forEach(function (r) { r.draggable = false; });
+      onDone(f);
+    }
+  }
+
+  // ================================================================ LIST VIEW
+  function drawList() {
+    var tb = $('rows'); tb.textContent = '';
+    if (!filters.length) { var tr0 = mk('tr'); var td0 = mk('td', 'sd-empty', 'No filters yet. Click "Add filter".'); td0.colSpan = 7; tr0.appendChild(td0); tb.appendChild(tr0); }
+    filters.forEach(function (f) {
+      var tr = mk('tr'); tr.dataset.id = f.id; tr.tabIndex = 0;
+      tr.appendChild(mk('td', 'sd-grip', '⋮⋮'));
+      tr.appendChild(mk('td', 'sd-name', f.label));
+      var s = mk('td'); s.appendChild(mk('span', 'sd-pill ' + (SRC_CLS[f.source] || 'pf'), SRC_TXT[f.source] || f.source));
+      if (f.source === 'metafield' || f.source === 'option') { s.appendChild(mk('span', 'sd-key', f.source_key)); }
+      else if (f.source === 'tag') { s.appendChild(mk('span', 'adm-muted', (f.config.tags.length) + ' tags')); }
+      else { s.appendChild(mk('span', 'adm-muted', (kinds[f.source] || f.source))); }
+      tr.appendChild(s);
+      var v = f.source === 'price' ? 'Price range slider' : f.source === 'availability' ? 'In stock, Out of stock' : (f.sample || []).join(', ') + (f.value_count > 4 ? ', +' + (f.value_count - 4) : '');
+      tr.appendChild(mk('td', 'sd-vals hide-m', v));
+      tr.appendChild(mk('td', 'hide-m', f.enabled ? (SHOW[f.show_on] || '') : '—'));
+      tr.appendChild(mk('td', 'num', fmt(f.products)));
+      var tg = mk('td'); var sw = mk('label', 'sd-sw'); var cb = mk('input'); cb.type = 'checkbox'; cb.checked = f.enabled; cb.setAttribute('aria-label', 'Live: ' + f.label);
+      sw.appendChild(cb); sw.appendChild(mk('i')); tg.appendChild(sw); tr.appendChild(tg);
+      sw.addEventListener('click', function (e) { e.stopPropagation(); });
+      cb.addEventListener('change', function () {
+        if (demo) { f.enabled = cb.checked; drawList(); return; }
+        api.post('filters.toggle', { id: f.id, enabled: cb.checked }).then(function (r) { applyList(r); showOk(f.label + (cb.checked ? ' is live.' : ' is switched off.')); }, function (e) { cb.checked = !cb.checked; showErr(e.message); });
+      });
+      tr.addEventListener('click', function () { openEdit(f.id); });
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target === tr) { openEdit(f.id); } });
+      tb.appendChild(tr);
+    });
+  }
+
+  function drawHealth() {
+    var box = $('health-rows'); box.textContent = ''; box.className = '';
+    var rows = 0;
+    function row(text, val, onClick) {
+      rows++; var r = mk('div', 'sd-hrow'); r.appendChild(mk('span', null, text));
+      if (onClick) { var b = mk('button', 'lnk', val); b.type = 'button'; b.addEventListener('click', onClick); r.appendChild(b); } else { r.appendChild(mk('b', null, val)); }
+      box.appendChild(r);
+    }
+    filters.forEach(function (f) {
+      if (f.enabled && f.missing > 0 && f.missing <= f.total * 0.5) { row('Products with no ' + f.label, fmt(f.missing) + ' · see', function () { openEdit(f.id); }); }
+    });
+    var once = filters.reduce(function (n, f) { return n + (f.enabled ? f.used_once : 0); }, 0);
+    if (once) { row('Values used by only 1 product (maybe typos)', fmt(once)); }
+    if (found) {
+      var taken = {}; filters.forEach(function (f) { taken[f.source + '|' + f.source_key.toLowerCase()] = 1; });
+      var unused = found.metafields.filter(function (m) { return !taken['metafield|' + m.key.toLowerCase()]; });
+      row('Metafields not used in any filter', fmt(unused.length) + ' · add one', function () { openAdd(); });
+    }
+    if (!rows) { box.className = 'sd-ok'; box.textContent = 'All good. Every product has a value for every live filter.'; }
+  }
+
+  function applyList(r) {
+    filters = r.filters || []; kinds = r.sources || kinds; indexedAt = r.indexed_at || null;
+    drawList(); drawHealth();
+    $('indexed').textContent = indexedAt ? 'Last read ' + indexedAt + '. Runs by itself when products change.' : 'Runs by itself when products change.';
+  }
+
+  sortable($('rows'), 'tr', '.sd-grip', function () {
+    var ids = Array.prototype.map.call($('rows').querySelectorAll('tr[data-id]'), function (r) { return Number(r.dataset.id); });
+    var by = {}; filters.forEach(function (f) { by[f.id] = f; });
+    filters = ids.map(function (i) { return by[i]; });
+    if (demo) { return; }
+    api.post('filters.reorder', { ids: ids }).then(function (r) { applyList(r); showOk('New order saved. Your website shows it now.'); }, function (e) { showErr(e.message); loadList(); });
+  });
+
+  $('reindex').addEventListener('click', function () {
+    var b = this; if (demo) { showOk('Preview only.'); return; }
+    b.disabled = true; b.textContent = 'Reading products...';
+    api.post('filters.reindex', {}).then(function (r) { applyList(r); b.disabled = false; b.textContent = 'Re-read products now'; showOk('Done. All filters are up to date.'); }, function (e) { b.disabled = false; b.textContent = 'Re-read products now'; showErr(e.message); });
+  });
+
+  // ---------------------------------------------------------------- add a filter
+  function srcOptions() {
+    var sel = $('a-src'); sel.textContent = '';
+    var taken = {}; filters.forEach(function (f) { taken[f.source + '|' + f.source_key.toLowerCase()] = 1; });
+    function og(label) { var g = document.createElement('optgroup'); g.label = label; sel.appendChild(g); return g; }
+    function op(g, val, text) { var o = document.createElement('option'); o.value = val; o.textContent = text; g.appendChild(o); }
+    var g1 = og('Product metafield');
+    (found.metafields || []).forEach(function (m) { if (!taken['metafield|' + m.key.toLowerCase()]) { op(g1, 'metafield|' + m.key, m.key + '  (' + (m.type.indexOf('list') === 0 ? 'list' : 'text') + ' · ' + fmt(m.products) + ' products)'); } });
+    var g2 = og('Product option');
+    (found.options || []).forEach(function (m) { if (!taken['option|' + m.key.toLowerCase()]) { op(g2, 'option|' + m.key, m.key + '  (' + fmt(m.products) + ' products)'); } });
+    var g3 = og('Other');
+    op(g3, 'tag|', 'Tags (choose which)');
+    [['product_type', 'Product type'], ['vendor', 'Vendor'], ['price', 'Price range'], ['availability', 'Availability (in stock)']].forEach(function (p) { if (!taken[p[0] + '|']) { op(g3, p[0] + '|', p[1]); } });
+    [g1, g2].forEach(function (g) { if (!g.children.length) { g.remove(); } });
+    sel.dispatchEvent(new Event('change'));
+  }
+  function tagBox(box, q, chosen, onChange) {
+    box.textContent = '';
+    var term = (q || '').toLowerCase();
+    (found.tags || []).forEach(function (t) {
+      if (term && t.tag.toLowerCase().indexOf(term) < 0 && !chosen[t.tag]) { return; }
+      var l = mk('label', chosen[t.tag] ? 'on' : ''); var c = mk('input'); c.type = 'checkbox'; c.checked = !!chosen[t.tag];
+      l.appendChild(c); l.appendChild(document.createTextNode(t.tag + ' ')); l.appendChild(mk('em', null, fmt(t.products)));
+      c.addEventListener('change', function () { if (c.checked) { chosen[t.tag] = 1; } else { delete chosen[t.tag]; } l.className = c.checked ? 'on' : ''; onChange(); });
+      box.appendChild(l);
+    });
+    if (!box.children.length) { box.appendChild(mk('div', 'adm-muted', 'No tag matches.')); }
+  }
+  function openAdd() {
+    $('add').hidden = false; $('a-tagq').value = ''; addTags = {};
+    if (!found) { return; }
+    srcOptions(); $('add').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('a-name').focus();
+  }
+  $('add-open').addEventListener('click', openAdd);
+  $('a-cancel').addEventListener('click', function () { $('add').hidden = true; });
+  $('a-src').addEventListener('change', function () {
+    var p = this.value.split('|'), type = p[0], key = p.slice(1).join('|');
+    $('a-tags').hidden = type !== 'tag';
+    var nm = key ? key.replace(/^[a-z_]+\./, '').replace(/[_-]+/g, ' ') : (kinds[type] || '');
+    nm = nm.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    if (type === 'tag') { nm = 'Tags'; }
+    $('a-name').value = nm;
+    var info = '';
+    if (type === 'metafield') { var m = (found.metafields || []).filter(function (x) { return x.key === key; })[0]; if (m) { info = 'Values found: ' + m.sample.join(', ') + (m.sample.length >= 4 ? ' ...' : ''); } }
+    if (type === 'option') { var o = (found.options || []).filter(function (x) { return x.key === key; })[0]; if (o) { info = 'Values found: ' + o.sample.join(', ') + ' ...'; } }
+    if (type === 'price') { info = 'Customers pick a minimum and maximum price.'; }
+    if (type === 'availability') { info = 'Customers choose In stock or Out of stock.'; }
+    if (type === 'product_type') { info = fmt(found.product_type) + ' different product types.'; }
+    if (type === 'vendor') { info = fmt(found.vendor) + ' different vendors.'; }
+    $('a-found').textContent = info;
+    if (type === 'tag') { tagBox($('a-tagbox'), $('a-tagq').value, addTags, function () {}); }
+  });
+  $('a-tagq').addEventListener('input', function () { tagBox($('a-tagbox'), this.value, addTags, function () {}); });
+  $('a-go').addEventListener('click', function () {
+    var p = $('a-src').value.split('|'); var body = { label: $('a-name').value, source: p[0], source_key: p.slice(1).join('|'), show_on: 'all', enabled: 1, config: { tags: Object.keys(addTags) } };
+    if (!p[0]) { showErr('Pick a source.'); return; }
+    if (demo) { showOk('Preview only: nothing is stored.'); return; }
+    var b = this; b.disabled = true; showErr('');
+    api.post('filters.save', body).then(function (r) { b.disabled = false; $('add').hidden = true; loadList().then(function () { openEdit(r.filter.id, r); showOk('Filter added. Check the values, then it is live on your website.'); }); }, function (e) { b.disabled = false; showErr(e.message); });
+  });
+
+  // ================================================================ EDITOR
+  function gtoken(g) { return g.alias ? g.alias : 'group:' + g.id; }
+  function gcount(g) {
+    var bg = (base.config.groups || []).filter(function (x) { return x.id === g.id; })[0];
+    if (bg && JSON.stringify(bg.values) === JSON.stringify(g.values) && groupCnt[gtoken(bg)] != null) { return groupCnt[gtoken(bg)]; }
+    var sum = 0; g.values.forEach(function (m) { vals.forEach(function (v) { if (v.value === m) { sum += v.count; } }); }); return sum;
+  }
+  function arrange(list, cfg) {
+    var inGroup = {}; (cfg.groups || []).forEach(function (g) { g.values.forEach(function (m) { inGroup[m] = g; }); });
+    var out = [];
+    list.forEach(function (v) { if (!inGroup[v.value]) { out.push({ value: v.value, label: (cfg.rename[v.value] || v.value), count: v.count, hidden: cfg.hide.indexOf(v.value) >= 0 }); } });
+    (cfg.groups || []).forEach(function (g) { if (g.values.length) { var t = gtoken(g); out.push({ value: t, label: g.label, count: gcount(g), hidden: cfg.hide.indexOf(t) >= 0, group: g }); } });
+    var al = function (a, b) { return a.label.toLowerCase() < b.label.toLowerCase() ? -1 : a.label.toLowerCase() > b.label.toLowerCase() ? 1 : 0; };
+    if (cfg.sort === 'count') { out.sort(function (a, b) { return (b.count - a.count) || al(a, b); }); }
+    else if (cfg.sort === 'custom') { out.sort(function (a, b) { var pa = cfg.order.indexOf(a.value), pb = cfg.order.indexOf(b.value); pa = pa < 0 ? 1e9 : pa; pb = pb < 0 ? 1e9 : pb; return (pa - pb) || al(a, b); }); }
+    else { out.sort(al); }
+    return out;
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function isDirty() { return JSON.stringify(cur) !== JSON.stringify(base); }
+  function touch() { dirty(isDirty()); drawPreview(); }
+
+  function openEdit(id, pre) {
+    showErr('');
+    var done = function (r) {
+      base = { label: r.filter.label, show_on: r.filter.show_on, enabled: r.filter.enabled, config: clone(r.filter.config) };
+      cur = clone(base); cur.id = r.filter.id; cur.source = r.filter.source; cur.source_key = r.filter.source_key; cur.param = r.filter.param; cur.source_name = r.filter.source_name; base.id = cur.id; base.source = cur.source; base.source_key = cur.source_key; base.param = cur.param; base.source_name = cur.source_name;
+      vals = (r.raw || []).map(function (v) { return { value: v.value, count: v.count }; }); groupCnt = r.groups || {};
+      health = r.health || null;
+      $('v-list').hidden = true; $('v-edit').hidden = false; dirty(false); drawEdit();
+      if (location.hash !== '#f=' + id) { history.replaceState(null, '', '#f=' + id); }
+      window.scrollTo(0, 0);
+    };
+    if (pre) { done(pre); return; }
+    if (demo) { done(demoGet(id)); return; }
+    api.get('filters.get', { id: id }).then(done, function (e) { showErr(e.message); });
+  }
+  function closeEdit() {
+    if (window.__dirty && !window.confirm('You have unsaved changes. Leave without saving?')) { return; }
+    dirty(false); $('v-edit').hidden = true; $('v-list').hidden = false; history.replaceState(null, '', location.pathname); showErr(''); loadList();
+  }
+  $('back').addEventListener('click', closeEdit);
+  window.addEventListener('hashchange', function () { if (!/^#f=\d+/.test(location.hash) && !$('v-edit').hidden) { closeEdit(); } });
+
+  function drawEdit() {
+    $('e-title').textContent = 'Edit filter · ' + (base.label || '');
+    $('e-label').value = cur.label;
+    var s = $('e-source'); s.textContent = '';
+    s.appendChild(mk('span', 'sd-pill ' + (SRC_CLS[cur.source] || 'pf'), SRC_TXT[cur.source] || cur.source));
+    if (cur.source_key) { s.appendChild(mk('span', 'sd-key', cur.source_key)); } else { s.appendChild(mk('span', 'adm-muted', kinds[cur.source] || '')); }
+    s.appendChild(mk('div', 'sd-help', 'Address on your website: ' + cur.param + '=value'));
+    $('e-tagswrap').hidden = cur.source !== 'tag';
+    if (cur.source === 'tag') { ensureFound(function () { tagBox($('e-tagbox'), $('e-tagq').value, tagSet(), function () { cur.config.tags = Object.keys(edTags); touch(); }); }); }
+    var simple = cur.source === 'price' || cur.source === 'availability';
+    $('e-valcard').hidden = simple; $('e-grpcard').hidden = simple;
+    $('e-sort').value = cur.config.sort;
+    var sh = $('e-show'); sh.textContent = '';
+    [['all', 'Collections and search'], ['collections', 'Collections only'], ['search', 'Search results only']].forEach(function (o) {
+      var b = mk('button', 'sd-opt' + (cur.show_on === o[0] ? ' on' : ''), o[1]); b.type = 'button';
+      b.addEventListener('click', function () { cur.show_on = o[0]; drawEdit(); touch(); });
+      sh.appendChild(b);
+    });
+    $('e-on').checked = cur.enabled; $('e-ontxt').textContent = cur.enabled ? 'Live on your website' : 'Switched off (hidden from customers)';
+    drawVals(); drawGroups(); drawHealthEdit(); drawPreview();
+    var live = health ? health.with_value : 0;
+    $('e-badge').innerHTML = ''; $('e-badge').appendChild(mk('span', cur.enabled ? 'sd-badge-live' : 'sd-badge-off', cur.enabled ? 'Live on ' + fmt(simple ? (health ? health.products : 0) : live) + ' products' : 'Off'));
+  }
+  var edTags = {};
+  function tagSet() { edTags = {}; cur.config.tags.forEach(function (t) { edTags[t] = 1; }); return edTags; }
+  function ensureFound(cb) { if (found) { cb(); return; } api.get('filters.sources').then(function (r) { found = r.sources; cb(); }, function (e) { showErr(e.message); }); }
+
+  function drawVals() {
+    var box = $('e-vals'); box.textContent = '';
+    var list = arrange(vals, cur.config);
+    if (!list.length) { box.appendChild(mk('div', 'sd-empty', cur.source === 'tag' ? 'Choose tags above to see the values.' : 'No product has a value for this yet.')); $('e-valsum').textContent = ''; return; }
+    list.forEach(function (v) {
+      var r = mk('div', 'sd-vrow' + (v.hidden ? ' hid' : '')); r.dataset.v = v.value;
+      r.appendChild(mk('span', 'sd-grip', '⋮⋮'));
+      var cb = mk('input'); cb.type = 'checkbox'; cb.checked = !v.hidden; cb.setAttribute('aria-label', 'Show ' + v.label);
+      cb.addEventListener('change', function () { var i = cur.config.hide.indexOf(v.value); if (cb.checked && i >= 0) { cur.config.hide.splice(i, 1); } if (!cb.checked && i < 0) { cur.config.hide.push(v.value); } drawVals(); touch(); });
+      r.appendChild(cb);
+      var nm = mk('div', 'nm'); nm.title = 'Click to rename'; nm.textContent = v.label;
+      if (v.group) { nm.appendChild(mk('span', 'sd-gtag', 'group of ' + v.group.values.length)); }
+      else if (v.label !== v.value) { nm.appendChild(mk('span', 'was', 'was: ' + v.value)); }
+      nm.addEventListener('click', function () {
+        var inp = mk('input', 'rn'); inp.value = v.label; inp.maxLength = 100; nm.textContent = ''; nm.appendChild(inp); inp.focus(); inp.select();
+        var fin = function (save) {
+          if (save) {
+            var t = inp.value.trim();
+            if (v.group) { if (t) { v.group.label = t; } }
+            else if (t && t !== v.value) { cur.config.rename[v.value] = t; } else { delete cur.config.rename[v.value]; }
+          }
+          drawVals(); drawGroups(); touch();
+        };
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { fin(true); } if (e.key === 'Escape') { fin(false); } });
+        inp.addEventListener('blur', function () { fin(true); });
+      });
+      r.appendChild(nm);
+      r.appendChild(mk('span', 'ct', fmt(v.count) + (v.count === 1 ? ' product' : ' products')));
+      box.appendChild(r);
+    });
+    var hid = list.filter(function (v) { return v.hidden; }).length;
+    $('e-valsum').textContent = list.length + ' values' + (hid ? ', ' + hid + ' hidden' : '') + '.';
+  }
+  sortable($('e-vals'), '.sd-vrow', '.sd-grip', function () {
+    var order = Array.prototype.map.call($('e-vals').querySelectorAll('.sd-vrow'), function (r) { return r.dataset.v; });
+    cur.config.order = order; cur.config.sort = 'custom'; $('e-sort').value = 'custom'; touch();
+  });
+  $('e-sort').addEventListener('change', function () {
+    if (this.value === 'custom' && !cur.config.order.length) { cur.config.order = arrange(vals, cur.config).map(function (v) { return v.value; }); }
+    cur.config.sort = this.value; drawVals(); touch();
+  });
+  $('e-label').addEventListener('input', function () { cur.label = this.value; touch(); });
+  $('e-on').addEventListener('change', function () { cur.enabled = this.checked; $('e-ontxt').textContent = cur.enabled ? 'Live on your website' : 'Switched off (hidden from customers)'; touch(); });
+  $('e-tagq').addEventListener('input', function () { tagBox($('e-tagbox'), this.value, edTags, function () { cur.config.tags = Object.keys(edTags); touch(); }); });
+
+  function drawGroups() {
+    var box = $('e-groups'); box.textContent = '';
+    var groups = cur.config.groups || [];
+    var used = {}; groups.forEach(function (g) { g.values.forEach(function (m) { used[m] = true; }); });
+    if (!groups.length) { box.appendChild(mk('div', 'adm-muted', 'No groups. Your values are shown one by one.')); }
+    groups.forEach(function (g, gi) {
+      var d = mk('div', 'sd-grp');
+      var top = mk('div', 'top'); var inp = mk('input', 'adm-inp'); inp.value = g.label; inp.maxLength = 60; inp.setAttribute('aria-label', 'Group name');
+      inp.addEventListener('input', function () { g.label = inp.value; touch(); });
+      inp.addEventListener('change', function () { drawVals(); });
+      var x = mk('button', 'adm-btn', 'Remove group'); x.type = 'button'; x.addEventListener('click', function () { groups.splice(gi, 1); drawVals(); drawGroups(); touch(); });
+      top.appendChild(inp); top.appendChild(x); d.appendChild(top);
+      var chips = mk('div', 'adm-chips');
+      g.values.forEach(function (m, mi) {
+        var c = mk('span', 'adm-chip', m); var b = mk('b', null, '\u00D7'); b.title = 'Take out of the group'; b.addEventListener('click', function () { g.values.splice(mi, 1); drawVals(); drawGroups(); touch(); }); c.appendChild(b); chips.appendChild(c);
+      });
+      d.appendChild(chips);
+      var sel = mk('select', 'adm-inp'); var o0 = mk('option', null, '+ Add a value to this group'); o0.value = ''; sel.appendChild(o0);
+      vals.forEach(function (v) { if (!used[v.value]) { var o = mk('option', null, v.value + ' (' + v.count + ')'); o.value = v.value; sel.appendChild(o); } });
+      sel.addEventListener('change', function () { if (sel.value) { g.values.push(sel.value); drawVals(); drawGroups(); touch(); } });
+      d.appendChild(sel);
+      var det = document.createElement('details'); var sm = mk('summary', null, 'Old Shopify link id (only if old links must keep working)'); det.appendChild(sm);
+      var al = mk('input', 'adm-inp'); al.value = g.alias || ''; al.placeholder = 'gid://shopify/FilterSettingGroup/185106738'; al.setAttribute('aria-label', 'Old Shopify link id');
+      al.addEventListener('input', function () { g.alias = al.value.trim(); touch(); });
+      det.appendChild(al); if (g.alias) { det.open = true; } d.appendChild(det);
+      box.appendChild(d);
+    });
+  }
+  $('g-add').addEventListener('click', function () {
+    cur.config.groups = cur.config.groups || [];
+    cur.config.groups.push({ id: Math.random().toString(36).slice(2, 10), label: 'New group', values: [], alias: '' });
+    drawGroups(); touch();
+    var ins = $('e-groups').querySelectorAll('.sd-grp input'); if (ins.length) { var l = $('e-groups').querySelectorAll('.top input'); l[l.length - 1].focus(); l[l.length - 1].select(); }
+  });
+
+  function drawHealthEdit() {
+    var box = $('e-health'); box.textContent = ''; box.className = '';
+    if (!health) { return; }
+    var notes = [], good = [];
+    var simple = cur.source === 'price' || cur.source === 'availability';
+    if (simple) { box.className = 'sd-ok'; box.textContent = 'Nothing to check. This filter reads the product price and stock directly.'; return; }
+    if (health.missing > 0) { notes.push(fmt(health.missing) + ' of ' + fmt(health.products) + ' products have no value, so this filter never finds them' + (health.missing_titles.length ? '. Best sellers without one: ' + health.missing_titles.join(', ') : '') + '.'); } else { good.push('Every product has a value.'); }
+    if (health.tidied > 0) { notes.push(fmt(health.tidied) + ' values had extra spaces. They are cleaned and merged automatically.'); }
+    if (health.used_once > 0) { notes.push(fmt(health.used_once) + ' values belong to only 1 product (often a typing mistake). Hide or rename them in the Values list.'); }
+    notes.forEach(function (t) { box.appendChild(mk('div', 'sd-note', t)); });
+    good.forEach(function (t) { box.appendChild(mk('div', 'sd-note good', t)); });
+  }
+
+  function drawPreview() {
+    var pv = $('pv'); if (!pv) { return; } pv.textContent = '';
+    pv.appendChild(mk('h4', null, 'FILTER'));
+    filters.forEach(function (f) {
+      if (!f.enabled && f.id !== cur.id) { return; }
+      var isCur = f.id === cur.id;
+      if (isCur && !cur.enabled) { return; }
+      var d = mk('div', 'sd-pf' + (isCur ? ' cur' : ''));
+      var h = mk('div', 'h'); h.appendChild(mk('span', null, isCur ? (cur.label || '(no name)') : f.label)); h.appendChild(mk('span', null, isCur ? '⌃' : '⌄')); d.appendChild(h);
+      if (isCur) {
+        if (cur.source === 'price') { d.appendChild(mk('div', 'adm-muted', 'Price range: from ₹ ___ to ₹ ___')); }
+        else if (cur.source === 'availability') { ['In stock', 'Out of stock'].forEach(function (t) { var l = mk('label'); var c = mk('input'); c.type = 'checkbox'; c.disabled = true; l.appendChild(c); l.appendChild(document.createTextNode(t)); d.appendChild(l); }); }
+        else { arrange(vals, cur.config).filter(function (v) { return !v.hidden; }).slice(0, 8).forEach(function (v) { var l = mk('label'); var c = mk('input'); c.type = 'checkbox'; c.disabled = true; l.appendChild(c); l.appendChild(document.createTextNode(v.label + ' [' + v.count + ']')); d.appendChild(l); }); }
+      }
+      pv.appendChild(d);
+    });
+    if (cur && !filters.some(function (f) { return f.id === cur.id; })) { /* new filter not in list yet */ }
+    pv.appendChild(mk('div', 'sd-go', 'SEE ITEMS'));
+  }
+
+  // ---------------------------------------------------------------- save / discard / delete
+  function body() { return { id: cur.id, label: cur.label, show_on: cur.show_on, enabled: cur.enabled ? 1 : 0, config: cur.config }; }
+  $('save').addEventListener('click', function () {
+    if (!cur.label.trim()) { showErr('Give the filter a name.'); return; }
+    if (demo) { dirty(false); showOk('Preview only: nothing is stored.'); return; }
+    var b = this; b.disabled = true; showErr('');
+    api.post('filters.save', body()).then(function (r) { b.disabled = false; var keep = r; openEdit(cur.id, keep); loadList(); showOk('Saved. Your website shows the change now.'); }, function (e) { b.disabled = false; showErr(e.message); });
+  });
+  $('discard').addEventListener('click', function () { cur = clone(base); drawEdit(); dirty(false); showErr(''); });
+  var armed = false;
+  $('e-del').addEventListener('click', function () {
+    var b = this;
+    if (!armed) { armed = true; b.textContent = 'Click again to delete'; b.style.background = '#b42318'; b.style.color = '#fff'; setTimeout(function () { armed = false; b.textContent = 'Delete'; b.style.background = ''; b.style.color = '#b42318'; }, 4000); return; }
+    armed = false; b.textContent = 'Delete'; b.style.background = ''; b.style.color = '#b42318';
+    if (demo) { showOk('Preview only.'); return; }
+    api.post('filters.delete', { id: cur.id }).then(function (r) { dirty(false); $('v-edit').hidden = true; $('v-list').hidden = false; history.replaceState(null, '', location.pathname); applyList(r); showOk('Filter deleted.'); }, function (e) { showErr(e.message); });
+  });
+  $('e-reindex').addEventListener('click', function () {
+    var b = this; if (demo) { showOk('Preview only.'); return; }
+    if (window.__dirty && !window.confirm('Unsaved changes will be lost. Continue?')) { return; }
+    b.disabled = true; b.textContent = 'Reading products...';
+    api.post('filters.reindex', { id: cur.id }).then(function (r) { b.disabled = false; b.textContent = 'Re-read products for this filter'; openEdit(cur.id, r); showOk('Done.'); }, function (e) { b.disabled = false; b.textContent = 'Re-read products for this filter'; showErr(e.message); });
+  });
+  window.addEventListener('beforeunload', function (e) { if (window.__dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------------------------------------------------------------- loading
+  function loadList() {
+    return api.get('filters.list').then(function (r) {
+      applyList(r);
+      if (!found) { return api.get('filters.sources').then(function (s) { found = s.sources; drawHealth(); }, function () {}); }
+    }, function (e) { $('rows').textContent = ''; showErr(e.message); });
+  }
+
+  // ---------------------------------------------------------------- demo (page opened without the backend)
+  function demoGet(id) {
+    var f = filters.filter(function (x) { return x.id === id; })[0];
+    var sample = { 1: [['Male', 595], ['Female', 411], ['Unisex', 303], ['Famale', 1], ['Men', 1]], 2: [['Armaf', 52], ['Lattafa', 47], ['Rasasi', 31]], 3: [['5-8 hrs', 281], ['8-10 hrs', 219], ['10+ hrs', 77]] };
+    return { filter: { id: f.id, label: f.label, source: f.source, source_key: f.source_key, show_on: f.show_on, enabled: f.enabled, config: clone(f.config), param: 'filter.p.m.' + f.source_key, source_name: SRC_TXT[f.source] },
+      raw: (sample[id] || [['Vanilla', 310], ['Oud', 244], ['Amber', 198]]).map(function (v) { return { value: v[0], count: v[1] }; }), groups: {},
+      health: { products: 1058, with_value: 1055, missing: 3, missing_titles: ['Sample perfume'], tidied: 9, values: 5, used_once: 2, hidden: 0 } };
+  }
+  var cfg0 = function () { return { sort: 'alpha', order: [], hide: [], rename: {}, tags: [], groups: [] }; };
+  if (demo) {
+    found = { metafields: [{ key: 'custom.season', type: 'list.single_line_text_field', products: 928, sample: ['Summer', 'Winter'] }], options: [], tags: [{ tag: 'woody', products: 120 }], product_type: 4, vendor: 22 };
+    applyList({ sources: { price: 'Price', availability: 'Availability' }, filters: [
+      { id: 1, label: 'Gender', source: 'metafield', source_key: 'custom.gender', enabled: true, show_on: 'all', config: cfg0(), products: 1058, sample: ['Female', 'Male', 'Unisex'], value_count: 5, missing: 3, used_once: 2 },
+      { id: 2, label: 'BRAND', source: 'option', source_key: 'Brand', enabled: true, show_on: 'all', config: cfg0(), products: 581, sample: ['Armaf', 'Lattafa', 'Rasasi', 'Ajmal'], value_count: 100, missing: 0, used_once: 0 },
+      { id: 3, label: 'Longevity', source: 'metafield', source_key: 'custom.longevity', enabled: true, show_on: 'all', config: cfg0(), products: 657, sample: ['10+ hrs', '5-8 hrs', '8-10 hrs'], value_count: 17, missing: 0, used_once: 3 }] });
+  } else {
+    loadList().then(function () { var m = /^#f=(\d+)/.exec(location.hash); if (m) { openEdit(Number(m[1])); } });
+  }
+});
+</script>
+</body>
+</html>

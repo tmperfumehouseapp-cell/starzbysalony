@@ -1,0 +1,99 @@
+/* SEO Center (Marketing > SEO Center): tasks, dashboard, diagnose. Light + night mode through the admin colour tokens. */
+.seo .card{background:var(--surface);border-radius:14px;padding:14px 16px;box-shadow:0 1px 0 rgba(0,0,0,.06);margin-bottom:12px}
+.seo-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.seo-head h1{margin:0}
+.seo-sub{margin:4px 0 0;color:var(--text-2);font-size:13px}
+.seo-sp{flex:1}
+.seo-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.seo-btn.primary{background:var(--brand-btn);border-color:var(--brand-btn);color:#fff}
+.seo-btn.ok{background:color-mix(in srgb,#d3f5e2 var(--tint),var(--surface));color:color-mix(in srgb,#0d5c3d var(--tx),#fff);border-color:transparent}
+.seo-btn:disabled{opacity:.5;cursor:default}
+.seo-pill{display:inline-block;min-width:18px;padding:0 6px;border-radius:999px;background:var(--surface-3);font-size:11px;font-weight:700}
+.seo-help{color:var(--text-2);font-size:12.5px;line-height:1.5;margin:8px 0 0}
+.seo-progress{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.seo-bar{height:8px;border-radius:8px;background:var(--surface-3);overflow:hidden}
+.seo-bar i{display:block;height:100%;width:0;background:#0f9a4c;transition:width .6s}
+.seo-h3{margin:18px 0 8px;font-size:15px}
+.seo-h3 small{color:var(--text-3);font-weight:500}
+.seo-task{background:var(--surface);border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 0 rgba(0,0,0,.06);border-left:4px solid var(--brand-btn)}
+.seo-task.is-done{opacity:.6;border-left-color:#0f9a4c}
+.seo-task .k{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--surface-3);color:var(--text-2);margin-right:6px}
+.seo-task h4{display:inline;margin:0;font-size:14.5px;overflow-wrap:anywhere}
+.seo-task .todo{margin:8px 0 2px;font-size:13.5px}
+.seo-task .why{margin:0;font-size:12px;color:var(--text-2)}
+.seo-task .facts{margin:8px 0 0;font-size:12px;color:var(--text-2);display:flex;flex-wrap:wrap;gap:4px 12px}
+.seo-task .facts b{color:var(--text)}
+.seo-task .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.seo-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seo-chips button{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--text)}
+.seo-chips button.on{background:var(--text);color:var(--surface);border-color:var(--text)}
+.seo-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.seo-row:first-child{border-top:0}
+.seo-row span:first-child{min-width:0;overflow-wrap:anywhere}
+.seo-row b{white-space:nowrap}
+.seo-empty{color:var(--text-2);font-size:13px}
+.seo-seg{display:inline-flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.seo-seg button{border:0;background:var(--surface);padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--text)}
+.seo-seg button.on{background:var(--text);color:var(--surface)}
+.seo-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.seo-kpis div{background:var(--surface);border-radius:14px;padding:12px 14px}
+.seo-kpis span{display:block;font-size:12px;color:var(--text-2)}
+.seo-kpis b{display:block;font-size:22px;font-weight:800;margin-top:2px}
+.seo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seo-grid .card{margin:0}
+.seo-grid h3{margin:0 0 8px;font-size:14px}
+.seo-score{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.seo-ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:800;border:8px solid currentColor;flex:none}
+.seo-g{color:#0f9a4c}.seo-o{color:#e89b0c}.seo-r{color:#d92d20}
+.seo-part{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.seo-part .pb{height:7px;border-radius:7px;background:var(--surface-3);overflow:hidden}
+.seo-part .pb i{display:block;height:100%}
+.seo-part small{display:block;color:var(--text-3);font-size:11.5px}
+.seo-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 150px auto;gap:8px}
+.seo-rd{display:grid;grid-template-columns:minmax(0,1.2fr) 60px minmax(0,1.4fr) auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.seo-rd:first-child{border-top:0}
+.seo-rd .from{overflow-wrap:anywhere;font-weight:600}
+.seo-rd small{display:block;color:var(--text-3);font-weight:400;font-size:11.5px}
+.seo-rd input{padding:6px 8px;font-size:12.5px}
+.seo-rd .v{text-align:right;font-weight:700}
+.seo-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:10px 16px;border-radius:10px;font-size:13px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.seo-form .adm-inp{width:100%}
+@media (max-width:800px){.seo-form{grid-template-columns:1fr}.seo-rd{grid-template-columns:minmax(0,1fr) auto}.seo-rd .v{text-align:left}.seo-rd input,.seo-rd .to{grid-column:1/-1}.seo-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.seo-grid{grid-template-columns:minmax(0,1fr)}.seo-part{grid-template-columns:minmax(0,1fr) 70px 38px}.seo-head .seo-btn{width:100%;justify-content:center}}
+/* Google tab (seo-google.js): Search Console numbers */
+.g-h{margin:0 0 8px;font-size:14.5px}
+.g-h small{color:var(--text-3);font-weight:500}
+.g-steps{margin:12px 0;padding-left:20px;font-size:13.5px;line-height:1.6}
+.g-steps li{margin-bottom:6px}
+.g-up{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.g-conn summary{cursor:pointer;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.g-ok{color:var(--text-2);font-size:12.5px;overflow-wrap:anywhere}
+.g-robot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--text-2)}
+.g-robot code{background:var(--surface-3);padding:4px 8px;border-radius:6px;color:var(--text);font-size:12px;overflow-wrap:anywhere;max-width:100%}
+.g-robot select{max-width:100%;width:auto}
+.g-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.g-bar .seo-seg{margin:0}
+.g-dates{margin:0}
+.g-kpis b{font-size:21px}
+.g-ch{display:block;font-size:11.5px;font-weight:600;color:var(--text-3);margin-top:2px}
+.g-ch.up{color:#0f9a4c}.g-ch.down{color:#d92d20}
+.g-tr .g-ch{display:inline;margin:0 0 0 4px;font-size:11px}
+.g-chart{width:100%;height:150px;display:block}
+.g-chart rect{fill:#E8742F;opacity:.8;transition:opacity .15s}
+.g-chart rect:hover{opacity:1}
+.g-axis{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--text-3);margin-top:4px}
+.g-grid .g-wide{grid-column:1/-1}
+.g-hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:6px}
+.g-hrow .g-h{margin:0}
+.g-hrow .adm-inp{max-width:220px}
+.g-t{font-size:13px}
+.g-tr{display:grid;grid-template-columns:minmax(0,1fr) 58px 64px 50px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.g-tr:has(.g-pr),.g-th:has(span:nth-child(5)){grid-template-columns:minmax(0,1fr) 52px 60px 46px 38px}
+.g-tr > span:not(.g-k){text-align:right;white-space:nowrap}
+.g-th{border-top:0;font-size:11.5px;color:var(--text-3);font-weight:600;padding-top:0}
+.g-k{min-width:0;overflow-wrap:anywhere}
+.g-pl{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:1px 5px;font-weight:700;font-size:12px}
+.g-pl.top{background:color-mix(in srgb,#d3f5e2 var(--tint),var(--surface));color:color-mix(in srgb,#0d5c3d var(--tx),#fff)}
+.g-pl.p1{background:var(--surface-3)}
+.g-pl.far{color:var(--text-3)}
+.g-pr{padding:4px 7px}
+@media (max-width:800px){.g-tr{grid-template-columns:minmax(0,1fr) 44px 54px 44px}.g-tr:has(.g-pr),.g-th:has(span:nth-child(5)){grid-template-columns:minmax(0,1fr) 40px 50px 42px 36px}.g-hrow .adm-inp{max-width:none;width:100%}}

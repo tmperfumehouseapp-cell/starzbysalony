@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Store Controls - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .sc-sub{color:var(--text-2);font-weight:400;font-size:13px;margin-left:6px}
+  .sc-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 150px 34px;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+  .sc-row:first-of-type{border-top:0}
+  .sc-lab b{display:block;font-weight:600}
+  .sc-lab code{font-size:12px;color:var(--text-2);word-break:break-all}
+  .sc-val{position:relative}
+  .sc-val .pre{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-2);pointer-events:none}
+  .sc-val .pre + input{padding-left:24px}
+  .sc-auto{display:inline-block;background:color-mix(in srgb,#d3f5e2 var(--tint),var(--surface));color:color-mix(in srgb,#0d5c3d var(--tx),#fff);border-radius:8px;padding:6px 12px;font-weight:600}
+  .sc-use{color:var(--text-2);font-size:13px}
+  .sc-x{border:0;background:none;color:var(--text-3);font-size:18px;line-height:1;cursor:pointer;border-radius:6px;padding:4px 8px}
+  .sc-x:hover{background:var(--surface-2);color:color-mix(in srgb,#b42318 var(--tx),#fff)}
+  .sc-x.armed{color:#fff;background:#b42318;font-size:12px;padding:5px 8px}
+  .sc-new{display:none;border:1px dashed var(--line-2);border-radius:10px;padding:14px;margin-top:14px;background:var(--surface-2)}
+  .sc-new.on{display:block}
+  .sc-new .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .sc-new label{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
+  .sc-new .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .sc-tip{background:color-mix(in srgb,#fff7e8 var(--tint),var(--surface));border:1px solid color-mix(in srgb,#f1d9a6 var(--tintb),var(--surface));border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+  .fc-group{margin-top:18px}
+  .fc-group:first-child{margin-top:4px}
+  .fc-gh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin:0 0 10px}
+  .fc-gh small{font-weight:400;color:var(--text-2);font-size:12.5px}
+  .fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .fc{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px;min-width:0;transition:border-color .12s,box-shadow .12s}
+  .fc:focus-within{border-color:#c2561f;box-shadow:0 0 0 3px rgba(194,86,31,.12)}
+  .fc.chg{border-color:#e8a33d;background:var(--surface-2)}
+  .fc-top{display:flex;align-items:center;gap:9px;min-width:0;padding-right:22px}
+  .fc-ic{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:var(--surface-2)}
+  .fc-lb{font-weight:600;font-size:13.5px;line-height:1.25;min-width:0}
+  .fc .adm-inp{font-size:17px;font-weight:700;padding:8px 10px}
+  .fc .sc-val .pre + input{padding-left:26px}
+  .fc-auto{font-size:19px;font-weight:800;color:color-mix(in srgb,#0d5c3d var(--tx),#fff);background:var(--surface-2);border-radius:10px;padding:8px 10px}
+  .fc-auto small{display:block;font-size:11.5px;font-weight:600;color:color-mix(in srgb,#3b7a59 var(--tx),#fff)}
+  .fc-ft{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--text-2);min-width:0}
+  .fc-ft code{font-size:11px;background:var(--surface-2);border-radius:5px;padding:1px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .fc-ft .on{color:color-mix(in srgb,#0d5c3d var(--tx),#fff);font-weight:600;white-space:nowrap}
+  .fc .sc-x{position:absolute;top:8px;right:6px}
+  .fc.new{border-style:dashed;background:var(--surface-2)}
+  .wa-row{display:grid;grid-template-columns:90px 90px minmax(0,1fr) auto;gap:10px;align-items:end;padding:8px 0;border-top:1px solid var(--line)}
+  .wa-row label,.wa-l{display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:var(--text-2)}
+  .wa-now{display:inline-flex;align-items:center;gap:8px;background:var(--surface-2);color:color-mix(in srgb,#0d5c3d var(--tx),#fff);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px}
+  .wa-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+  @media (max-width:640px){.wa-row{grid-template-columns:1fr 1fr}.wa-two{grid-template-columns:1fr}.fc-grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:420px){.fc-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="adm pending" data-nav="store.controls">
+<main class="adm-main">
+  <div class="adm-head"><h1>Facts &amp; numbers</h1><span class="adm-sp"></span></div>
+  <div class="adm-flash error" id="err" style="display:none" role="alert"></div>
+  <div class="adm-flash success" id="ok" style="display:none" role="status"></div>
+
+
+  <div class="adm-savebar"><span>Unsaved changes</span><span class="adm-sp"></span><button class="adm-btn sm" type="button" id="discard">Discard</button><button class="adm-btn sm primary" type="button" id="save" style="background:var(--surface);color:var(--text);border-color:var(--surface)">Save</button></div>
+
+  <div class="adm-card">
+    <h3 style="margin-top:0">Facts &amp; numbers<span class="sc-sub">change once, the whole website updates</span></h3>
+    <div class="sc-tip">Change a number here and press <b>Save</b>: every page that shows it updates (for example the social numbers on the home page). Green cards count by themselves.</div>
+    <div id="rows" class="adm-muted">Loading...</div>
+    <button class="adm-btn" type="button" id="add-open" style="margin-top:16px">+ Add a fact</button>
+
+    <div class="sc-new" id="new">
+      <div class="g">
+        <div><label for="n-label">Name</label><input class="adm-inp" id="n-label" maxlength="150" placeholder="For example: Diwali offer ends"></div>
+        <div><label for="n-kind">Type</label><select class="adm-inp" id="n-kind"><option value="text">Text</option><option value="number">Number</option><option value="money">Money (₹)</option></select></div>
+        <div><label for="n-src">Value</label><select class="adm-inp" id="n-src"><option value="">I will type it</option></select></div>
+        <div id="n-valwrap"><label for="n-val">Value to show</label><input class="adm-inp" id="n-val" maxlength="500"></div>
+      </div>
+      <div class="acts"><button class="adm-btn primary sm" type="button" id="n-add">Add fact</button><button class="adm-btn sm" type="button" id="n-cancel">Cancel</button></div>
+    </div>
+  </div>
+
+  <div class="adm-card" id="waCard">
+    <h3 style="margin-top:0">WhatsApp numbers<span class="sc-sub">switch by the minute, like your Shopify site</span></h3>
+    <div class="sc-tip">Every WhatsApp button on the website uses the number of the current minute of the hour. Example: minutes 1–30 → number A, minutes 31–41 → number B, the other minutes → number C.</div>
+    <label class="sc-sw" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="wa-on"> Switch the numbers</label>
+    <div class="wa-two">
+      <div><label class="wa-l" for="wa-replace">Number written in your website links (to replace)</label><input class="adm-inp" id="wa-replace" placeholder="919712359275, 918347768982"></div>
+      <div><label class="wa-l" for="wa-other">Number for all other minutes</label><input class="adm-inp" id="wa-other" inputmode="numeric" placeholder="919909360671"></div>
+    </div>
+    <div id="wa-slots" style="margin-top:12px"></div>
+    <button class="adm-btn sm" type="button" id="wa-add" style="margin-top:8px">+ Add a time</button>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px"><button class="adm-btn primary" type="button" id="wa-save">Save WhatsApp numbers</button><span class="wa-now" id="wa-now"></span></div>
+  </div>
+
+  <div class="adm-card" id="socCard">
+    <h3 style="margin-top:0">Automatic follower numbers<span class="sc-sub">Instagram, Facebook, YouTube: updated by themselves twice a day</span></h3>
+    <div class="sc-tip">The facts "Instagram followers", "Facebook followers" and "YouTube subscribers" are filled from your real accounts, so every place on the website shows today's number. The keys only <b>read</b> the follower count; they are saved encrypted and never shown again.</div>
+    <div id="soc-now" style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px"></div>
+    <div class="wa-two">
+      <div><label class="wa-l" for="soc-meta">Meta access key (Instagram + Facebook) <span id="soc-meta-st"></span></label><input class="adm-inp" id="soc-meta" type="password" autocomplete="off" placeholder="Paste the key from Meta Business Settings"></div>
+      <div><label class="wa-l" for="soc-yt">YouTube API key <span id="soc-yt-st"></span></label><input class="adm-inp" id="soc-yt" type="password" autocomplete="off" placeholder="AIza…"></div>
+    </div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;font-size:13.5px">Accounts (already filled for TM Perfume House)</summary>
+      <div class="wa-two" style="margin-top:8px">
+        <div><label class="wa-l" for="soc-ig">Instagram account ID</label><input class="adm-inp" id="soc-ig" inputmode="numeric"></div>
+        <div><label class="wa-l" for="soc-fb">Facebook Page ID</label><input class="adm-inp" id="soc-fb" inputmode="numeric"></div>
+        <div><label class="wa-l" for="soc-yh">YouTube handle (without @)</label><input class="adm-inp" id="soc-yh"></div>
+      </div>
+    </details>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;font-size:13.5px">How to get the two keys</summary>
+      <ol style="font-size:13px;line-height:1.6;color:var(--text-2);padding-left:18px">
+        <li><b>Meta key:</b> business.facebook.com → Settings → Users → <b>System users</b> → Add (role Employee) → <b>Assign assets</b>: your Facebook Page (and its Instagram) with "View" → <b>Generate token</b> → choose your app, expiry <b>Never</b>, permissions <b>pages_show_list, pages_read_engagement, instagram_basic</b> → copy and paste it here.</li>
+        <li><b>YouTube key:</b> console.cloud.google.com → create a project → APIs &amp; Services → Library → <b>YouTube Data API v3</b> → Enable → Credentials → <b>Create credentials → API key</b> → copy and paste it here.</li>
+      </ol>
+    </details>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px"><button class="adm-btn primary" type="button" id="soc-save">Save &amp; update now</button><span class="wa-now" id="soc-msg"></span></div>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script>
+/* Automatic follower numbers (Services/SocialCounts.php) */
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function n(x) { return x == null ? '–' : Number(x).toLocaleString('en-IN'); }
+  function paint(d) {
+    $('soc-ig').value = d.ig_id; $('soc-fb').value = d.fb_page; $('soc-yh').value = d.yt_handle;
+    $('soc-meta-st').innerHTML = d.meta_key ? '<b style="color:#1F9D55">✓ saved</b>' : '';
+    $('soc-yt-st').innerHTML = d.yt_key ? '<b style="color:#1F9D55">✓ saved</b>' : '';
+    var L = d.last || {};
+    $('soc-now').innerHTML = [['📸 Instagram', L.ig], ['📘 Facebook', L.fb], ['▶️ YouTube', L.yt]].map(function (x) {
+      return '<span style="background:var(--surface-2);border-radius:10px;padding:8px 12px;font-size:13.5px">' + x[0] + ' <b>' + n(x[1]) + '</b></span>';
+    }).join('') + (L.at ? '<span style="font-size:12.5px;color:var(--text-2);align-self:center">last update ' + esc(L.at) + '</span>' : '');
+    $('soc-msg').innerHTML = L.error ? '<span style="color:var(--bad)">' + esc(L.error) + '</span>' : '';
+  }
+  api.get('facts.social_get').then(paint, function () { $('socCard').hidden = true; });
+  $('soc-save').addEventListener('click', function () {
+    var b = this; b.disabled = true; $('soc-msg').textContent = 'Asking Instagram, Facebook and YouTube…';
+    api.post('facts.social_save', { ig_id: $('soc-ig').value, fb_page: $('soc-fb').value, yt_handle: $('soc-yh').value, meta_token: $('soc-meta').value, yt_key: $('soc-yt').value })
+      .then(function (d) { $('soc-meta').value = ''; $('soc-yt').value = ''; paint(d); if (!(d.last || {}).error) { $('soc-msg').innerHTML = '<b style="color:#1F9D55">Updated. The website shows the new numbers.</b>'; } },
+        function (e) { $('soc-msg').innerHTML = '<span style="color:var(--bad)">' + esc(e.message) + '</span>'; })
+      .then(function () { b.disabled = false; });
+  });
+});
+</script>
+<script>
+document.addEventListener('tm:ready', function (ev) {
+  var $ = function (id) { return document.getElementById(id); };
+  var demo = !!ev.detail.demo, facts = [], sources = {}, original = {}, removed = {}, pendingAdd = [], edits = {};
+
+  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
+  function showErr(m) { var e = $('err'); e.textContent = m || ''; e.style.display = m ? 'block' : 'none'; if (m) { $('ok').style.display = 'none'; } }
+  function showOk(m) { var e = $('ok'); e.textContent = m || ''; e.style.display = m ? 'block' : 'none'; if (m) { $('err').style.display = 'none'; } }
+  function dirty(on) { window.TMAdmin.setDirty(on); }
+  function fmt(n) { var x = Number(n); return isFinite(x) ? x.toLocaleString('en-IN') : String(n == null ? '' : n); }
+
+  // groups of cards: key -> [group, icon]
+  var GROUPS = [['social', 'Social proof', 'shown in the home page numbers'], ['store', 'Store numbers', ''], ['prices', 'Prices', ''], ['care', 'Customer care & contact', ''], ['other', 'Other', '']];
+  var KEYMAP = {
+    instagram_followers: ['social', '📸'], youtube_subscribers: ['social', '▶️'], google_rating: ['social', '⭐'], google_reviews: ['social', '💬'],
+    whatsapp_community: ['social', '👥'], whatsapp_channel: ['social', '📣'],
+    oil_percent: ['store', '🧪'], fragrance_count: ['store', '🌸'], units_sold: ['store', '📦'], brands_count: ['store', '🏷️'], perfumes_goal: ['store', '🎯'],
+    bottles_all_time: ['store', '🏆'], delivery_days: ['store', '🚚'], return_days: ['store', '↩️'], box_free_gift: ['store', '🎁'],
+    box_20ml_count: ['store', '🧴'], box_50ml_count: ['store', '🧴'], box_100ml_count: ['store', '🧴'],
+    care_phone: ['care', '📞'], care_hours: ['care', '🕘'], whatsapp_number: ['care', '🟢'], site_title: ['other', '🔖']
+  };
+  function place(f) { return KEYMAP[f.key] || [f.kind === 'money' ? 'prices' : 'other', f.kind === 'money' ? '₹' : '•']; }
+
+  function card(f) {
+    var c = mk('div', 'fc' + ((f.key in edits) && String(edits[f.key]).trim() !== String(original[f.key] == null ? '' : original[f.key]).trim() ? ' chg' : ''));
+    var top = mk('div', 'fc-top'); top.appendChild(mk('span', 'fc-ic', place(f)[1])); top.appendChild(mk('span', 'fc-lb', f.label)); c.appendChild(top);
+    if (f.auto) {
+      var au = mk('div', 'fc-auto', fmt(f.value)); au.appendChild(mk('small', null, 'Automatic · ' + (sources[f.source] || 'counted from your shop'))); c.appendChild(au);
+    } else {
+      var val = mk('div', 'sc-val');
+      if (f.kind === 'money') { val.appendChild(mk('span', 'pre', '₹')); }
+      var inp = mk('input', 'adm-inp'); inp.value = (f.key in edits) ? edits[f.key] : (f.value == null ? '' : f.value); inp.maxLength = 500;
+      inp.setAttribute('aria-label', f.label); inp.dataset.key = f.key;
+      if (f.kind !== 'text') { inp.inputMode = 'decimal'; }
+      inp.addEventListener('input', function () { edits[f.key] = inp.value; c.classList.toggle('chg', String(inp.value).trim() !== String(original[f.key] == null ? '' : original[f.key]).trim()); checkDirty(); });
+      val.appendChild(inp); c.appendChild(val);
+    }
+    var ft = mk('div', 'fc-ft'); ft.appendChild(mk('code', null, 'facts.' + f.key));
+    ft.appendChild(f.uses ? mk('span', 'on', '✓ on the website') : mk('span', null, 'not shown yet'));
+    c.appendChild(ft);
+    var x = mk('button', 'sc-x', '×'); x.type = 'button'; x.title = 'Remove this fact'; x.setAttribute('aria-label', 'Remove ' + f.label);
+    var armed = false;
+    x.addEventListener('click', function () {
+      if (!armed) { armed = true; x.className = 'sc-x armed'; x.textContent = f.uses ? 'Used. Remove?' : 'Remove?'; setTimeout(function () { armed = false; x.className = 'sc-x'; x.textContent = '×'; }, 4000); return; }
+      removed[f.key] = true; draw(); checkDirty();
+    });
+    c.appendChild(x);
+    return c;
+  }
+
+  function draw() {
+    var box = $('rows'); box.textContent = ''; box.className = '';
+    var by = {}, shown = 0;
+    facts.forEach(function (f) { if (removed[f.key]) { return; } var g = place(f)[0]; (by[g] = by[g] || []).push(f); shown++; });
+    GROUPS.forEach(function (g) {
+      if (!by[g[0]] && !(g[0] === 'other' && pendingAdd.length)) { return; }
+      var sec = mk('div', 'fc-group'), h = mk('div', 'fc-gh', g[1]); if (g[2]) { h.appendChild(mk('small', null, g[2])); }
+      sec.appendChild(h);
+      var grid = mk('div', 'fc-grid');
+      (by[g[0]] || []).forEach(function (f) { grid.appendChild(card(f)); });
+      if (g[0] === 'other') {
+        pendingAdd.forEach(function (n, i) {
+          shown++;
+          var c = mk('div', 'fc new'), top = mk('div', 'fc-top'); top.appendChild(mk('span', 'fc-ic', '＋')); top.appendChild(mk('span', 'fc-lb', n.label)); c.appendChild(top);
+          c.appendChild(mk('div', 'fc-auto', n.source ? 'Automatic' : (n.value || '(empty)')));
+          c.appendChild(mk('div', 'fc-ft', 'new · press Save'));
+          var x = mk('button', 'sc-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Cancel new fact');
+          x.addEventListener('click', function () { pendingAdd.splice(i, 1); draw(); checkDirty(); });
+          c.appendChild(x); grid.appendChild(c);
+        });
+      }
+      sec.appendChild(grid); box.appendChild(sec);
+    });
+    if (!shown) { box.className = 'adm-muted'; box.textContent = 'No facts yet. Click "Add a fact".'; }
+  }
+
+  function changes() {
+    var set = {};
+    Object.keys(edits).forEach(function (k) {
+      if (removed[k]) { return; }
+      if (String(edits[k]).trim() !== String(original[k] == null ? '' : original[k]).trim()) { set[k] = edits[k]; }
+    });
+    return set;
+  }
+  function checkDirty() { dirty(Object.keys(changes()).length > 0 || Object.keys(removed).length > 0 || pendingAdd.length > 0); }
+
+  function apply(r) {
+    facts = r.facts || []; sources = r.sources || {}; original = {}; removed = {}; pendingAdd = []; edits = {};
+    facts.forEach(function (f) { original[f.key] = f.value; });
+    var sel = $('n-src');
+    if (sel.options.length === 1) { Object.keys(sources).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = 'Automatic: ' + sources[k]; sel.appendChild(o); }); }
+    draw(); dirty(false);
+    if (r.wa) { waFill(r.wa); }
+  }
+
+  // ---- WhatsApp numbers that switch by the minute
+  var WA = { on: false, replace: [], slots: [], other: '' };
+  function waFill(w) { WA = JSON.parse(JSON.stringify(w)); $('wa-on').checked = !!WA.on; $('wa-replace').value = (WA.replace || []).join(', '); $('wa-other').value = WA.other || ''; waDraw(); }
+  function waActive() { var m = new Date().getMinutes(); for (var i = 0; i < WA.slots.length; i++) { var s = WA.slots[i]; if (+s.from <= +s.to ? (m >= +s.from && m <= +s.to) : (m >= +s.from || m <= +s.to)) { return s.number; } } return WA.other; }
+  function waNow() { var n = waActive(); $('wa-now').textContent = WA.on ? 'Right now (minute ' + new Date().getMinutes() + '): ' + (n || '—') : 'Switching is off'; }
+  function waDraw() {
+    var box = $('wa-slots'); box.textContent = '';
+    WA.slots.forEach(function (sl, i) {
+      var r = mk('div', 'wa-row');
+      [['from', 'From minute'], ['to', 'To minute']].forEach(function (k) {
+        var w = mk('div'), l = mk('label', null, k[1]), inp = mk('input', 'adm-inp'); inp.type = 'number'; inp.min = 0; inp.max = 59; inp.value = sl[k[0]];
+        inp.setAttribute('aria-label', k[1] + ' (time ' + (i + 1) + ')'); inp.addEventListener('input', function () { sl[k[0]] = inp.value; waNow(); });
+        w.appendChild(l); w.appendChild(inp); r.appendChild(w);
+      });
+      var w3 = mk('div'), l3 = mk('label', null, 'WhatsApp number'), n = mk('input', 'adm-inp'); n.inputMode = 'numeric'; n.value = sl.number; n.placeholder = '919712359275';
+      n.setAttribute('aria-label', 'WhatsApp number (time ' + (i + 1) + ')'); n.addEventListener('input', function () { sl.number = n.value; waNow(); });
+      w3.appendChild(l3); w3.appendChild(n); r.appendChild(w3);
+      var x = mk('button', 'sc-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Remove time ' + (i + 1));
+      x.addEventListener('click', function () { WA.slots.splice(i, 1); waDraw(); });
+      r.appendChild(x); box.appendChild(r);
+    });
+    waNow();
+  }
+  $('wa-add').addEventListener('click', function () { WA.slots.push({ from: '', to: '', number: '' }); waDraw(); });
+  $('wa-on').addEventListener('change', function () { WA.on = this.checked; waNow(); });
+  $('wa-other').addEventListener('input', function () { WA.other = this.value; waNow(); });
+  $('wa-save').addEventListener('click', function () {
+    var b = this; b.disabled = true; showErr('');
+    var body = { on: $('wa-on').checked, replace: $('wa-replace').value.split(/[,\s]+/).filter(Boolean), other: $('wa-other').value, slots: WA.slots };
+    if (demo) { b.disabled = false; showOk('Preview only: nothing is stored.'); return; }
+    api.post('facts.wa_save', body).then(function (r) { waFill(r.wa); b.disabled = false; showOk('WhatsApp numbers saved. The website uses them now.'); }, function (e) { b.disabled = false; showErr(e.message); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  });
+  setInterval(waNow, 20000);
+
+  $('save').addEventListener('click', function () {
+    if (demo) { dirty(false); showOk('Preview only: nothing is stored.'); return; }
+    var b = this; b.disabled = true; showErr('');
+    api.post('facts.save', { set: changes(), add: pendingAdd, remove: Object.keys(removed) }).then(function (r) {
+      apply(r); b.disabled = false; showOk('Saved. Your website shows the new values.');
+    }, function (e) { b.disabled = false; showErr(e.message); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  });
+  $('discard').addEventListener('click', function () { removed = {}; pendingAdd = []; edits = {}; draw(); dirty(false); showErr(''); });
+
+  // add a fact
+  function newReset() { $('n-label').value = ''; $('n-val').value = ''; $('n-kind').value = 'text'; $('n-src').value = ''; $('n-valwrap').style.display = ''; }
+  $('add-open').addEventListener('click', function () { $('new').classList.add('on'); $('n-label').focus(); });
+  $('n-cancel').addEventListener('click', function () { $('new').classList.remove('on'); newReset(); });
+  $('n-src').addEventListener('change', function () { $('n-valwrap').style.display = this.value ? 'none' : ''; $('n-kind').disabled = !!this.value; });
+  $('n-add').addEventListener('click', function () {
+    var label = $('n-label').value.trim(); if (!label) { showErr('Give the fact a name.'); $('n-label').focus(); return; }
+    var clash = facts.some(function (f) { return f.label.toLowerCase() === label.toLowerCase() && !removed[f.key]; }) || pendingAdd.some(function (n) { return n.label.toLowerCase() === label.toLowerCase(); });
+    if (clash) { showErr('A fact called "' + label + '" already exists.'); return; }
+    pendingAdd.push({ label: label, kind: $('n-kind').value, value: $('n-val').value, source: $('n-src').value });
+    showErr(''); $('new').classList.remove('on'); newReset(); $('n-kind').disabled = false; draw(); checkDirty();
+  });
+
+  function load() { return api.get('facts.list').then(apply, function (e) { $('rows').textContent = ''; showErr(e.message); }); }
+
+  if (demo) {
+    apply({ sources: { products_active: 'Number of active products', units_sold_total: 'Total bottles sold', collections_live: 'Number of collections' }, facts: [
+      { key: 'oil_percent', label: 'Oil concentration', kind: 'text', value: '30%', auto: false, uses: 14 },
+      { key: 'fragrance_count', label: 'Number of fragrances', kind: 'number', value: '472', auto: true, source: 'products_active', uses: 6 },
+      { key: 'units_sold', label: 'Bottles sold (all time)', kind: 'number', value: '4138000', auto: true, source: 'units_sold_total', uses: 3 },
+      { key: 'box_6x20', label: '6 x 20 ml box price', kind: 'money', value: '2170', auto: false, uses: 9 },
+      { key: 'free_shipping_above', label: 'Free shipping above', kind: 'money', value: '999', auto: false, uses: 11 },
+      { key: 'care_hours', label: 'Customer care hours', kind: 'text', value: '9 AM - 2 AM (Mon-Sat)', auto: false, uses: 5 }] });
+  } else { load(); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Google Analytics - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .od-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .od-head h1{margin:0}
+  .od-card{background:var(--surface);border-radius:12px;padding:16px 18px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+  .od-card h3{margin:0 0 10px;font-size:14px}
+  .od-in{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:9px 10px;font:inherit;background:var(--surface);color:var(--text)}
+  .od-in:focus{outline:2px solid var(--focus);outline-offset:-1px}
+  .od-btn{display:inline-block;padding:8px 14px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);font:inherit;font-weight:600;cursor:pointer;color:var(--text)}
+  .od-btn.primary{background:var(--brand-btn);border-color:var(--brand-btn);color:#fff}
+  .od-btn.primary:hover{background:var(--brand-btn-hover)}
+  .od-btn:disabled{opacity:.5;cursor:not-allowed}
+  .od-flash{border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:13px;display:none}
+  .od-flash.on{display:block}
+  .od-flash.err{background:color-mix(in srgb,#fde2e2 var(--tint),var(--surface));color:color-mix(in srgb,#8a1f1f var(--tx),#fff)}
+  .od-flash.ok{background:color-mix(in srgb,#d4f0dd var(--tint),var(--surface));color:color-mix(in srgb,#0d5c2a var(--tx),#fff)}
+  .px-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:760px}
+  .px-lab{display:block;font-size:12px;color:var(--text-2);margin:0 0 4px}
+  .px-help{color:var(--text-2);font-size:12px;margin-top:4px;line-height:1.45}
+  .px-id{font:600 16px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
+  .px-state{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--surface-3);color:var(--text-2)}
+  .px-state.live{background:color-mix(in srgb,#d3f5e2 var(--tint),var(--surface));color:color-mix(in srgb,#0d5c3d var(--tx),#fff)}
+  .px-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .px-top h3{margin:0}
+  .px-sw{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);font-size:13.5px;cursor:pointer}
+  .px-sw:first-of-type{border-top:0}
+  .px-sw input{margin-top:3px;width:18px;height:18px;flex:none}
+  .px-sw b{display:block}
+  .px-sw.fixed{cursor:default;opacity:.75}
+  .px-tog{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;background:var(--surface-2);margin-top:14px;cursor:pointer;font-size:14px}
+  .px-tog input{width:20px;height:20px;flex:none}
+  .px-note{background:color-mix(in srgb,#e8f0fe var(--tint),var(--surface));color:color-mix(in srgb,#1e3a8a var(--tx),#fff);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5}
+  .px-steps{margin:8px 0 0;padding-left:20px;font-size:13.5px;line-height:1.7}
+  .ga-tbl{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+  .ga-tbl td{overflow-wrap:anywhere}
+  .ga-tbl td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top;line-height:1.45}
+  .ga-tbl td:first-child{font-weight:650;width:38%}
+  .ga-tbl code{font-size:12px;background:var(--surface-3);border-radius:5px;padding:0 5px}
+  @media (max-width:700px){ .ga-tbl,.ga-tbl tbody,.ga-tbl tr,.ga-tbl td{display:block;width:auto!important} .ga-tbl td+td{border-top:0;padding-top:0} .od-head .od-btn{flex:1} .od-card{padding:14px} }
+</style>
+</head>
+<body class="adm pending" data-nav="marketing.ga">
+<main class="adm-main">
+  <div class="od-head"><h1>Google Analytics</h1><span id="state" class="px-state">Off</span><span style="flex:1"></span><button class="od-btn primary" id="save" type="button">Save</button></div>
+  <div class="od-flash" id="flash" role="alert"></div>
+
+  <div class="px-grid">
+    <div class="od-card">
+      <div class="px-top"><h3>Your Google Analytics</h3></div>
+      <label class="px-lab" for="gid">Measurement ID</label>
+      <input class="od-in px-id" id="gid" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="G-XXXXXXXXXX">
+      <div class="px-help">Google Analytics &rarr; Admin &rarr; Data streams &rarr; your website &rarr; <b>Measurement ID</b>. It is not a password: every website shows it in its page source.</div>
+      <label class="px-lab" for="gtag" style="margin-top:14px">Google tag ID <span style="font-weight:500;color:var(--text-2)">(GT-…, if your stream has one)</span></label>
+      <input class="od-in px-id" id="gtag" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="GT-XXXXXXX">
+      <div class="px-help">Same page &rarr; <b>Configure tag settings</b> &rarr; the ID at the top (starts with <b>GT-</b>). Needed when Google made a combined tag (for example from the Shopify Google app). Leave empty if there is none.</div>
+      <label class="px-tog"><input type="checkbox" id="on"><span><b>Send visits and shop events to Google Analytics</b><div class="px-help" style="margin:2px 0 0">Switch off to stop it at once. Saving applies to every page right away. Your own visits while logged in here are never counted.</div></span></label>
+    </div>
+
+    <div class="od-card">
+      <h3>What the website sends, and where to see it</h3>
+      <table class="ga-tbl">
+        <tr><td>Visitors and where they come from</td><td>Every page view. <b>Reports &rarr; Acquisition</b> (Google, Instagram, Facebook, WhatsApp...). New and returning visitors: <b>Reports &rarr; Retention</b>.</td></tr>
+        <tr><td>Page speed</td><td><code>page_speed</code> on every page (fast / average / slow) and <code>slow_page</code> for slow ones. <b>Reports &rarr; Engagement &rarr; Events</b> &rarr; slow_page &rarr; see the pages.</td></tr>
+        <tr><td>Best products</td><td><code>view_item</code>, <code>select_item</code> (card tapped), <code>add_to_cart</code>, <code>purchase</code>. <b>Reports &rarr; Monetization &rarr; E-commerce purchases</b>.</td></tr>
+        <tr><td>Checkout steps</td><td><code>begin_checkout</code>, <code>otp_verified</code>, <code>add_payment_info</code>, <code>purchase</code>. Test payments are not counted.</td></tr>
+        <tr><td>WhatsApp taps</td><td><code>whatsapp_click</code> with the button and the page.</td></tr>
+        <tr><td>Search</td><td><code>search</code> (what people type) and <code>search_no_results</code> (things you do not sell yet).</td></tr>
+        <tr><td>Banner clicks</td><td><code>select_promotion</code> with the banner picture and where it goes.</td></tr>
+        <tr><td>Errors</td><td><code>js_error</code> (a script broke on a page), <code>payment_failed</code> and <code>checkout_error</code>.</td></tr>
+        <tr><td>Broken links</td><td><code>page_not_found</code> with the page the visitor came from.</td></tr>
+        <tr><td>Ads and posts</td><td>Add <code>?utm_source=instagram&amp;utm_campaign=diwali</code> to a link you share. <b>Reports &rarr; Acquisition &rarr; Traffic acquisition</b> shows its visitors and sales.</td></tr>
+      </table>
+      <div class="px-note" style="margin-top:12px">New events show in <b>Reports &rarr; Realtime</b> within a minute; the other reports fill in after 24 to 48 hours.</div>
+    </div>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/admin.js?v=20261108"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); }, flashT = null;
+  function flash(msg, kind) { var f = $('flash'); f.textContent = msg; f.className = 'od-flash on ' + (kind || 'ok'); clearTimeout(flashT); flashT = setTimeout(function () { f.className = 'od-flash'; }, kind === 'err' ? 9000 : 3500); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function fail(e) { flash(e && e.message ? e.message : 'Something went wrong.', 'err'); }
+  function paintState() {
+    var live = $('on').checked && /^G-[A-Z0-9]{4,}$/.test($('gid').value);
+    $('state').textContent = live ? 'Live on website' : 'Off';
+    $('state').className = 'px-state' + (live ? ' live' : '');
+  }
+  function fill(r) { $('gid').value = r.ga.id; $('gtag').value = r.ga.tag || ''; $('on').checked = !!r.ga.on; paintState(); }
+  $('gtag').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); });
+  $('gid').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); paintState(); });
+  $('on').addEventListener('change', paintState);
+  $('save').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    api.post('ga.save', { id: $('gid').value, tag: $('gtag').value, on: $('on').checked ? 1 : 0 })
+      .then(function (r) { fill(r); flash(r.ga.on ? 'Saved. Google Analytics is live on your website now.' : 'Saved. Google Analytics is off, nothing is sent.'); }, fail)
+      .then(function () { b.disabled = false; });
+  });
+  api.get('ga.get').then(fill, fail);
+});
+</script>
+</body>
+</html>

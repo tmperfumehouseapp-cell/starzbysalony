@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Taxes (GST) - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .tx-card{background:var(--surface);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px;max-width:880px}
+  .tx-card h2{margin:0 0 4px;font-size:15px}
+  .tx-card>p.adm-muted{margin:0 0 12px}
+  .tx-opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line-2);border-radius:10px;padding:11px 12px;cursor:pointer;margin-bottom:8px}
+  .tx-opt input{width:18px;height:18px;margin-top:2px;accent-color:#c94c0a;flex:none}
+  .tx-opt>span>b{display:block;font-size:14px}
+  .tx-opt small{display:block;color:var(--text-2);font-size:12.5px;line-height:1.45;margin-top:2px}
+  .tx-opt.on{border-color:var(--brand-btn);background:var(--surface-2)}
+  .tx-ex{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--surface-2);border-radius:6px;padding:5px 8px;margin-top:6px;display:inline-block}
+  .tx-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  .tx-f{display:block}
+  .tx-f>span{display:block;font-size:12.5px;color:var(--text-2);margin-bottom:4px;font-weight:600}
+  .tx-f>.tx-pct{display:flex;margin:0;font-weight:400;color:inherit;font-size:inherit}
+  .tx-pct{display:flex;align-items:center;border:1px solid #8a8a8a;border-radius:8px;overflow:hidden;background:var(--surface);width:110px}
+  .tx-pct input{border:0;outline:0;width:100%;padding:8px 6px 8px 10px;font:inherit;min-width:0}
+  .tx-pct span{padding:0 10px;color:var(--text-2);font-weight:600}
+  .tx-pct:focus-within{outline:2px solid var(--focus);outline-offset:1px}
+  .tx-list{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .tx-item{display:grid;grid-template-columns:minmax(0,1fr) 110px 150px auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+  .tx-item:first-child{border-top:0}
+  .tx-item:nth-child(odd){background:var(--surface-2)}
+  .tx-item .note{grid-column:1/-1;font-size:12px;color:var(--text-2);margin-top:-4px}
+  .tx-acts{display:flex;gap:4px}
+  .tx-acts button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer}
+  .tx-acts .del{color:color-mix(in srgb,#b42318 var(--tx),#fff)}
+  .tx-head{display:grid;grid-template-columns:minmax(0,1fr) 110px 150px auto;gap:10px;padding:0 12px 6px;font-size:12px;color:var(--text-2);font-weight:600}
+  .tx-head span:last-child{width:104px}
+  .tx-hsn{width:100%;border-collapse:collapse;font-size:12.5px}
+  .tx-hsn td{padding:5px 8px;border-bottom:1px solid var(--line)}
+  .tx-hsn td:first-child{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+  .tx-res{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  .tx-res th,.tx-res td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+  .tx-res td.n,.tx-res th.n{text-align:right;white-space:nowrap}
+  .tx-bar{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding:12px 0;background:linear-gradient(transparent,var(--surface-2) 30%);max-width:880px}
+  details.tx-d summary{cursor:pointer;color:var(--link);font-weight:600;font-size:13px}
+  @media (max-width:700px){
+    .tx-item{grid-template-columns:1fr 1fr}
+    .tx-item select{grid-column:1/-1}
+    .tx-acts{grid-column:1/-1;justify-content:flex-end}
+    .tx-head{display:none}
+    .tx-res .hide-s{display:none}
+  }
+</style>
+</head>
+<body class="adm pending" data-nav="settings.taxes">
+<main class="adm-main">
+  <div class="adm-head"><h1 style="margin:0">Taxes (GST)</h1></div>
+  <div class="adm-flash error" id="err" style="display:none" role="alert"></div>
+  <div class="adm-flash success" id="ok" style="display:none" role="status"></div>
+  <div id="app"><div class="tx-card adm-muted">Loading…</div></div>
+  <div class="tx-bar"><button class="adm-btn primary" type="button" id="save" disabled>Save</button></div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var D = null, C = null, dirty = false, flashT = null;
+  var HSN = [['3303 00 10', 'Perfumes (incl. inspired perfumes)'], ['3303 00 20', 'Attar / perfume oils'], ['3307 20 00', 'Deodorants, body sprays'],
+    ['3401 11 10', 'Soaps (bars)'], ['3401 30 00', 'Shower gel, body wash'], ['3305 90 30', 'Beard oil / hair care'], ['3304 99 90', 'Balms, creams'], ['7117 19 90', 'Chains, imitation jewellery']];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function rs(n) { return '₹' + (Math.round(n * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function flash(msg, type) {
+    var ok = type !== 'err';
+    $('err').style.display = ok ? 'none' : 'block'; $('ok').style.display = ok ? 'block' : 'none';
+    (ok ? $('ok') : $('err')).textContent = msg;
+    clearTimeout(flashT); if (ok) { flashT = setTimeout(function () { $('ok').style.display = 'none'; }, 4000); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function setDirty(v) { dirty = v; $('save').disabled = !v; }
+  function example(rate, inc) {
+    var p = 1000, g = inc ? p * rate / (100 + rate) : p * rate / 100;
+    return inc ? 'Price ₹1,000 at ' + rate + '% → GST inside ' + rs(g) + ', price before GST ' + rs(p - g) + ', customer pays ₹1,000'
+               : 'Price ₹1,000 at ' + rate + '% → GST ' + rs(g) + ' added, customer pays ' + rs(p + g);
+  }
+  // suggested rate + HSN per type name (only a help: nothing changes until Save)
+  function suggest(t) {
+    t = String(t).toLowerCase();
+    if (/chain|jewel|bracelet/.test(t)) { return ['3', '71171990']; }
+    if (/shower|gel|soap|wash/.test(t)) { return ['5', '34013000']; }
+    if (/attar/.test(t)) { return ['18', '33030020']; }
+    if (/perfume|parfum|fragrance|solid|variable|balm|deo/.test(t)) { return ['18', '33030010']; }
+    return null;
+  }
+  function typeRow(name) {
+    var k = String(name).toLowerCase(), r = (C.types || []).filter(function (x) { return String(x.type).toLowerCase() === k; })[0];
+    return r ? { rate: String(r.rate), hsn: r.hsn || '' } : { rate: '', hsn: '' };
+  }
+  function setType(name, f, val) {
+    C.types = C.types || []; var k = String(name).toLowerCase(), r = C.types.filter(function (x) { return String(x.type).toLowerCase() === k; })[0];
+    if (!r) { r = { type: name, rate: '', hsn: '' }; C.types.push(r); }
+    r[f] = val;
+  }
+  function title(h) { var c = D.collections.filter(function (x) { return x.handle === h; })[0]; return c ? c.title : h; }
+
+  function paint() {
+    var used = {}; C.overrides.forEach(function (o) { used[o.handle] = true; });
+    $('app').innerHTML =
+      '<div class="tx-card"><h2>How prices work</h2><p class="adm-muted">Choose once. It changes what customers pay at checkout.</p>' +
+        '<label class="tx-opt' + (C.included ? ' on' : '') + '"><input type="radio" name="inc" value="1"' + (C.included ? ' checked' : '') + '><span><b>All prices include GST (recommended in India)</b><small>The price on the website is the final price. GST is the part inside it: <b>GST = price × rate ÷ (100 + rate)</b>. The order shows "Includes ₹… GST".</small><span class="tx-ex">' + esc(example(18, true)) + '</span></span></label>' +
+        '<label class="tx-opt' + (!C.included ? ' on' : '') + '"><input type="radio" name="inc" value="0"' + (!C.included ? ' checked' : '') + '><span><b>Add GST on top of prices at checkout</b><small>The website price is before GST. <b>GST = price × rate ÷ 100</b> is added as its own line, and the total goes up.</small><span class="tx-ex">' + esc(example(18, false)) + '</span></span></label>' +
+        '<label class="tx-opt' + (!C.on ? ' on' : '') + '" style="margin-top:4px"><input type="checkbox" id="off"' + (!C.on ? ' checked' : '') + '><span><b>Do not charge or show GST</b><small>Only if you are not GST registered. HSN codes are still saved on orders.</small></span></label></div>' +
+      '<div class="tx-card"><h2>Default</h2><p class="adm-muted">Used for every product that is not in a collection below.</p><div class="tx-row">' +
+        '<label class="tx-f"><span>GST rate</span><span class="tx-pct"><input id="drate" inputmode="decimal" value="' + C.rate + '"><span>%</span></span></label>' +
+        '<label class="tx-f"><span>HSN code</span><input class="adm-inp" id="dhsn" inputmode="numeric" maxlength="10" value="' + esc(C.hsn) + '" placeholder="e.g. 33030010" style="width:160px"></label></div></div>' +
+      '<div class="tx-card"><h2>By product type (recommended)</h2><p class="adm-muted">One rate per type, like Shopify\'s product type: Perfume, Attar, Shower Gel, chain … It wins over the collections below. Leave the rate empty to use the collections / default.</p>' +
+        '<div class="tx-head"><span>Product type</span><span>GST rate</span><span>HSN code</span><span></span></div><div class="tx-list">' + D.types.map(function (t) {
+          var v = typeRow(t.type), sug = suggest(t.type);
+          return '<div class="tx-item" data-type="' + esc(t.type) + '"><span><b>' + esc(t.type) + '</b> <span class="adm-muted">(' + t.active + ' active / ' + t.count + ')</span></span>' +
+            '<span class="tx-pct"><input data-t="rate" inputmode="decimal" value="' + esc(v.rate) + '" placeholder="' + (sug ? sug[0] : '') + '" aria-label="GST rate for ' + esc(t.type) + '"><span>%</span></span>' +
+            '<input class="adm-inp" data-t="hsn" inputmode="numeric" maxlength="10" value="' + esc(v.hsn) + '" placeholder="' + (sug ? sug[1] : 'default HSN') + '" aria-label="HSN code for ' + esc(t.type) + '"><span></span>' +
+            '<span class="note">' + (v.rate === '' ? 'not set: uses the collections / default' + (sug ? ' · suggested ' + sug[0] + '%' : '') : 'every "' + esc(t.type) + '" product: ' + esc(v.rate) + '%') + '</span></div>';
+        }).join('') + '</div><button class="adm-btn" type="button" id="fill" style="margin-top:10px">Fill suggested rates</button></div>' +
+      '<div class="tx-card"><h2>Product overrides</h2><p class="adm-muted">A different rate and HSN code per collection, like in Shopify. If a product is in two collections, the higher one in this list wins (use ↑ ↓). A product\'s own metafields <b>custom.gst</b> and <b>custom.hsn_code</b> win over everything.</p>' +
+        (C.overrides.length ? '<div class="tx-head"><span>Collection</span><span>GST rate</span><span>HSN code</span><span></span></div><div class="tx-list">' + C.overrides.map(function (o, i) {
+          return '<div class="tx-item" data-i="' + i + '"><select class="adm-inp" data-f="handle">' + D.collections.map(function (c) { return (c.handle === o.handle || !used[c.handle]) ? '<option value="' + esc(c.handle) + '"' + (c.handle === o.handle ? ' selected' : '') + '>' + esc(c.title) + ' (' + c.count + ')</option>' : ''; }).join('') + '</select>' +
+            '<span class="tx-pct"><input data-f="rate" inputmode="decimal" value="' + o.rate + '" aria-label="GST rate for ' + esc(title(o.handle)) + '"><span>%</span></span>' +
+            '<input class="adm-inp" data-f="hsn" inputmode="numeric" maxlength="10" value="' + esc(o.hsn) + '" placeholder="default HSN" aria-label="HSN code for ' + esc(title(o.handle)) + '">' +
+            '<span class="tx-acts"><button type="button" data-up title="Move up" aria-label="Move up">↑</button><button type="button" data-down title="Move down" aria-label="Move down">↓</button><button type="button" class="del" data-del title="Remove" aria-label="Remove">✕</button></span>' +
+            '<span class="note">instead of the ' + C.rate + '% default</span></div>';
+        }).join('') + '</div>' : '<p class="adm-muted">No overrides yet.</p>') +
+        '<button class="adm-btn" type="button" id="add" style="margin-top:10px"' + (Object.keys(used).length >= D.collections.length ? ' disabled' : '') + '>+ Add collection</button>' +
+        '<details class="tx-d" style="margin-top:12px"><summary>Common HSN codes</summary><table class="tx-hsn">' + HSN.map(function (h) { return '<tr><td>' + h[0] + '</td><td>' + h[1] + '</td></tr>'; }).join('') + '</table><p class="adm-muted" style="margin:6px 0 0">Check the exact code and rate with your CA.</p></details></div>' +
+      '<div class="tx-card"><h2>Check a product</h2><p class="adm-muted">See which rate and HSN code a product gets (after you save).</p><div class="tx-row"><input class="adm-inp" id="q" placeholder="Search a product name" style="max-width:320px"><button class="adm-btn" type="button" id="qgo">Check</button></div><div id="qres"></div></div>';
+  }
+
+  $('app').addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.name === 'inc') { C.included = t.value === '1'; setDirty(true); paint(); return; }
+    if (t.id === 'off') { C.on = !t.checked; setDirty(true); paint(); return; }
+    var row = t.closest('.tx-item');
+    if (row && t.getAttribute('data-f') === 'handle') { C.overrides[+row.getAttribute('data-i')].handle = t.value; setDirty(true); paint(); }
+  });
+  $('app').addEventListener('input', function (e) {
+    var t = e.target, row = t.closest('.tx-item');
+    if (row && row.hasAttribute('data-type')) { setType(row.getAttribute('data-type'), t.getAttribute('data-t'), t.value); setDirty(true); return; }
+    if (t.id === 'drate') { C.rate = t.value; setDirty(true); return; }
+    if (t.id === 'dhsn') { C.hsn = t.value; setDirty(true); return; }
+    if (row) { var f = t.getAttribute('data-f'); if (f === 'rate' || f === 'hsn') { C.overrides[+row.getAttribute('data-i')][f] = t.value; setDirty(true); } }
+  });
+  $('app').addEventListener('click', function (e) {
+    if (e.target.id === 'add') {
+      var used = {}; C.overrides.forEach(function (o) { used[o.handle] = true; });
+      var free = D.collections.filter(function (c) { return !used[c.handle]; })[0]; if (!free) { return; }
+      C.overrides.push({ handle: free.handle, rate: C.rate, hsn: '' }); setDirty(true); paint();
+      var last = $('app').querySelector('.tx-item:last-child select'); if (last) { last.focus(); }
+      return;
+    }
+    if (e.target.id === 'qgo') { check(); return; }
+    if (e.target.id === 'fill') {
+      D.types.forEach(function (t) { var s = suggest(t.type); if (s && typeRow(t.type).rate === '') { setType(t.type, 'rate', s[0]); setType(t.type, 'hsn', s[1]); } });
+      setDirty(true); paint(); flash('Suggested rates filled in. Check them, then press Save.'); return;
+    }
+    var row = e.target.closest('.tx-item'); if (!row || row.hasAttribute('data-type')) { return; }
+    var i = +row.getAttribute('data-i'), L = C.overrides;
+    if (e.target.closest('[data-up]') && i > 0) { L.splice(i - 1, 0, L.splice(i, 1)[0]); setDirty(true); paint(); }
+    if (e.target.closest('[data-down]') && i < L.length - 1) { L.splice(i + 1, 0, L.splice(i, 1)[0]); setDirty(true); paint(); }
+    if (e.target.closest('[data-del]')) { L.splice(i, 1); setDirty(true); paint(); }
+  });
+  $('app').addEventListener('keydown', function (e) { if (e.target.id === 'q' && e.key === 'Enter') { check(); } });
+  function check() {
+    var q = $('q').value.trim(); if (q.length < 2) { return; }
+    api.get('taxes.check', { q: q }).then(function (r) {
+      $('qres').innerHTML = r.rows.length ? '<div style="overflow-x:auto"><table class="tx-res"><thead><tr><th>Product</th><th class="n">Rate</th><th>HSN</th><th class="hide-s">From</th><th class="n">GST</th><th class="n">Customer pays</th></tr></thead><tbody>' + r.rows.map(function (x) {
+        var from = x.from === 'product' ? 'product metafield' : x.from.indexOf('type:') === 0 ? 'type: ' + x.from.slice(5) : x.from.indexOf('collection:') === 0 ? title(x.from.slice(11)) : 'default';
+        return '<tr><td>' + esc(x.title) + '</td><td class="n">' + x.rate + '%</td><td>' + esc(x.hsn || '—') + '</td><td class="hide-s">' + esc(from) + '</td><td class="n">' + rs(x.gst) + '</td><td class="n">' + rs(x.final) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<p class="adm-muted">No product found.</p>';
+    }, function (e) { flash(e.message, 'err'); });
+  }
+  $('save').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    api.post('taxes.save', { on: C.on, included: C.included, rate: C.rate, hsn: C.hsn, overrides: C.overrides, types: C.types || [] })
+      .then(function (r) { D = r; C = JSON.parse(JSON.stringify(r.config)); setDirty(false); paint(); flash('Saved. New orders use these GST settings.'); }, function (e) { b.disabled = false; flash(e.message, 'err'); });
+  });
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  api.get('taxes.get').then(function (r) { D = r; C = JSON.parse(JSON.stringify(r.config)); paint(); }, function (e) { flash(e.message, 'err'); });
+});
+</script>
+</body>
+</html>

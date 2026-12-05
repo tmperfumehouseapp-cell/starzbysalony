@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Log in - TM Admin</title>
+<link rel="stylesheet" href="assets/admin.css?v=20261252">
+</head>
+<body class="adm-bare pending">
+<div class="adm-auth">
+  <div class="adm-auth-brand">TM ADMIN</div>
+  <form class="adm-auth-card" id="f" autocomplete="on">
+    <h1 class="adm-auth-title">Log in</h1>
+    <div class="adm-flash error" id="err" style="display:none"></div>
+    <div class="adm-flash info" id="setupnote" style="display:none">No owner account exists yet. Open the private setup link to create it.</div>
+    <label class="adm-lab" for="email">Email</label>
+    <input class="adm-inp" id="email" name="email" type="email" required autofocus autocomplete="username">
+    <label class="adm-lab" for="password">Password</label>
+    <input class="adm-inp" id="password" name="password" type="password" required autocomplete="current-password">
+    <button class="adm-btn primary full" id="go" type="submit">Log in</button>
+  </form>
+  <div class="adm-auth-card" id="wait" style="display:none" aria-live="polite">
+    <h1 class="adm-auth-title">Waiting for the owner</h1>
+    <div class="adm-flash error" id="werr" style="display:none"></div>
+    <p class="adm-muted" id="wtext" style="margin-bottom:12px"></p>
+    <p style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span class="dv-spin" aria-hidden="true"></span><b>This page opens by itself once it is approved.</b></p>
+    <div id="codebox" style="display:none;margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+      <p class="adm-muted" id="codehelp" style="margin-bottom:8px">Owner without your other phone or laptop? Type one of your backup codes.</p>
+      <form id="cf" style="display:flex;gap:8px"><input class="adm-inp" id="code" placeholder="ABCDE-12345" autocomplete="one-time-code" aria-label="Backup code" style="flex:1;min-width:0;text-transform:uppercase"><button class="adm-btn primary" id="cgo">Use code</button></form>
+    </div>
+    <p style="margin-top:16px"><a href="login.html" id="back">← Log in with another account</a></p>
+  </div>
+</div>
+<style>.dv-spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--line-2);border-top-color:var(--brand-btn);animation:dvs 1s linear infinite;flex:none}@keyframes dvs{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.dv-spin{animation:none}}</style>
+<script src="assets/api.js?v=20261108"></script>
+<script src="assets/pw-eye.js?v=20261144"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  try { sessionStorage.removeItem('tm.me'); } catch (e) { /* private mode */ }   // forget the last person seen in this tab
+  var q = new URLSearchParams(location.search);
+  var next = q.get('next') || '';
+  if (!/^([a-z0-9_-]+\/)*[a-z0-9_-]+\.html(\?[a-z0-9_=&-]*)?$/i.test(next)) { next = 'dashboard.html'; }
+  next = window.TM_ROOT + next;
+
+  api.me().then(function (d) {
+    if (d.user) { location.replace(next); return; }
+    if (d.needSetup) { $('setupnote').style.display = 'block'; }
+    document.body.classList.remove('pending');
+  }, function (e) {
+    document.body.classList.remove('pending');
+    $('err').textContent = e.message; $('err').style.display = 'block';
+  });
+
+  /* right password on a new phone / laptop: wait here until the owner approves it (Settings > Devices) */
+  function waitFor(d) {
+    $('f').style.display = 'none'; $('wait').style.display = 'block';
+    $('wtext').textContent = 'Hi ' + (d.name || '') + '. This is a new device for your account (' + (d.device || 'this browser') + '). ' +
+      (d.owner ? 'Approve it from a phone or laptop where you are already logged in: Settings > Devices.' : 'Ask the owner to approve it in the admin: Settings > Devices.');
+    $('codebox').style.display = d.owner || d.team ? 'block' : 'none';
+    if (d.team) { $('codehelp').textContent = d.owner ? 'Type the team code or one of your backup codes.' : 'Know the team code? Type it here.'; $('code').placeholder = 'Code'; }
+    var t = setInterval(function () {
+      api.post('auth.device_wait', { at: Date.now() }).then(function (r) {
+        if (r.done) { clearInterval(t); location.replace(next); }
+      }, function (e) {
+        if (e.status === 0 || e.status >= 500) { return; }          // network hiccup: keep waiting
+        clearInterval(t);
+        $('werr').textContent = e.message; $('werr').style.display = 'block';
+      });
+    }, 4000);
+    $('cf').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      $('cgo').disabled = true; $('werr').style.display = 'none';
+      api.post('auth.device_code', { code: $('code').value }).then(function () { clearInterval(t); location.replace(next); }, function (e) {
+        $('werr').textContent = e.message; $('werr').style.display = 'block'; $('cgo').disabled = false;
+      });
+    });
+  }
+
+  $('f').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    $('err').style.display = 'none';
+    $('go').disabled = true;
+    api.post('auth.login', { email: $('email').value, password: $('password').value }).then(function (d) {
+      if (d && d.pending) { waitFor(d); return; }
+      location.replace(next);
+    }, function (e) {
+      $('err').textContent = e.message; $('err').style.display = 'block';
+      $('go').disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

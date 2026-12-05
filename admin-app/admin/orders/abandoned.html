@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E0E10">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="robots" content="noindex, nofollow">
+<title>Abandoned checkouts - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .ab-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .ab-head h1{margin:0}.ab-head p{margin:3px 0 0;color:var(--text-2);font-size:13.5px}
+  .ab-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+  .ab-seg{display:inline-flex;background:var(--surface-3);border-radius:12px;padding:3px}
+  .ab-seg button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--text-2);padding:7px 12px;border-radius:9px;cursor:pointer}
+  .ab-seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .ab-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px;max-width:620px}
+  .ab-k{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:14px 16px}
+  .ab-k span{font-size:12.5px;color:var(--text-2)}.ab-k b{display:block;font-size:24px;font-weight:780;letter-spacing:-.4px}
+  .ab-list{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:4px 16px}
+  .ab-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:13px 0;border-top:1px solid var(--line)}
+  .ab-r:first-child{border-top:0}
+  .ab-r b{font-size:14px}.ab-r .who{min-width:0}
+  .ab-r .sub{font-size:12.5px;color:var(--text-2);margin-top:2px}
+  .ab-r .it{font-size:12.5px;color:var(--text-2);margin-top:5px;line-height:1.5}
+  .ab-r .side{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .ab-r .amt{font-weight:780;font-size:15px;font-variant-numeric:tabular-nums}
+  .ab-pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--warn-bg);color:var(--warn)}
+  .ab-pill.v{background:var(--info-bg);color:var(--info)}.ab-pill.f{background:var(--bad-bg);color:var(--bad)}
+  .ab-wa{display:inline-flex;align-items:center;gap:6px;background:#25D366;color:#fff!important;border-radius:10px;padding:7px 11px;font-weight:700;font-size:13px;text-decoration:none!important;white-space:nowrap}
+  .ab-wa svg{width:16px;height:16px;fill:currentColor}
+  .ab-call{font-size:12.5px;font-weight:650}
+  .ab-empty{padding:26px 6px;color:var(--text-2);text-align:center}
+  .ab-wa-card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);margin-bottom:12px}
+  .ab-wa-card>summary{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;list-style:none;flex-wrap:wrap}
+  .ab-wa-card>summary::-webkit-details-marker{display:none}
+  .ab-wa-dot{width:10px;height:10px;border-radius:50%;background:var(--text-3)}.ab-wa-dot.on{background:#1F9D55}
+  .ab-wa-sum{font-size:13px;color:var(--text-2);margin-left:auto}
+  .ab-wa-body{padding:0 16px 16px}
+  .ab-wa-p{font-size:13.5px;color:var(--text-2);line-height:1.5;margin:0 0 10px}
+  .ab-wa-sw{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;cursor:pointer}
+  .ab-wa-sw input{accent-color:var(--brand-btn);width:18px;height:18px}
+  .ab-wa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:12px 0}
+  .ab-wa-grid label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:650;color:var(--text-2);min-width:0}
+  .ab-wa-grid label.ab-wa-sw{flex-direction:row;font-size:14px;color:var(--text)}
+  .ab-wa-help{font-size:13px;color:var(--text-2);margin-bottom:12px}.ab-wa-help summary{cursor:pointer;font-weight:600;color:var(--text)}
+  .ab-wa-help ol{padding-left:18px;line-height:1.6}
+  .ab-wa-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .ab-wa-msg{font-size:13px;margin-top:8px}
+  .ab-wa-rec{font-size:12.5px;color:var(--text-2);border-top:1px solid var(--line);padding:7px 0;display:flex;gap:8px;flex-wrap:wrap}
+  .ab-won{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);margin-bottom:12px;padding:14px 16px}
+  .ab-won h3{margin:0 0 4px;font-size:15px}.ab-won p{margin:0 0 8px;font-size:13px;color:var(--text-2)}
+  .ab-won-row{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:9px 0;font-size:13.5px;flex-wrap:wrap}
+  .ab-won-row a{font-weight:700;color:var(--text)}.ab-won-row .t{margin-left:auto;font-weight:700}
+  .ab-won-row small{color:var(--text-2);font-size:12.5px;width:100%}
+  @media (max-width:640px){.ab-wa-grid{grid-template-columns:1fr}}
+  @media (max-width:640px){.ab-tools{margin-left:0;width:100%}.ab-tools .adm-btn{width:100%}.ab-seg{width:100%}.ab-seg button{flex:1}.ab-r{grid-template-columns:1fr}.ab-r .side{flex-direction:row;align-items:center;justify-content:space-between;text-align:left}}
+</style>
+</head>
+<body class="adm pending" data-nav="orders.abandoned">
+<main class="adm-main" style="max-width:980px">
+  <div class="ab-head">
+    <div><h1>Abandoned checkouts</h1><p>People who verified their mobile number or went to payment, but did not order. Message them on WhatsApp.</p></div>
+    <div class="ab-tools"><div class="ab-seg" id="days"><button type="button" data-d="today">Today</button><button type="button" data-d="yesterday">Yesterday</button><button type="button" data-d="7" class="on">7 days</button><button type="button" data-d="30">30 days</button><button type="button" data-d="90">90 days</button></div>
+    <button type="button" class="adm-btn" id="dl">Download</button></div>
+  </div>
+  <div class="adm-flash" id="err" style="display:none"></div>
+  <details class="ab-wa-card" id="waCard" hidden>
+    <summary><span class="ab-wa-dot" id="wa-dot"></span><b>Automatic WhatsApp reminder</b><span id="wa-sum" class="ab-wa-sum"></span></summary>
+    <div class="ab-wa-body">
+      <p class="ab-wa-p">People who reach the payment screen and leave get a WhatsApp with a <b>one-tap link back to their cart</b> (the same perfumes, ready to pay), from your WhatsApp number. A second reminder goes the next day if they still have not ordered. Never twice in 24 hours, never after they ordered.</p>
+      <label class="ab-wa-sw"><input type="checkbox" id="wa-on"> Send the reminder automatically</label>
+      <div class="ab-wa-grid">
+        <label>Template name<input class="adm-inp" id="wa-t1" placeholder="cart_reminder"></label>
+        <label>Second reminder template <small>(empty = same)</small><input class="adm-inp" id="wa-t2" placeholder="cart_reminder_2"></label>
+        <label>Language code<input class="adm-inp" id="wa-lang" placeholder="en"></label>
+        <label>Send after (minutes)<input class="adm-inp" id="wa-delay" type="number" min="1" max="120"></label>
+        <label>Link to the cart goes in<select class="adm-inp" id="wa-link"><option value="body">the text, as {{2}}</option><option value="button">a "Visit website" button</option></select></label>
+        <label class="ab-wa-sw" style="align-self:end"><input type="checkbox" id="wa-second"> Second reminder after 24 hours</label>
+      </div>
+      <details class="ab-wa-help"><summary>How to make the template in WhatsApp Manager</summary>
+        <ol><li>business.facebook.com → WhatsApp Manager → <b>Message templates</b> → Create template → Category <b>Marketing</b>, name e.g. <b>cart_reminder</b>, language English.</li>
+        <li>Body, for example: <i>Hi {{1}}, your perfumes are still waiting in your cart 🛍️ Complete your order in one tap: {{2}} Thank you, TM Perfume House</i> (sample for {{1}}: Riya, for {{2}}: https://tmperfumehouse.com/o/abc123). Meta does not allow a {{ }} at the very start or the very end of the text, so always keep a word before and after it.</li>
+        <li>Or keep the link out of the text and add a <b>Visit website</b> button with a dynamic URL <i>https://tmperfumehouse.com/o/{{1}}</i>, then choose "a Visit website button" above.</li>
+        <li>When Meta approves it, type its name here, switch it on and Save.</li></ol>
+      </details>
+      <div class="ab-wa-row"><button class="adm-btn primary" type="button" id="wa-save">Save</button>
+        <input class="adm-inp" id="wa-test-to" inputmode="numeric" placeholder="Your mobile" style="max-width:160px"><button class="adm-btn" type="button" id="wa-test">Send a test</button></div>
+      <div class="ab-wa-msg" id="wa-msg"></div>
+      <div id="wa-recent"></div>
+    </div>
+  </details>
+  <div class="ab-won" id="wonCard" hidden></div>
+  <div class="ab-kpis"><div class="ab-k"><span>Abandoned checkouts</span><b id="k-n">–</b></div><div class="ab-k"><span>Value left in carts</span><b id="k-v">–</b></div></div>
+  <div class="ab-list" id="list"><div class="ab-empty">Loading…</div></div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script src="../assets/csv.js?v=20261141"></script>
+<script>
+/* Automatic WhatsApp reminder (Services/AbandonedWa.php); shown only to people who may change Settings */
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function msg(t, bad) { $('wa-msg').innerHTML = '<span style="color:' + (bad ? 'var(--bad)' : '#1F9D55') + '">' + esc(t) + '</span>'; }
+  function paint(d) {
+    $('waCard').hidden = false;
+    $('wa-on').checked = d.on; $('wa-t1').value = d.template; $('wa-t2').value = d.template2; $('wa-lang').value = d.lang;
+    $('wa-delay').value = d.delay; $('wa-link').value = d.link; $('wa-second').checked = d.second;
+    $('wa-dot').className = 'ab-wa-dot' + (d.on ? ' on' : '');
+    $('wa-sum').textContent = d.on ? 'On · ' + d.today + ' sent today' + (d.today2 ? ' + ' + d.today2 + ' 2nd' : '') + ' · ' + d.won7 + ' of ' + d.sent7 + ' came back (7 days)' : (d.number_ready ? 'Off' : 'Off · set up the WhatsApp number first');
+    $('wa-recent').innerHTML = (d.recent || []).filter(function (r) { return r.first !== 'skipped'; }).slice(0, 10).map(function (r) {
+      return '<div class="ab-wa-rec"><b>' + esc(r.name || 'Customer') + '</b> ' + esc(r.phone) + ' · ' + esc(r.first) + (r.first_at ? ' ' + esc(r.first_at.slice(5, 16)) : '') +
+        (r.second ? ' · 2nd ' + esc(r.second) : '') + (r.ordered ? ' · <b style="color:#1F9D55">ordered ✓</b>' : '') + (r.error ? ' · <span style="color:var(--bad)">' + esc(r.error.slice(0, 80)) + '</span>' : '') + '</div>';
+    }).join('');
+  }
+  function rs(n) { return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+  function mins(a, b) {      // "12 min" / "3 h" between the message and the order
+    var m = Math.max(0, Math.round((Date.parse(b.replace(' ', 'T')) - Date.parse(a.replace(' ', 'T'))) / 60000));
+    return m < 90 ? m + ' min' : Math.round(m / 60) + ' h';
+  }
+  function paintWon(d) {
+    var w = d.won || [], box = $('wonCard');
+    if (!w.length) { box.hidden = true; return; }
+    var sum = w.reduce(function (t, o) { return t + o.total; }, 0);
+    box.hidden = false;
+    box.innerHTML = '<h3>🎉 Came back after the WhatsApp reminder · ' + w.length + ' order' + (w.length > 1 ? 's' : '') + ' · ' + rs(sum) + '</h3><p>Last 7 days. These people left at payment, got the reminder, then ordered.</p>' +
+      w.map(function (o) {
+        return '<div class="ab-won-row"><a href="view.html?id=' + o.id + '">' + esc(o.number) + '</a><span>' + esc(o.name || 'Customer') + '</span><span>' + (o.cod ? 'COD' : 'Paid') + '</span><span class="t">' + rs(o.total) + '</span>' +
+          '<small>Reminder ' + esc(o.sent_at.slice(5, 16)) + ' → ordered ' + esc(o.placed_at.slice(5, 16)) + ' (' + mins(o.sent_at, o.placed_at) + ' later' + (o.after_second ? ', after the 2nd reminder' : '') + ')</small></div>';
+      }).join('');
+  }
+  api.get('abandoned.wa_get').then(function (d) { paint(d); paintWon(d); }, function () { /* no Settings access: card stays hidden */ });
+  $('wa-save').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    api.post('abandoned.wa_save', { on: $('wa-on').checked, template: $('wa-t1').value, template2: $('wa-t2').value, lang: $('wa-lang').value,
+      delay: +$('wa-delay').value || 5, link: $('wa-link').value, second: $('wa-second').checked })
+      .then(function (d) { paint(d); msg(d.on ? 'Saved. Reminders go out automatically.' : 'Saved (off).'); }, function (e) { msg(e.message, true); })
+      .then(function () { b.disabled = false; });
+  });
+  $('wa-test').addEventListener('click', function () {
+    var b = this; b.disabled = true; msg('Sending…');
+    api.post('abandoned.wa_test', { phone: $('wa-test-to').value }).then(function (r) { msg('Sent. Check your WhatsApp; the link opens a sample cart.'); }, function (e) { msg(e.message, true); })
+      .then(function () { b.disabled = false; });
+  });
+});
+</script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function rs(p) { return '₹' + Math.round((Number(p) || 0) / 100).toLocaleString('en-IN'); }
+  function when(t) { var d = new Date(String(t).replace(' ', 'T')); return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); }
+  var WA = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8 0-1.4.7-2 1-2.3.2-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4Z"/></svg>';
+  var days = '7';
+  function q(extra) { var o = /^\d+$/.test(days) ? { days: +days } : { day: days }; Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; }); return o; }
+  function load() {
+    Array.prototype.forEach.call($('days').children, function (b) { b.classList.toggle('on', b.getAttribute('data-d') === days); });
+    api.get('orders.abandoned', q()).then(function (d) {
+      $('k-n').textContent = d.count.toLocaleString('en-IN'); $('k-v').textContent = rs(d.value);
+      $('list').innerHTML = d.rows.length ? d.rows.map(function (r) {
+        var first = (r.name || '').split(' ')[0];
+        var items = (r.items || []).map(function (i) { return esc(i.title.replace(/\s*\|\s*TM ?Perfume ?house\s*$/i, '')) + (i.variant ? ' (' + esc(i.variant) + ')' : '') + (i.qty > 1 ? ' × ' + i.qty : ''); }).join(', ');
+        var msg = 'Hi' + (first ? ' ' + first : '') + ', this is TM Perfume House. We saw you were about to order' + (r.items && r.items[0] ? ' ' + r.items[0].title.replace(/\s*\|.*$/, '') : '') + '. Can we help you complete your order?';
+        var cls = r.step.indexOf('failed') >= 0 ? 'f' : (r.step.indexOf('Verified') === 0 ? 'v' : '');
+        return '<div class="ab-r"><div class="who"><b>' + esc(r.name || 'Customer') + '</b> · <a class="ab-call" href="tel:+91' + esc(r.phone) + '">+91 ' + esc(r.phone) + '</a>' +
+          '<div class="sub">' + esc(when(r.at)) + (r.city ? ' · ' + esc(r.city) : '') + (r.method ? ' · ' + (r.method === 'cod' ? 'COD' : 'Online') : '') + ' · <span class="ab-pill ' + cls + '">' + esc(r.step) + '</span></div>' +
+          (items ? '<div class="it">' + items + '</div>' : '') + '</div>' +
+          '<div class="side"><span class="amt">' + rs(r.total) + '</span><a class="ab-wa" target="_blank" rel="noopener" href="https://wa.me/91' + esc(r.phone) + '?text=' + encodeURIComponent(msg) + '">' + WA + 'WhatsApp</a></div></div>';
+      }).join('') : '<div class="ab-empty">No abandoned checkouts for these dates. 🎉</div>';
+    }, function (e) { var f = $('err'); f.textContent = e.message; f.className = 'adm-flash err'; f.style.display = 'block'; });
+  }
+  $('days').addEventListener('click', function (e) { var b = e.target.closest('button[data-d]'); if (!b) { return; } days = b.getAttribute('data-d'); load(); });
+  /* Download: a .csv (Excel / Google Sheets) of every abandoned checkout for the chosen dates, with its type */
+  $('dl').addEventListener('click', function () {
+    var b = this; b.disabled = true; b.textContent = 'Making the file…';
+    api.get('orders.abandoned', q({ all: 1 })).then(function (d) {
+      var head = ['Type', 'Date', 'Time', 'Name', 'Mobile', 'Email', 'Payment', 'Cart value', 'Products', 'Address', 'City', 'State', 'Pincode'];
+      var rows = d.rows.map(function (r) {
+        var t = String(r.at).split(' ');
+        var items = (r.items || []).map(function (i) { return String(i.title || '').replace(/\s*\|\s*TM ?Perfume ?house\s*$/i, '') + (i.variant ? ' (' + i.variant + ')' : '') + ' x ' + (i.qty || 1); }).join('; ');
+        var type = r.step.indexOf('failed') >= 0 ? 'Payment failed' : (r.step.indexOf('Verified') === 0 ? 'OTP verified, no order' : 'Left at payment');
+        return [type, t[0], (t[1] || '').slice(0, 5), r.name, r.phone, r.email || '', r.method ? (r.method === 'cod' ? 'COD' : 'Online') : '', Math.round((r.total || 0) / 100), items, r.address || '', r.city || '', r.state || '', r.pincode || ''];
+      });
+      var label = { today: 'today', yesterday: 'yesterday' }[days] || ('last-' + days + '-days');
+      tmCsv.download('abandoned-checkouts_' + label + '_' + tmCsv.today() + '.csv', tmCsv.build(head, rows));
+    }, function (e) { alert(e.message); }).then(function () { b.disabled = false; b.textContent = 'Download'; });
+  });
+  load();
+});
+</script>
+</body>
+</html>

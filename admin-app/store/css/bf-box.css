@@ -1,0 +1,77 @@
+/* Black Friday "packing line" look for the "Build your gift box" card (.ntc), 27-30 Nov 2026 only (store/js/bf-box.js).
+   Brand orange + cream. The whole card stays one link to the bundle page. */
+.bfb{--cream:#FFF9EC;--cream2:#FFEFD6;--brown:#3B1608;--orange:#C94C0A;--orange2:#E8742F;--gold:#F6B640;--yellow:#FFD25E;--red:#B42318;--green:#0E7A3B;--edge:#F3C89E;
+  --fd:'Archivo Black','Arial Black',system-ui,sans-serif;
+  position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;gap:10px;text-align:left;color:var(--brown);font-family:'Varela Round',system-ui,sans-serif;
+  background:radial-gradient(80% 50% at 50% 45%,#FFE2B8,transparent 70%),var(--cream);border:2px solid var(--edge);border-radius:22px;padding:16px 14px 14px;box-shadow:0 14px 30px rgba(201,76,10,.14)}
+.bfb *,.bfb *::before,.bfb *::after{box-sizing:border-box}
+.bfb p{margin:0}
+.bfb__kick{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 11px;border-radius:99px;background:#fff;border:1.5px solid #F1D9C2;color:var(--orange)}
+.bfb__dot{width:7px;height:7px;border-radius:50%;background:#E5322D;animation:bfbLive 1.6s ease-out infinite}
+.bfb__ttl{font-family:var(--fd);font-size:24px;line-height:1.05}
+.bfb__ttl em{font-style:normal;color:var(--orange)}
+
+/* the packing line: TM bottles slide along the belt into the gift box */
+.bfb__line{position:relative;height:96px;margin:2px -14px 0}
+.bfb__belt{position:absolute;left:0;right:0;bottom:18px;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--orange) 0 14px,var(--orange2) 14px 28px);animation:bfbBelt .7s linear infinite}
+.bfb__btl{position:absolute;bottom:26px;left:-30px;width:22px;height:38px;border-radius:7px 7px 5px 5px;background:linear-gradient(180deg,#FFF6E0,#FFDDAE);border:1.5px solid var(--edge);animation:bfbSlide 3.2s linear infinite}
+.bfb__btl::before{content:"";position:absolute;left:6px;top:-9px;width:8px;height:9px;border-radius:2px;background:var(--orange)}
+.bfb__btl::after{content:"TM";position:absolute;left:0;right:0;top:13px;text-align:center;font-family:var(--fd);font-size:8px;letter-spacing:.5px;color:var(--orange)}
+.bfb__btl:nth-child(2){animation-delay:.8s}.bfb__btl:nth-child(3){animation-delay:1.6s}.bfb__btl:nth-child(4){animation-delay:2.4s}
+.bfb__box{position:absolute;right:16px;bottom:26px;width:86px;height:64px;z-index:2}
+.bfb__box i{position:absolute;display:block}
+.bfb__box .bd{left:4px;right:4px;top:16px;bottom:0;border-radius:0 0 10px 10px;background:linear-gradient(180deg,#fff,#FFF1DC);border:2px solid var(--edge)}
+.bfb__box .rb{left:37px;width:12px;top:0;bottom:0;background:var(--gold)}
+.bfb__box .lid{left:0;right:0;top:0;height:18px;border-radius:7px;background:var(--cream2);border:2px solid var(--edge);transform-origin:100% 100%;animation:bfbFlap 3.2s ease-in-out infinite}
+.bfb__box .lid::after{content:"";position:absolute;left:35px;width:12px;top:-2px;bottom:-2px;background:var(--gold)}
+
+/* price + sizes */
+.bfb__price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bfb__price s{font-size:14px;color:#9A8577}
+.bfb__price b{font-family:var(--fd);font-size:30px;line-height:1;color:var(--orange);font-variant-numeric:tabular-nums}
+.bfb__price em{font-style:normal;font-size:11.5px;background:var(--green);color:#fff;border-radius:99px;padding:3px 9px;font-weight:700}
+.bfb__chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.bfb__chip{position:relative;background:#fff;border:2px solid #F1D9C2;border-radius:14px;padding:8px 4px 7px;text-align:center;transition:transform .3s,background .3s,border-color .3s,color .3s}
+.bfb__chip b{display:block;font-family:var(--fd);font-size:12px}
+.bfb__chip i{display:block;font-style:normal;font-family:var(--fd);font-size:15px;color:var(--orange)}
+.bfb__chip u{position:absolute;top:-9px;right:-4px;text-decoration:none;background:var(--red);color:#fff;font-family:var(--fd);font-size:9.5px;padding:2px 5px;border-radius:6px;transform:rotate(8deg)}
+.bfb__chip u:empty{display:none}
+.bfb__chip.is-on{background:linear-gradient(160deg,var(--orange2),var(--orange));border-color:var(--orange);color:var(--cream);transform:translateY(-3px);box-shadow:0 8px 16px rgba(201,76,10,.28)}
+.bfb__chip.is-on i{color:var(--yellow)}
+.bfb__btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:99px;font-family:var(--fd);font-size:15px;letter-spacing:.5px;color:#fff;background:linear-gradient(180deg,var(--orange2),var(--orange));box-shadow:0 5px 0 #8F3406;animation:bfbBreathe 2s ease-in-out infinite}
+.bfb__btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:bfbSweep 2.6s ease-in-out infinite}
+.bfb__btn span{display:inline-block;animation:bfbNudge 1s ease-in-out infinite}
+.bfb__hand{position:absolute;right:26px;bottom:14px;font-size:24px;pointer-events:none;animation:bfbTap 1.4s ease-in-out infinite}
+
+/* next to "Our promises" on big screens: fill the column, bigger packing scene */
+.hd-right .bfb{flex:1 1 auto}
+.hd-right .bfb__line{flex:1 1 auto;min-height:96px}
+@media (min-width:750px){
+  .hd-right .bfb{padding:20px 20px 18px;gap:14px}
+  .hd-right .bfb__ttl{font-size:30px}
+  .hd-right .bfb__line{min-height:170px;margin:4px -20px 0}
+  .hd-right .bfb__belt{height:12px;bottom:26px}
+  .hd-right .bfb__btl{bottom:38px;width:32px;height:56px;border-radius:9px 9px 6px 6px}
+  .hd-right .bfb__btl::before{left:10px;top:-12px;width:10px;height:12px}
+  .hd-right .bfb__btl::after{top:20px;font-size:11px}
+  .hd-right .bfb__box{right:28px;bottom:38px;width:130px;height:96px}
+  .hd-right .bfb__box .bd{top:24px}
+  .hd-right .bfb__box .rb{left:56px;width:18px}
+  .hd-right .bfb__box .lid{height:26px}
+  .hd-right .bfb__box .lid::after{left:54px;width:18px}
+  .hd-right .bfb__price b{font-size:38px}
+  .hd-right .bfb__chip{padding:12px 6px 10px}
+  .hd-right .bfb__chip b{font-size:14px}
+  .hd-right .bfb__chip i{font-size:18px}
+  .hd-right .bfb__btn{height:58px;font-size:17px}
+}
+@keyframes bfbLive{0%{box-shadow:0 0 0 0 rgba(229,50,45,.6)}100%{box-shadow:0 0 0 7px rgba(229,50,45,0)}}
+@keyframes bfbBelt{to{background-position:28px 0}}
+@keyframes bfbSlide{0%{transform:translateX(0);opacity:1}68%{transform:translateX(calc(100cqw - 70px));opacity:1}76%,100%{transform:translateX(calc(100cqw - 60px)) translateY(16px) scale(.5);opacity:0}}
+@keyframes bfbFlap{0%,55%{transform:rotate(0)}68%,85%{transform:rotate(16deg)}100%{transform:rotate(0)}}
+@keyframes bfbBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes bfbSweep{0%,40%{left:-60%}80%,100%{left:130%}}
+@keyframes bfbNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@keyframes bfbTap{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(-4px,-6px) scale(1.05)}55%{transform:translate(0,2px) scale(.92)}}
+.bfb__line{container-type:inline-size}
+@media (prefers-reduced-motion:reduce){.bfb *,.bfb *::before,.bfb *::after{animation:none!important}.bfb__btl{display:none}}

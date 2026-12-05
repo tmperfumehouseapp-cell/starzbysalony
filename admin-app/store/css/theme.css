@@ -1,0 +1,1463 @@
+/* Theme basics copied from tmperfumehouse.com (colours, fonts, sizes, heading styles) so the sections look identical. */
+
+  :root {
+    /* Page Layout */
+    --sidebar-width: 25rem;
+    --narrow-content-width: 36rem;
+    --normal-content-width: 42rem;
+    --wide-content-width: 46rem;
+    --narrow-page-width: 90rem;
+    --normal-page-width: 120rem;
+    --wide-page-width: 150rem;
+    /* Section Heights */
+    --section-height-small: 15rem;
+    --section-height-medium: 25rem;
+    --section-height-large: 35rem;
+    @media screen and (min-width: 40em) {
+      --section-height-small: 40svh;
+      --section-height-medium: 55svh;
+      --section-height-large: 70svh;
+    }
+    @media screen and (min-width: 60em) {
+      --section-height-small: 50svh;
+      --section-height-medium: 65svh;
+      --section-height-large: 80svh;
+    }
+    /* Letter spacing */
+    --letter-spacing-sm: 0.06em;
+    --letter-spacing-md: 0.13em;
+    /* Font families */
+    --font-body--family: Fredoka, sans-serif;
+    --font-body--style: normal;
+    --font-body--weight: 400;
+    --font-subheading--family: Fredoka, sans-serif;
+    --font-subheading--style: normal;
+    --font-subheading--weight: 500;
+    --font-heading--family: Fredoka, sans-serif;
+    --font-heading--style: normal;
+    --font-heading--weight: 500;
+    --font-accent--family: Fredoka, sans-serif;
+    --font-accent--style: normal;
+    --font-accent--weight: 400;
+    /* Margin sizes */
+    --font-heading--spacing: 0.25em;
+    --font-h1--spacing: var(--font-heading--spacing);
+    --font-h2--spacing: var(--font-heading--spacing);
+    --font-h3--spacing: var(--font-heading--spacing);
+    --font-h4--spacing: var(--font-heading--spacing);
+    --font-h5--spacing: var(--font-heading--spacing);
+    --font-h6--spacing: var(--font-heading--spacing);
+    --font-paragraph--spacing: 0.5em;
+    /* Heading colors */
+    --font-h1--color: var(--color-foreground-heading);
+    --font-h2--color: var(--color-foreground-heading);
+    --font-h3--color: var(--color-foreground-heading);
+    --font-h4--color: var(--color-foreground-heading);
+    --font-h5--color: var(--color-foreground-heading);
+    --font-h6--color: var(--color-foreground-heading);
+    /** Z-Index / Layering */
+    --layer-section-background: -2;
+    --layer-lowest: -1;
+    --layer-base: 0;
+    --layer-flat: 1;
+    --layer-raised: 2;
+    --layer-heightened: 4;
+    --layer-sticky: 8;
+    --layer-window-overlay: 10;
+    --layer-header-menu: 12;
+    --layer-overlay: 16;
+    --layer-menu-drawer: 18;
+    --layer-temporary: 20;
+    /* Max-width / Measure */
+    --max-width--body-normal: 32.5em;
+    --max-width--body-narrow: 22.75em;
+    --max-width--heading-normal: 32.5em;
+    --max-width--heading-narrow: 19.5em;
+    --max-width--display-normal: 13em;
+    --max-width--display-narrow: 9.75em;
+    --max-width--display-tight: 3.25em;
+    /* Letter-spacing / Tracking */
+    --letter-spacing--display-tight: -0.03em;
+    --letter-spacing--display-normal: 0em;
+    --letter-spacing--display-loose: 0.03em;
+    --letter-spacing--heading-tight: -0.03em;
+    --letter-spacing--heading-normal: 0em;
+    --letter-spacing--heading-loose: 0.03em;
+    --letter-spacing--body-tight: -0.03em;
+    --letter-spacing--body-normal: 0em;
+    --letter-spacing--body-loose: 0.03em;
+    /* Line height / Leading */
+    --line-height: 1;
+    --line-height--display-tight: 1;
+    --line-height--display-normal: 1.1;
+    --line-height--display-loose: 1.2;
+    --line-height--heading-tight: 1.15;
+    --line-height--heading-normal: 1.25;
+    --line-height--heading-loose: 1.35;
+    --line-height--body-tight: 1.2;
+    --line-height--body-normal: 1.4;
+    --line-height--body-loose: 1.6;
+    /* Typography presets */
+    --font-size--paragraph: 0.75rem;--font-size--h1: clamp(3.0rem, 7.2vw, 4.5rem);--font-size--h2: clamp(2.25rem, 4.8vw, 3.0rem);--font-size--h3: 2.0rem;--font-size--h4: 1.5rem;--font-size--h5: 1.125rem;--font-size--h6: 0.625rem;--font-paragraph--weight: 400;--font-paragraph--letter-spacing: var(--letter-spacing--body-normal);--font-paragraph--size: var(--font-size--paragraph);--font-paragraph--family: var(--font-body--family);--font-paragraph--style: var(--font-body--style);--font-paragraph--case: ;--font-paragraph--line-height: var(--line-height--body-normal);--font-h1--weight: var(--font-heading--weight);--font-h1--letter-spacing: var(--letter-spacing--heading-normal);--font-h1--size: var(--font-size--h1);--font-h1--family: var(--font-heading--family);--font-h1--style: var(--font-heading--style);--font-h1--case: uppercase;--font-h1--line-height: var(--line-height--display-normal);--font-h2--weight: var(--font-heading--weight);--font-h2--letter-spacing: var(--letter-spacing--heading-normal);--font-h2--size: var(--font-size--h2);--font-h2--family: var(--font-heading--family);--font-h2--style: var(--font-heading--style);--font-h2--case: uppercase;--font-h2--line-height: var(--line-height--display-tight);--font-h3--weight: var(--font-heading--weight);--font-h3--letter-spacing: var(--letter-spacing--heading-normal);--font-h3--size: var(--font-size--h3);--font-h3--family: var(--font-heading--family);--font-h3--style: var(--font-heading--style);--font-h3--case: uppercase;--font-h3--line-height: var(--line-height--display-normal);--font-h4--weight: var(--font-subheading--weight);--font-h4--letter-spacing: var(--letter-spacing--heading-normal);--font-h4--size: var(--font-size--h4);--font-h4--family: var(--font-subheading--family);--font-h4--style: var(--font-subheading--style);--font-h4--case: none;--font-h4--line-height: var(--line-height--display-normal);--font-h5--weight: var(--font-subheading--weight);--font-h5--letter-spacing: var(--letter-spacing--heading-normal);--font-h5--size: var(--font-size--h5);--font-h5--family: var(--font-subheading--family);--font-h5--style: var(--font-subheading--style);--font-h5--case: none;--font-h5--line-height: var(--line-height--display-normal);--font-h6--weight: var(--font-body--weight);--font-h6--letter-spacing: var(--letter-spacing--heading-loose);--font-h6--size: var(--font-size--h6);--font-h6--family: var(--font-body--family);--font-h6--style: var(--font-body--style);--font-h6--case: none;--font-h6--line-height: var(--line-height--display-loose);
+    /* Hardcoded font sizes */
+    --font-size--3xs: 0.625rem;
+    --font-size--2xs: 0.75rem;
+    --font-size--xs: 0.8125rem;
+    --font-size--sm: 0.875rem;
+    --font-size--md: 1rem;
+    --font-size--lg: 1.125rem;
+    --font-size--xl: 1.25rem;
+    --font-size--2xl: 1.5rem;
+    --font-size--3xl: 2rem;
+    --font-size--4xl: 2.5rem;
+    --font-size--5xl: 3rem;
+    --font-size--6xl: 3.5rem;
+    /* Menu font sizes */
+    --menu-font-sm--size: 0.875rem;
+    --menu-font-sm--line-height: calc(1.1 + 0.5 * min(16 / 14));
+    --menu-font-md--size: 1rem;
+    --menu-font-md--line-height: calc(1.1 + 0.5 * min(16 / 16));
+    --menu-font-lg--size: 1.125rem;
+    --menu-font-lg--line-height: calc(1.1 + 0.5 * min(16 / 18));
+    --menu-font-xl--size: 1.25rem;
+    --menu-font-xl--line-height: calc(1.1 + 0.5 * min(16 / 20));
+    --menu-font-2xl--size: 1.75rem;
+    --menu-font-2xl--line-height: calc(1.1 + 0.5 * min(16 / 28));
+    /* Colors */
+    --color-error: #8B0000;
+    --color-success: #006400;
+    --color-white: #FFFFFF;
+    --color-white-rgb: 255 255 255;
+    --color-black: #000000;
+    --color-instock: #3ED660;
+    --color-lowstock: #EE9441;
+    --color-outofstock: #C8C8C8;
+    /* Opacity */
+    --opacity-5: 0.05;
+    --opacity-8: 0.08;
+    --opacity-10: 0.1;
+    --opacity-15: 0.15;
+    --opacity-20: 0.2;
+    --opacity-25: 0.25;
+    --opacity-30: 0.3;
+    --opacity-40: 0.4;
+    --opacity-50: 0.5;
+    --opacity-60: 0.6;
+    --opacity-70: 0.7;
+    --opacity-80: 0.8;
+    --opacity-85: 0.85;
+    --opacity-90: 0.9;
+    --opacity-subdued-text: var(--opacity-70);
+    --shadow-button: 0 2px 3px rgb(0 0 0 / 20%);
+    --gradient-image-overlay: linear-gradient(to top, rgb(0 0 0 / 0.5), transparent);
+    /* Spacing */
+    --margin-3xs: 0.125rem;
+    --margin-2xs: 0.3rem;
+    --margin-xs: 0.5rem;
+    --margin-sm: 0.7rem;
+    --margin-md: 0.8rem;
+    --margin-lg: 1rem;
+    --margin-xl: 1.25rem;
+    --margin-2xl: 1.5rem;
+    --margin-3xl: 1.75rem;
+    --margin-4xl: 2rem;
+    --margin-5xl: 3rem;
+    --margin-6xl: 5rem;
+    --scroll-margin: 50px;
+    --padding-3xs: 0.125rem;
+    --padding-2xs: 0.25rem;
+    --padding-xs: 0.5rem;
+    --padding-sm: 0.7rem;
+    --padding-md: 0.8rem;
+    --padding-lg: 1rem;
+    --padding-xl: 1.25rem;
+    --padding-2xl: 1.5rem;
+    --padding-3xl: 1.75rem;
+    --padding-4xl: 2rem;
+    --padding-5xl: 3rem;
+    --padding-6xl: 4rem;
+    --gap-3xs: 0.125rem;
+    --gap-2xs: 0.3rem;
+    --gap-xs: 0.5rem;
+    --gap-sm: 0.7rem;
+    --gap-md: 0.9rem;
+    --gap-lg: 1rem;
+    --gap-xl: 1.25rem;
+    --gap-2xl: 2rem;
+    --gap-3xl: 3rem;
+    --spacing-scale-sm: 0.6;
+    --spacing-scale-md: 0.7;
+    --spacing-scale-default: 1.0;
+    /* Checkout buttons gap */
+    --checkout-button-gap: 10px;
+    /* Borders */
+    --style-border-width: 1px;
+    --style-border-radius-xs: 0.2rem;
+    --style-border-radius-sm: 0.6rem;
+    --style-border-radius-md: 0.8rem;
+    --style-border-radius-50: 50%;
+    --style-border-radius-lg: 1rem;
+    --style-border-radius-pills: 40px;
+    --style-border-radius-inputs: 0px;
+    --style-border-radius-buttons-primary: 0px;
+    --style-border-radius-buttons-secondary: 0px;
+    --style-border-width-primary: 0px;
+    --style-border-width-secondary: 0px;
+    --style-border-width-inputs: 1px;
+    --style-border-radius-popover: 0px;
+    --style-border-popover: 1px none rgb(var(--color-border-rgb) / 50%);
+    --style-border-drawer: 1px none rgb(var(--color-border-rgb) / 50%);
+    --style-border-swatch-opacity: 10%;
+    --style-border-swatch-width: 1px;
+    --style-border-swatch-style: solid;
+    /* Animation */
+    --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+    --ease-out-quad: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-in-out-quad: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+    --animation-speed-fast: 0.0625s;
+    --animation-speed: 0.125s;
+    --animation-speed-slow: 0.2s;
+    --animation-speed-medium: 0.15s;
+    --animation-easing: ease-in-out;
+    --animation-slideshow-easing: cubic-bezier(0.4, 0, 0.2, 1);
+    --drawer-animation-speed: 0.2s;
+    --animation-values-slow: var(--animation-speed-slow) var(--animation-easing);
+    --animation-values: var(--animation-speed) var(--animation-easing);
+    --animation-values-fast: var(--animation-speed-fast) var(--animation-easing);
+    --animation-values-allow-discrete: var(--animation-speed) var(--animation-easing) allow-discrete;
+    --animation-timing-hover: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --animation-timing-active: cubic-bezier(0.5, 0, 0.75, 0);
+    --animation-timing-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --animation-timing-default: cubic-bezier(0, 0, 0.2, 1);
+    --animation-timing-fade-in: cubic-bezier(0.16, 1, 0.3, 1);
+    --animation-timing-fade-out: cubic-bezier(0.4, 0, 0.2, 1);
+    /* Spring definitions suffixed with perceptual duration (d<ms>) and bounce (b<%>)*/
+    --spring-d300-b0-easing: linear(0, 0.0033 0.81%, 0.027 2.42%, 0.0916 4.84%, 0.4745 15.32%, 0.6422 20.97%, 0.7175, 0.7789, 0.8283 30.64%, 0.876, 0.9111 38.71%, 0.941, 0.9611 48.39%, 0.9707, 0.978 54.84%, 0.9885 62.1%, 0.9949 70.97%, 0.9982 82.26%, 0.9997 100%);
+    --spring-d300-b0-duration: 0.4980s;
+    --spring-d280-b0-easing: linear(0, 0.0044, 0.0164 1.85%, 0.085 4.63%, 0.4571 14.81%, 0.575 18.52%, 0.6505, 0.7148 24.07%, 0.7849, 0.8393, 0.8809 35.18%, 0.9189, 0.9453 44.44%, 0.9662, 0.9793 55.55%, 0.9894 62.95%, 0.995 71.28%, 0.9982 82.39%, 0.9997 99.98%);
+    --spring-d280-b0-duration: 0.4648s;
+    --spring-d260-b0-easing: linear(0, 0.0058, 0.0216 2.15%, 0.0748 4.29%, 0.4646 15.03%, 0.5673, 0.655, 0.7279, 0.7872, 0.8349, 0.8727 34.36%, 0.9107, 0.9379 42.95%, 0.9609 48.31%, 0.9778 54.76%, 0.9887 62.27%, 0.9948 70.86%, 0.9983 82.67%, 0.9997 99.85%);
+    --spring-d260-b0-duration: 0.4316s;
+    --spring-d220-b0-easing: linear(
+      0,
+      0.0093 1.37%,
+      0.0696 4.12%,
+      0.4667 15.09%,
+      0.6322 20.58%,
+      0.6986 23.32%,
+      0.7793 27.44%,
+      0.8219 30.18%,
+      0.8721,
+      0.9089 38.42%,
+      0.9427,
+      0.9644,
+      0.978 54.88%,
+      0.9881 61.74%,
+      0.9944 69.97%,
+      0.998 80.95%,
+      0.9996 98.78%
+    );
+    --spring-d220-b0-duration: 0.3818s;
+    --spring-d180-b0-easing: linear(0, 0.0234, 0.0805 4.48%, 0.4865 15.68%, 0.6211 20.16%, 0.7696 26.88%, 0.8064 29.12%, 0.8646, 0.9063, 0.9358, 0.9563 47.04%, 0.9757, 0.9867 60.48%, 0.9941 69.44%, 0.9979 80.64%, 0.9996 98.56%);
+    --spring-d180-b0-duration: 0.2988s;
+    /* View transitions */
+    /* View transition old */
+    --view-transition-old-main-content: var(--animation-speed) var(--animation-easing) both fadeOut;
+    /* View transition new */
+    --view-transition-new-main-content: var(--animation-speed) var(--animation-easing) both fadeIn, var(--animation-speed) var(--animation-easing) both slideInTopViewTransition;
+    /* Focus */
+    --focus-outline-width: 0.09375rem;
+    --focus-outline-offset: 0.2em;
+    /* Badges */
+    --badge-blob-padding-block: 1px;
+    --badge-blob-padding-inline: 12px 8px;
+    --badge-rectangle-padding-block: 1px;
+    --badge-rectangle-padding-inline: 6px;
+    @media screen and (min-width: 750px) {
+      --badge-blob-padding-block: 4px;
+      --badge-blob-padding-inline: 16px 12px;
+      --badge-rectangle-padding-block: 4px;
+      --badge-rectangle-padding-inline: 10px;
+    }
+    /* Icons */
+    --icon-size-2xs: 0.6rem;
+    --icon-size-xs: 0.85rem;
+    --icon-size-sm: 1.25rem;
+    --icon-size-md: 1.375rem;
+    --icon-size-lg: 1.5rem;
+    --icon-stroke-width: 1.5px;
+    /* Input */
+    --input-email-min-width: 200px;
+    --input-search-max-width: 650px;
+    --input-padding-y: 0.8rem;
+    --input-padding-x: 0.8rem;
+    --input-padding: var(--input-padding-y) var(--input-padding-x);
+    --input-box-shadow-width: var(--style-border-width-inputs);
+    --input-box-shadow: 0 0 0 var(--input-box-shadow-width) var(--color-input-border);
+    --input-box-shadow-focus: 0 0 0 calc(var(--input-box-shadow-width) + 0.5px) var(--color-input-border);
+    --input-disabled-background-color: rgb(var(--color-foreground-rgb) / var(--opacity-10));
+    --input-disabled-border-color: rgb(var(--color-foreground-rgb) / var(--opacity-5));
+    --input-disabled-text-color: rgb(var(--color-foreground-rgb) / var(--opacity-50));
+    --input-textarea-min-height: 55px;
+    /* Checkbox */
+    --checkbox-size: 22px;
+    --checkbox-border-radius: 7px;
+    --checkbox-border: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-35-55));
+    --checkbox-label-padding: 8px;
+    @media screen and (min-width: 750px) {
+      --checkbox-size: 16px;
+      --checkbox-border-radius: 5px;
+      --checkbox-label-padding: 6px;
+    }
+    /* Button size */
+    --button-size-sm: 30px;
+    --button-size-md: 36px;
+    --button-size: var(--minimum-touch-target);
+    --button-padding-inline: 24px;
+    --button-padding-block: 16px;
+    /* Button font-family */
+    --button-font-family-primary: var(--font-accent--family);
+    --button-font-family-secondary: var(--font-body--family);
+    /* Button text case */
+    --button-text-case: ;
+    --button-text-case-primary: uppercase;
+    --button-text-case-secondary: default;
+    /* Borders */
+    --border-color: rgb(var(--color-border-rgb) / var(--opacity-50));
+    --border-width-sm: 1px;
+    --border-width-md: 2px;
+    --border-width-lg: 5px;
+    --border-radius-sm: 0.25rem;
+    /* Drawers */
+    --drawer-inline-padding: 25px;
+    --drawer-menu-inline-padding: 2.5rem;
+    --drawer-header-block-padding: 20px;
+    --drawer-content-block-padding: 10px;
+    --drawer-header-desktop-top: 0rem;
+    --drawer-padding: calc(var(--padding-sm) + 7px);
+    --drawer-height: 100dvh;
+    --drawer-width: 95vw;
+    --drawer-max-width: 500px;
+    /* Variant Picker Swatches */
+    --variant-picker-swatch-width-unitless: 30;
+    --variant-picker-swatch-height-unitless: 30;
+    --variant-picker-swatch-width: 30px;
+    --variant-picker-swatch-height: 30px;
+    --variant-picker-swatch-radius: 0px;
+    --variant-picker-border-width: 1px;
+    --variant-picker-border-style: solid;
+    --variant-picker-border-opacity: 10%;
+    /* Variant Picker Buttons */
+    --variant-picker-button-radius: 0px;
+    --variant-picker-button-border-width: 1px;
+    /* Slideshow */
+    --slideshow-controls-size: 3.5rem;
+    --slideshow-controls-icon: 2rem;
+    --peek-next-slide-size: 3rem;
+    /* Utilities */
+    --backdrop-opacity: 0.15;
+    --backdrop-color-rgb: var(--color-shadow-rgb);
+    --minimum-touch-target: 44px;
+    --disabled-opacity: 0.5;
+    --skeleton-opacity: 0.025;
+    /* Shapes */
+    --shape--circle: circle(50% at center);
+    --shape--sunburst: polygon(100% 50%,94.62% 55.87%,98.3% 62.94%,91.57% 67.22%,93.3% 75%,85.7% 77.39%,85.36% 85.36%,77.39% 85.7%,75% 93.3%,67.22% 91.57%,62.94% 98.3%,55.87% 94.62%,50% 100%,44.13% 94.62%,37.06% 98.3%,32.78% 91.57%,25% 93.3%,22.61% 85.7%,14.64% 85.36%,14.3% 77.39%,6.7% 75%,8.43% 67.22%,1.7% 62.94%,5.38% 55.87%,0% 50%,5.38% 44.13%,1.7% 37.06%,8.43% 32.78%,6.7% 25%,14.3% 22.61%,14.64% 14.64%,22.61% 14.3%,25% 6.7%,32.78% 8.43%,37.06% 1.7%,44.13% 5.38%,50% 0%,55.87% 5.38%,62.94% 1.7%,67.22% 8.43%,75% 6.7%,77.39% 14.3%,85.36% 14.64%,85.7% 22.61%,93.3% 25%,91.57% 32.78%,98.3% 37.06%,94.62% 44.13%);
+    --shape--diamond: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    --shape--blob: polygon(85.349% 11.712%, 87.382% 13.587%, 89.228% 15.647%, 90.886% 17.862%, 92.359% 20.204%, 93.657% 22.647%, 94.795% 25.169%, 95.786% 27.752%, 96.645% 30.382%, 97.387% 33.048%, 98.025% 35.740%, 98.564% 38.454%, 99.007% 41.186%, 99.358% 43.931%, 99.622% 46.685%, 99.808% 49.446%, 99.926% 52.210%, 99.986% 54.977%, 99.999% 57.744%, 99.975% 60.511%, 99.923% 63.278%, 99.821% 66.043%, 99.671% 68.806%, 99.453% 71.565%, 99.145% 74.314%, 98.724% 77.049%, 98.164% 79.759%, 97.433% 82.427%, 96.495% 85.030%, 95.311% 87.529%, 93.841% 89.872%, 92.062% 91.988%, 89.972% 93.796%, 87.635% 95.273%, 85.135% 96.456%, 82.532% 97.393%, 79.864% 98.127%, 77.156% 98.695%, 74.424% 99.129%, 71.676% 99.452%, 68.918% 99.685%, 66.156% 99.844%, 63.390% 99.942%, 60.624% 99.990%, 57.856% 99.999%, 55.089% 99.978%, 52.323% 99.929%, 49.557% 99.847%, 46.792% 99.723%, 44.031% 99.549%, 41.273% 99.317%, 38.522% 99.017%, 35.781% 98.639%, 33.054% 98.170%, 30.347% 97.599%, 27.667% 96.911%, 25.024% 96.091%, 22.432% 95.123%, 19.907% 93.994%, 17.466% 92.690%, 15.126% 91.216%, 12.902% 89.569%, 10.808% 87.761%, 8.854% 85.803%, 7.053% 83.703%, 5.418% 81.471%, 3.962% 79.119%, 2.702% 76.656%, 1.656% 74.095%, 0.846% 71.450%, 0.294% 68.740%, 0.024% 65.987%, 0.050% 63.221%, 0.343% 60.471%, 0.858% 57.752%, 1.548% 55.073%, 2.370% 52.431%, 3.283% 49.819%, 4.253% 47.227%, 5.249% 44.646%, 6.244% 42.063%, 7.211% 39.471%, 8.124% 36.858%, 8.958% 34.220%, 9.711% 31.558%, 10.409% 28.880%, 11.083% 26.196%, 11.760% 23.513%, 12.474% 20.839%, 13.259% 18.186%, 14.156% 15.569%, 15.214% 13.012%, 16.485% 10.556%, 18.028% 8.261%, 19.883% 6.211%, 22.041% 4.484%, 24.440% 3.110%, 26.998% 2.057%, 29.651% 1.275%, 32.360% 0.714%, 35.101% 0.337%, 37.859% 0.110%, 40.624% 0.009%, 43.391% 0.016%, 46.156% 0.113%, 48.918% 0.289%, 51.674% 0.533%, 54.425% 0.837%, 57.166% 1.215%, 59.898% 1.654%, 62.618% 2.163%, 65.322% 2.750%, 68.006% 3.424%, 70.662% 4.197%, 73.284% 5.081%, 75.860% 6.091%, 78.376% 7.242%, 80.813% 8.551%, 83.148% 10.036%, 85.349% 11.712%);
+    /* Buy buttons */
+    --height-buy-buttons: calc(var(--padding-lg) * 2 + var(--icon-size-sm));
+    /* Card image width and height variables */
+    --card-width-small: 10rem;
+    --height-small: 10rem;
+    --height-medium: 11.5rem;
+    --height-large: 13rem;
+    --height-full: 100vh;
+    @media screen and (min-width: 750px) {
+      --height-small: 17.5rem;
+      --height-medium: 21.25rem;
+      --height-large: 25rem;
+    }
+    /* Modal */
+    --modal-max-height: 65dvh;
+    --quick-add-modal-height: min(38.5rem, 96vh);
+    --quick-add-modal-width: min(54rem, 96vw);
+    --quick-add-modal-gallery-width: 24rem;
+    /* Card styles for search */
+    --card-bg-hover: rgb(var(--color-foreground-rgb) / var(--opacity-5));
+    --card-border-hover: rgb(var(--color-foreground-rgb) / var(--opacity-30));
+    --card-border-focus: rgb(var(--color-foreground-rgb) / var(--opacity-10));
+    /* Cart */
+    --cart-primary-font-family: var(--font-body--family);
+    --cart-primary-font-style: var(--font-body--style);
+    --cart-primary-font-weight: var(--font-body--weight);
+    --cart-secondary-font-family: var(--font-subheading--family);
+    --cart-secondary-font-style: var(--font-subheading--style);
+    --cart-secondary-font-weight: var(--font-subheading--weight);
+  }
+
+
+      :root,
+    .color-scheme-1 {
+        --color-background: rgb(253 248 241 / 1.0);
+        /* RGB values only to apply different opacities - Relative color values are not supported in iOS < 16.4 */
+        --color-background-rgb: 253 248 241;
+        --opacity-5-15: 0.05;
+        --opacity-10-25: 0.1;
+        --opacity-35-55: 0.35;
+        --opacity-40-60: 0.4;
+        --opacity-30-60: 0.3;
+        --color-foreground: rgb(0 0 0 / 1.0);
+        --color-foreground-rgb: 0 0 0;
+        --color-foreground-heading: rgb(164 35 37 / 1.0);
+        --color-foreground-heading-rgb: 164 35 37;
+        --color-primary: rgb(164 35 37 / 1.0);
+        --color-primary-rgb: 164 35 37;
+        --color-primary-hover: rgb(0 0 0 / 1.0);
+        --color-primary-hover-rgb: 0 0 0;
+        --color-border: rgb(230 230 230 / 1.0);
+        --color-border-rgb: 230 230 230;
+        --color-shadow: rgb(0 0 0 / 1.0);
+        --color-shadow-rgb: 0 0 0;
+        --color-primary-button-text: rgb(255 255 255 / 1.0);
+        --color-primary-button-background: rgb(164 35 37 / 1.0);
+        --color-primary-button-border: rgb(164 35 37 / 1.0);
+        --color-primary-button-hover-text: rgb(255 255 255 / 1.0);
+        --color-primary-button-hover-background: rgb(120 4 6 / 0.91);
+        --color-primary-button-hover-border: rgb(0 0 0 / 1.0);
+        --color-secondary-button-text: rgb(0 0 0 / 1.0);
+        --color-secondary-button-background: rgb(0 0 0 / 0.06);
+        --color-secondary-button-border: rgb(164 35 37 / 1.0);
+        --color-secondary-button-hover-text: rgb(0 0 0 / 1.0);
+        --color-secondary-button-hover-background: rgb(222 222 222 / 1.0);
+        --color-secondary-button-hover-border: rgb(0 0 0 / 1.0);
+        --color-input-background: rgb(255 255 255 / 1.0);
+        --color-input-text: rgb(0 0 0 / 1.0);
+        --color-input-text-rgb: 0 0 0;
+        --color-input-border: rgb(230 230 230 / 1.0);
+        --color-input-hover-background: rgb(245 245 245 / 1.0);
+        --color-variant-background: rgb(255 255 255 / 1.0);
+        --color-variant-border: rgb(230 230 230 / 1.0);
+        --color-variant-text: rgb(0 0 0 / 1.0);
+        --color-variant-text-rgb: 0 0 0;
+        --color-variant-hover-background: rgb(245 245 245 / 1.0);
+        --color-variant-hover-text: rgb(0 0 0 / 1.0);
+        --color-variant-hover-border: rgb(230 230 230 / 1.0);
+        --color-selected-variant-background: rgb(0 0 0 / 1.0);
+        --color-selected-variant-border: rgb(0 0 0 / 1.0);
+        --color-selected-variant-text: rgb(255 255 255 / 1.0);
+        --color-selected-variant-hover-background: rgb(26 26 26 / 1.0);
+        --color-selected-variant-hover-text: rgb(255 255 255 / 1.0);
+        --color-selected-variant-hover-border: rgb(26 26 26 / 1.0);
+        --input-disabled-background-color: rgb(var(--color-foreground-rgb) / var(--opacity-10));
+        --input-disabled-border-color: rgb(var(--color-foreground-rgb) / var(--opacity-5-15));
+        --input-disabled-text-color: rgb(var(--color-foreground-rgb) / var(--opacity-50));
+        --color-foreground-muted: rgb(var(--color-foreground-rgb) / var(--opacity-60));
+        --font-h1--color: var(--color-foreground-heading);
+        --font-h2--color: var(--color-foreground-heading);
+        --font-h3--color: var(--color-foreground-heading);
+        --font-h4--color: var(--color-foreground-heading);
+        --font-h5--color: var(--color-foreground-heading);
+        --font-h6--color: var(--color-foreground-heading);
+        /* Shadows */
+          --shadow-blur: 20px;
+          --shadow-popover: 0px 4px 20px rgb(var(--color-shadow-rgb) / var(--opacity-15));
+      }
+    .color-scheme-2 {
+        --color-background: rgb(253 248 241 / 1.0);
+        /* RGB values only to apply different opacities - Relative color values are not supported in iOS < 16.4 */
+        --color-background-rgb: 253 248 241;
+        --opacity-5-15: 0.05;
+        --opacity-10-25: 0.1;
+        --opacity-35-55: 0.35;
+        --opacity-40-60: 0.4;
+        --opacity-30-60: 0.3;
+        --color-foreground: rgb(0 0 0 / 1.0);
+        --color-foreground-rgb: 0 0 0;
+        --color-foreground-heading: rgb(0 0 0 / 1.0);
+        --color-foreground-heading-rgb: 0 0 0;
+        --color-primary: rgb(0 0 0 / 1.0);
+        --color-primary-rgb: 0 0 0;
+        --color-primary-hover: rgb(0 0 0 / 1.0);
+        --color-primary-hover-rgb: 0 0 0;
+        --color-border: rgb(230 230 230 / 1.0);
+        --color-border-rgb: 230 230 230;
+        --color-shadow: rgb(0 0 0 / 1.0);
+        --color-shadow-rgb: 0 0 0;
+        --color-primary-button-text: rgb(242 242 242 / 1.0);
+        --color-primary-button-background: rgb(164 35 37 / 1.0);
+        --color-primary-button-border: rgb(164 35 37 / 1.0);
+        --color-primary-button-hover-text: rgb(242 242 242 / 1.0);
+        --color-primary-button-hover-background: rgb(164 35 37 / 1.0);
+        --color-primary-button-hover-border: rgb(164 35 37 / 1.0);
+        --color-secondary-button-text: rgb(0 0 0 / 1.0);
+        --color-secondary-button-background: rgb(255 255 255 / 1.0);
+        --color-secondary-button-border: rgb(0 0 0 / 1.0);
+        --color-secondary-button-hover-text: rgb(164 35 37 / 1.0);
+        --color-secondary-button-hover-background: rgb(255 255 255 / 1.0);
+        --color-secondary-button-hover-border: rgb(164 35 37 / 1.0);
+        --color-input-background: rgb(242 242 242 / 1.0);
+        --color-input-text: rgb(0 0 0 / 1.0);
+        --color-input-text-rgb: 0 0 0;
+        --color-input-border: rgb(0 0 0 / 1.0);
+        --color-input-hover-background: rgb(228 228 228 / 1.0);
+        --color-variant-background: rgb(255 255 255 / 1.0);
+        --color-variant-border: rgb(230 230 230 / 1.0);
+        --color-variant-text: rgb(0 0 0 / 1.0);
+        --color-variant-text-rgb: 0 0 0;
+        --color-variant-hover-background: rgb(245 245 245 / 1.0);
+        --color-variant-hover-text: rgb(0 0 0 / 1.0);
+        --color-variant-hover-border: rgb(230 230 230 / 1.0);
+        --color-selected-variant-background: rgb(0 0 0 / 1.0);
+        --color-selected-variant-border: rgb(0 0 0 / 1.0);
+        --color-selected-variant-text: rgb(255 255 255 / 1.0);
+        --color-selected-variant-hover-background: rgb(26 26 26 / 1.0);
+        --color-selected-variant-hover-text: rgb(255 255 255 / 1.0);
+        --color-selected-variant-hover-border: rgb(26 26 26 / 1.0);
+        --input-disabled-background-color: rgb(var(--color-foreground-rgb) / var(--opacity-10));
+        --input-disabled-border-color: rgb(var(--color-foreground-rgb) / var(--opacity-5-15));
+        --input-disabled-text-color: rgb(var(--color-foreground-rgb) / var(--opacity-50));
+        --color-foreground-muted: rgb(var(--color-foreground-rgb) / var(--opacity-60));
+        --font-h1--color: var(--color-foreground-heading);
+        --font-h2--color: var(--color-foreground-heading);
+        --font-h3--color: var(--color-foreground-heading);
+        --font-h4--color: var(--color-foreground-heading);
+        --font-h5--color: var(--color-foreground-heading);
+        --font-h6--color: var(--color-foreground-heading);
+        /* Shadows */
+          --shadow-blur: 20px;
+          --shadow-popover: 0px 4px 20px rgb(var(--color-shadow-rgb) / var(--opacity-15));
+      }
+    .color-scheme-3 {
+        --color-background: rgb(253 246 227 / 1.0);
+        /* RGB values only to apply different opacities - Relative color values are not supported in iOS < 16.4 */
+        --color-background-rgb: 253 246 227;
+        --opacity-5-15: 0.05;
+        --opacity-10-25: 0.1;
+        --opacity-35-55: 0.35;
+        --opacity-40-60: 0.4;
+        --opacity-30-60: 0.3;
+        --color-foreground: rgb(0 0 0 / 1.0);
+        --color-foreground-rgb: 0 0 0;
+        --color-foreground-heading: rgb(0 0 0 / 1.0);
+        --color-foreground-heading-rgb: 0 0 0;
+        --color-primary: rgb(120 4 6 / 0.91);
+        --color-primary-rgb: 120 4 6;
+        --color-primary-hover: rgb(0 0 0 / 1.0);
+        --color-primary-hover-rgb: 0 0 0;
+        --color-border: rgb(208 208 208 / 1.0);
+        --color-border-rgb: 208 208 208;
+        --color-shadow: rgb(0 0 0 / 1.0);
+        --color-shadow-rgb: 0 0 0;
+        --color-primary-button-text: rgb(255 255 255 / 1.0);
+        --color-primary-button-background: rgb(120 4 6 / 0.91);
+        --color-primary-button-border: rgb(120 4 6 / 0.91);
+        --color-primary-button-hover-text: rgb(255 255 255 / 1.0);
+        --color-primary-button-hover-background: rgb(0 0 0 / 1.0);
+        --color-primary-button-hover-border: rgb(0 0 0 / 1.0);
+        --color-secondary-button-text: rgb(0 0 0 / 1.0);
+        --color-secondary-button-background: rgb(232 213 199 / 1.0);
+        --color-secondary-button-border: rgb(51 50 50 / 1.0);
+        --color-secondary-button-hover-text: rgb(0 0 0 / 1.0);
+        --color-secondary-button-hover-background: rgb(241 227 217 / 0.77);
+        --color-secondary-button-hover-border: rgb(0 0 0 / 1.0);
+        --color-input-background: rgb(232 213 199 / 1.0);
+        --color-input-text: rgb(0 0 0 / 1.0);
+        --color-input-text-rgb: 0 0 0;
+        --color-input-border: rgb(0 0 0 / 1.0);
+        --color-input-hover-background: rgb(241 227 217 / 0.77);
+        --color-variant-background: rgb(232 213 199 / 1.0);
+        --color-variant-border: rgb(88 88 88 / 1.0);
+        --color-variant-text: rgb(0 0 0 / 1.0);
+        --color-variant-text-rgb: 0 0 0;
+        --color-variant-hover-background: rgb(241 227 217 / 0.77);
+        --color-variant-hover-text: rgb(0 0 0 / 1.0);
+        --color-variant-hover-border: rgb(0 0 0 / 1.0);
+        --color-selected-variant-background: rgb(0 0 0 / 1.0);
+        --color-selected-variant-border: rgb(0 0 0 / 1.0);
+        --color-selected-variant-text: rgb(255 255 255 / 1.0);
+        --color-selected-variant-hover-background: rgb(26 26 26 / 1.0);
+        --color-selected-variant-hover-text: rgb(255 255 255 / 1.0);
+        --color-selected-variant-hover-border: rgb(26 26 26 / 1.0);
+        --input-disabled-background-color: rgb(var(--color-foreground-rgb) / var(--opacity-10));
+        --input-disabled-border-color: rgb(var(--color-foreground-rgb) / var(--opacity-5-15));
+        --input-disabled-text-color: rgb(var(--color-foreground-rgb) / var(--opacity-50));
+        --color-foreground-muted: rgb(var(--color-foreground-rgb) / var(--opacity-60));
+        --font-h1--color: var(--color-foreground-heading);
+        --font-h2--color: var(--color-foreground-heading);
+        --font-h3--color: var(--color-foreground-heading);
+        --font-h4--color: var(--color-foreground-heading);
+        --font-h5--color: var(--color-foreground-heading);
+        --font-h6--color: var(--color-foreground-heading);
+        /* Shadows */
+          --shadow-blur: 20px;
+          --shadow-popover: 0px 4px 20px rgb(var(--color-shadow-rgb) / var(--opacity-15));
+      }
+    .color-scheme-4 {
+        --color-background: rgb(232 247 243 / 1.0);
+        /* RGB values only to apply different opacities - Relative color values are not supported in iOS < 16.4 */
+        --color-background-rgb: 232 247 243;
+        --opacity-5-15: 0.05;
+        --opacity-10-25: 0.1;
+        --opacity-35-55: 0.35;
+        --opacity-40-60: 0.4;
+        --opacity-30-60: 0.3;
+        --color-foreground: rgb(11 11 11 / 1.0);
+        --color-foreground-rgb: 11 11 11;
+        --color-foreground-heading: rgb(255 255 255 / 1.0);
+        --color-foreground-heading-rgb: 255 255 255;
+        --color-primary: rgb(164 35 37 / 1.0);
+        --color-primary-rgb: 164 35 37;
+        --color-primary-hover: rgb(248 244 236 / 1.0);
+        --color-primary-hover-rgb: 248 244 236;
+        --color-border: rgb(0 0 0 / 1.0);
+        --color-border-rgb: 0 0 0;
+        --color-shadow: rgb(0 0 0 / 1.0);
+        --color-shadow-rgb: 0 0 0;
+        --color-primary-button-text: rgb(164 35 37 / 1.0);
+        --color-primary-button-background: rgb(255 255 255 / 1.0);
+        --color-primary-button-border: rgb(232 247 243 / 1.0);
+        --color-primary-button-hover-text: rgb(255 255 255 / 1.0);
+        --color-primary-button-hover-background: rgb(215 102 104 / 1.0);
+        --color-primary-button-hover-border: rgb(215 102 104 / 1.0);
+        --color-secondary-button-text: rgb(255 255 255 / 1.0);
+        --color-secondary-button-background: rgb(164 35 37 / 1.0);
+        --color-secondary-button-border: rgb(255 255 255 / 1.0);
+        --color-secondary-button-hover-text: rgb(255 255 255 / 1.0);
+        --color-secondary-button-hover-background: rgb(215 102 104 / 1.0);
+        --color-secondary-button-hover-border: rgb(215 102 104 / 1.0);
+        --color-input-background: rgb(164 35 37 / 1.0);
+        --color-input-text: rgb(255 255 255 / 1.0);
+        --color-input-text-rgb: 255 255 255;
+        --color-input-border: rgb(255 255 255 / 0.89);
+        --color-input-hover-background: rgb(120 4 6 / 0.91);
+        --color-variant-background: rgb(164 35 37 / 1.0);
+        --color-variant-border: rgb(230 230 230 / 1.0);
+        --color-variant-text: rgb(255 255 255 / 1.0);
+        --color-variant-text-rgb: 255 255 255;
+        --color-variant-hover-background: rgb(245 245 245 / 1.0);
+        --color-variant-hover-text: rgb(0 0 0 / 1.0);
+        --color-variant-hover-border: rgb(230 230 230 / 1.0);
+        --color-selected-variant-background: rgb(0 0 0 / 1.0);
+        --color-selected-variant-border: rgb(0 0 0 / 1.0);
+        --color-selected-variant-text: rgb(255 255 255 / 1.0);
+        --color-selected-variant-hover-background: rgb(26 26 26 / 1.0);
+        --color-selected-variant-hover-text: rgb(255 255 255 / 1.0);
+        --color-selected-variant-hover-border: rgb(26 26 26 / 1.0);
+        --input-disabled-background-color: rgb(var(--color-foreground-rgb) / var(--opacity-10));
+        --input-disabled-border-color: rgb(var(--color-foreground-rgb) / var(--opacity-5-15));
+        --input-disabled-text-color: rgb(var(--color-foreground-rgb) / var(--opacity-50));
+        --color-foreground-muted: rgb(var(--color-foreground-rgb) / var(--opacity-60));
+        --font-h1--color: var(--color-foreground-heading);
+        --font-h2--color: var(--color-foreground-heading);
+        --font-h3--color: var(--color-foreground-heading);
+        --font-h4--color: var(--color-foreground-heading);
+        --font-h5--color: var(--color-foreground-heading);
+        --font-h6--color: var(--color-foreground-heading);
+        /* Shadows */
+          --shadow-blur: 20px;
+          --shadow-popover: 0px 4px 20px rgb(var(--color-shadow-rgb) / var(--opacity-15));
+      }
+    .color-scheme-5 {
+        --color-background: rgb(237 237 237 / 1.0);
+        /* RGB values only to apply different opacities - Relative color values are not supported in iOS < 16.4 */
+        --color-background-rgb: 237 237 237;
+        --opacity-5-15: 0.05;
+        --opacity-10-25: 0.1;
+        --opacity-35-55: 0.35;
+        --opacity-40-60: 0.4;
+        --opacity-30-60: 0.3;
+        --color-foreground: rgb(255 255 255 / 1.0);
+        --color-foreground-rgb: 255 255 255;
+        --color-foreground-heading: rgb(255 255 255 / 1.0);
+        --color-foreground-heading-rgb: 255 255 255;
+        --color-primary: rgb(0 0 0 / 1.0);
+        --color-primary-rgb: 0 0 0;
+        --color-primary-hover: rgb(0 0 0 / 1.0);
+        --color-primary-hover-rgb: 0 0 0;
+        --color-border: rgb(102 102 102 / 1.0);
+        --color-border-rgb: 102 102 102;
+        --color-shadow: rgb(0 0 0 / 1.0);
+        --color-shadow-rgb: 0 0 0;
+        --color-primary-button-text: rgb(0 0 0 / 1.0);
+        --color-primary-button-background: rgb(255 255 255 / 1.0);
+        --color-primary-button-border: rgb(255 255 255 / 1.0);
+        --color-primary-button-hover-text: rgb(0 0 0 / 1.0);
+        --color-primary-button-hover-background: rgb(222 222 222 / 1.0);
+        --color-primary-button-hover-border: rgb(222 222 222 / 1.0);
+        --color-secondary-button-text: rgb(255 255 255 / 1.0);
+        --color-secondary-button-background: rgb(0 0 0 / 1.0);
+        --color-secondary-button-border: rgb(255 255 255 / 1.0);
+        --color-secondary-button-hover-text: rgb(172 172 172 / 1.0);
+        --color-secondary-button-hover-background: rgb(0 0 0 / 1.0);
+        --color-secondary-button-hover-border: rgb(172 172 172 / 1.0);
+        --color-input-background: rgb(0 0 0 / 1.0);
+        --color-input-text: rgb(255 255 255 / 1.0);
+        --color-input-text-rgb: 255 255 255;
+        --color-input-border: rgb(255 255 255 / 1.0);
+        --color-input-hover-background: rgb(51 50 50 / 1.0);
+        --color-variant-background: rgb(0 0 0 / 1.0);
+        --color-variant-border: rgb(255 255 255 / 1.0);
+        --color-variant-text: rgb(255 255 255 / 1.0);
+        --color-variant-text-rgb: 255 255 255;
+        --color-variant-hover-background: rgb(245 245 245 / 1.0);
+        --color-variant-hover-text: rgb(0 0 0 / 1.0);
+        --color-variant-hover-border: rgb(230 230 230 / 1.0);
+        --color-selected-variant-background: rgb(255 255 255 / 1.0);
+        --color-selected-variant-border: rgb(255 255 255 / 1.0);
+        --color-selected-variant-text: rgb(0 0 0 / 1.0);
+        --color-selected-variant-hover-background: rgb(255 255 255 / 0.19);
+        --color-selected-variant-hover-text: rgb(255 255 255 / 1.0);
+        --color-selected-variant-hover-border: rgb(0 0 0 / 1.0);
+        --input-disabled-background-color: rgb(var(--color-foreground-rgb) / var(--opacity-10));
+        --input-disabled-border-color: rgb(var(--color-foreground-rgb) / var(--opacity-5-15));
+        --input-disabled-text-color: rgb(var(--color-foreground-rgb) / var(--opacity-50));
+        --color-foreground-muted: rgb(var(--color-foreground-rgb) / var(--opacity-60));
+        --font-h1--color: var(--color-foreground-heading);
+        --font-h2--color: var(--color-foreground-heading);
+        --font-h3--color: var(--color-foreground-heading);
+        --font-h4--color: var(--color-foreground-heading);
+        --font-h5--color: var(--color-foreground-heading);
+        --font-h6--color: var(--color-foreground-heading);
+        /* Shadows */
+          --shadow-blur: 20px;
+          --shadow-popover: 0px 4px 20px rgb(var(--color-shadow-rgb) / var(--opacity-15));
+      }
+    .color-scheme-6 {
+        --color-background: rgb(0 0 0 / 0.0);
+        /* RGB values only to apply different opacities - Relative color values are not supported in iOS < 16.4 */
+        --color-background-rgb: 0 0 0;
+        --opacity-5-15: 0.15;
+        --opacity-10-25: 0.25;
+        --opacity-35-55: 0.55;
+        --opacity-40-60: 0.6;
+        --opacity-30-60: 0.6;
+        --color-foreground: rgb(255 255 255 / 1.0);
+        --color-foreground-rgb: 255 255 255;
+        --color-foreground-heading: rgb(0 0 0 / 1.0);
+        --color-foreground-heading-rgb: 0 0 0;
+        --color-primary: rgb(255 255 255 / 1.0);
+        --color-primary-rgb: 255 255 255;
+        --color-primary-hover: rgb(255 255 255 / 1.0);
+        --color-primary-hover-rgb: 255 255 255;
+        --color-border: rgb(0 0 0 / 0.0);
+        --color-border-rgb: 0 0 0;
+        --color-shadow: rgb(0 0 0 / 0.0);
+        --color-shadow-rgb: 0 0 0;
+        --color-primary-button-text: rgb(0 0 0 / 1.0);
+        --color-primary-button-background: rgb(255 255 255 / 1.0);
+        --color-primary-button-border: rgb(255 255 255 / 1.0);
+        --color-primary-button-hover-text: rgb(0 0 0 / 1.0);
+        --color-primary-button-hover-background: rgb(222 222 222 / 1.0);
+        --color-primary-button-hover-border: rgb(222 222 222 / 1.0);
+        --color-secondary-button-text: rgb(255 255 255 / 1.0);
+        --color-secondary-button-background: rgb(0 0 0 / 0.0);
+        --color-secondary-button-border: rgb(255 255 255 / 1.0);
+        --color-secondary-button-hover-text: rgb(172 172 172 / 1.0);
+        --color-secondary-button-hover-background: rgb(0 0 0 / 0.0);
+        --color-secondary-button-hover-border: rgb(172 172 172 / 1.0);
+        --color-input-background: rgb(255 255 255 / 1.0);
+        --color-input-text: rgb(0 0 0 / 1.0);
+        --color-input-text-rgb: 0 0 0;
+        --color-input-border: rgb(0 0 0 / 1.0);
+        --color-input-hover-background: rgb(245 245 245 / 1.0);
+        --color-variant-background: rgb(255 255 255 / 1.0);
+        --color-variant-border: rgb(230 230 230 / 1.0);
+        --color-variant-text: rgb(0 0 0 / 1.0);
+        --color-variant-text-rgb: 0 0 0;
+        --color-variant-hover-background: rgb(245 245 245 / 1.0);
+        --color-variant-hover-text: rgb(0 0 0 / 1.0);
+        --color-variant-hover-border: rgb(230 230 230 / 1.0);
+        --color-selected-variant-background: rgb(0 0 0 / 1.0);
+        --color-selected-variant-border: rgb(0 0 0 / 1.0);
+        --color-selected-variant-text: rgb(255 255 255 / 1.0);
+        --color-selected-variant-hover-background: rgb(26 26 26 / 1.0);
+        --color-selected-variant-hover-text: rgb(255 255 255 / 1.0);
+        --color-selected-variant-hover-border: rgb(26 26 26 / 1.0);
+        --input-disabled-background-color: rgb(var(--color-foreground-rgb) / var(--opacity-10));
+        --input-disabled-border-color: rgb(var(--color-foreground-rgb) / var(--opacity-5-15));
+        --input-disabled-text-color: rgb(var(--color-foreground-rgb) / var(--opacity-50));
+        --color-foreground-muted: rgb(var(--color-foreground-rgb) / var(--opacity-60));
+        --font-h1--color: var(--color-foreground-heading);
+        --font-h2--color: var(--color-foreground-heading);
+        --font-h3--color: var(--color-foreground-heading);
+        --font-h4--color: var(--color-foreground-heading);
+        --font-h5--color: var(--color-foreground-heading);
+        --font-h6--color: var(--color-foreground-heading);
+        /* Shadows */
+          --shadow-blur: 20px;
+          --shadow-popover: 0px 4px 20px rgb(var(--color-shadow-rgb) / var(--opacity-15));
+      }
+    .color-scheme-7 {
+        --color-background: rgb(0 0 0 / 0.0);
+        /* RGB values only to apply different opacities - Relative color values are not supported in iOS < 16.4 */
+        --color-background-rgb: 0 0 0;
+        --opacity-5-15: 0.15;
+        --opacity-10-25: 0.25;
+        --opacity-35-55: 0.55;
+        --opacity-40-60: 0.6;
+        --opacity-30-60: 0.6;
+        --color-foreground: rgb(0 0 0 / 1.0);
+        --color-foreground-rgb: 0 0 0;
+        --color-foreground-heading: rgb(164 35 37 / 1.0);
+        --color-foreground-heading-rgb: 164 35 37;
+        --color-primary: rgb(0 0 0 / 1.0);
+        --color-primary-rgb: 0 0 0;
+        --color-primary-hover: rgb(0 0 0 / 0.53);
+        --color-primary-hover-rgb: 0 0 0;
+        --color-border: rgb(230 230 230 / 1.0);
+        --color-border-rgb: 230 230 230;
+        --color-shadow: rgb(0 0 0 / 1.0);
+        --color-shadow-rgb: 0 0 0;
+        --color-primary-button-text: rgb(255 255 255 / 1.0);
+        --color-primary-button-background: rgb(0 0 0 / 1.0);
+        --color-primary-button-border: rgb(0 0 0 / 1.0);
+        --color-primary-button-hover-text: rgb(255 255 255 / 1.0);
+        --color-primary-button-hover-background: rgb(51 51 51 / 1.0);
+        --color-primary-button-hover-border: rgb(51 51 51 / 1.0);
+        --color-secondary-button-text: rgb(0 0 0 / 1.0);
+        --color-secondary-button-background: rgb(0 0 0 / 0.06);
+        --color-secondary-button-border: rgb(0 0 0 / 1.0);
+        --color-secondary-button-hover-text: rgb(0 0 0 / 1.0);
+        --color-secondary-button-hover-background: rgb(255 255 255 / 1.0);
+        --color-secondary-button-hover-border: rgb(255 255 255 / 1.0);
+        --color-input-background: rgb(255 255 255 / 1.0);
+        --color-input-text: rgb(0 0 0 / 0.53);
+        --color-input-text-rgb: 0 0 0;
+        --color-input-border: rgb(0 0 0 / 0.13);
+        --color-input-hover-background: rgb(245 245 245 / 1.0);
+        --color-variant-background: rgb(255 255 255 / 1.0);
+        --color-variant-border: rgb(230 230 230 / 1.0);
+        --color-variant-text: rgb(0 0 0 / 1.0);
+        --color-variant-text-rgb: 0 0 0;
+        --color-variant-hover-background: rgb(245 245 245 / 1.0);
+        --color-variant-hover-text: rgb(0 0 0 / 1.0);
+        --color-variant-hover-border: rgb(230 230 230 / 1.0);
+        --color-selected-variant-background: rgb(0 0 0 / 1.0);
+        --color-selected-variant-border: rgb(0 0 0 / 1.0);
+        --color-selected-variant-text: rgb(255 255 255 / 1.0);
+        --color-selected-variant-hover-background: rgb(26 26 26 / 1.0);
+        --color-selected-variant-hover-text: rgb(255 255 255 / 1.0);
+        --color-selected-variant-hover-border: rgb(26 26 26 / 1.0);
+        --input-disabled-background-color: rgb(var(--color-foreground-rgb) / var(--opacity-10));
+        --input-disabled-border-color: rgb(var(--color-foreground-rgb) / var(--opacity-5-15));
+        --input-disabled-text-color: rgb(var(--color-foreground-rgb) / var(--opacity-50));
+        --color-foreground-muted: rgb(var(--color-foreground-rgb) / var(--opacity-60));
+        --font-h1--color: var(--color-foreground-heading);
+        --font-h2--color: var(--color-foreground-heading);
+        --font-h3--color: var(--color-foreground-heading);
+        --font-h4--color: var(--color-foreground-heading);
+        --font-h5--color: var(--color-foreground-heading);
+        --font-h6--color: var(--color-foreground-heading);
+        /* Shadows */
+          --shadow-blur: 20px;
+          --shadow-popover: 0px 4px 20px rgb(var(--color-shadow-rgb) / var(--opacity-15));
+      }
+  body, .color-scheme-1, .color-scheme-2, .color-scheme-3, .color-scheme-4, .color-scheme-5, .color-scheme-6, .color-scheme-7 {
+    color: var(--color-foreground);
+    background-color: var(--color-background);
+  }
+
+**/
+* {
+  box-sizing: border-box;
+}
+
+body {
+  color: var(--color-foreground);
+  background: var(--color-background);
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 100svh;
+  font-variation-settings: 'slnt' 0;
+}
+
+:root {
+  --hover-lift-amount: 4px;
+  --hover-scale-amount: 1.03;
+  --hover-subtle-zoom-amount: 1.015;
+  --hover-shadow-color: var(--color-shadow);
+  --hover-transition-duration: 0.25s;
+  --hover-transition-timing: ease-out;
+  --surface-transition-duration: 0.3s;
+  --surface-transition-timing: var(--ease-out-quad);
+  --submenu-animation-speed: 360ms;
+  --submenu-animation-easing: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+html {
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--color-foreground-rgb) / var(--opacity-40)) var(--color-background);
+  scroll-behavior: smooth;
+}
+
+html[scroll-lock] {
+  overflow: hidden;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  width: 100%;
+  height: auto;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  border-radius: var(--style-border-radius-inputs);
+}
+
+input:hover,
+textarea:hover {
+  background-color: var(--color-input-hover-background);
+}
+
+/** override ios and firefox defaults */
+select {
+  background-color: var(--color-background);
+  color: currentcolor;
+}
+
+.collection-card,
+.featured-blog-posts-card {
+  width: 100%;
+  position: relative;
+  height: 100%;
+}
+
+/* Editorial layout */
+.resource-list:not(.hidden--desktop) .collection-card--flexible-aspect-ratio,
+.resource-list:not(.hidden--desktop) .blog-post-card--flexible-aspect-ratio {
+  .collection-card__image,
+  .featured-blog-posts-card__image,
+  .blog-placeholder-svg {
+    aspect-ratio: 99;
+    height: 100%;
+  }
+
+  .collection-card__inner,
+  .featured-blog-posts-card__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .collection-card__content,
+  .featured-blog-posts-card__content {
+    flex-shrink: 0;
+  }
+
+  &:not(.collection-card--image-bg) .collection-card__content,
+  .featured-blog-posts-card__content {
+    height: auto;
+  }
+}
+
+.collection-card__inner,
+.featured-blog-posts-card__inner {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  z-index: var(--layer-flat);
+  pointer-events: none;
+}
+
+.collection-card__content,
+.featured-blog-posts-card__content {
+  display: flex;
+  position: relative;
+  height: 100%;
+  width: 100%;
+  gap: var(--gap);
+}
+
+.collection-card__link,
+.featured-blog-posts-card__link {
+  position: absolute;
+  inset: 0;
+
+  /* allows focus outline to have radius in supported browsers */
+  border-radius: var(--border-radius);
+}
+
+.product-card,
+.collection-card,
+.predictive-search-results__card--product,
+.predictive-search-results__card {
+  position: relative;
+  transition: transform var(--hover-transition-duration) var(--hover-transition-timing),
+    box-shadow var(--hover-transition-duration) var(--hover-transition-timing);
+  z-index: var(--layer-flat);
+}
+
+.product-card__link {
+  position: absolute;
+  inset: 0;
+}
+
+.product-card__content {
+  position: relative;
+}
+
+.product-card__content {
+  cursor: pointer;
+}
+
+@media (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card-hover-effect-lift .product-card:hover,
+  .card-hover-effect-lift .collection-card:hover,
+  .card-hover-effect-lift .predictive-search-results__card:hover {
+    transform: translateY(calc(-1 * var(--hover-lift-amount)));
+  }
+
+  .card-hover-effect-scale .product-card:hover,
+  .card-hover-effect-scale .collection-card:hover,
+  .card-hover-effect-scale .predictive-search-results__card:hover {
+    transform: scale(var(--hover-scale-amount));
+  }
+
+  .card-hover-effect-subtle-zoom .card-gallery,
+  .card-hover-effect-subtle-zoom .collection-card__image,
+  .card-hover-effect-subtle-zoom .product-card__image {
+    overflow: hidden;
+    transition: transform var(--hover-transition-duration) var(--hover-transition-timing);
+  }
+
+  .card-hover-effect-subtle-zoom .product-card:hover .card-gallery,
+  .card-hover-effect-subtle-zoom .collection-card:hover .collection-card__image,
+  .card-hover-effect-subtle-zoom .product-card:hover .product-card__image,
+  .card-hover-effect-subtle-zoom .predictive-search-results__card:hover {
+    transform: scale(var(--hover-subtle-zoom-amount));
+  }
+
+}
+
+dialog {
+  /* the ::backdrop inherits from the originating element, custom properties must be set on the dialog element */
+  --backdrop-color-rgb: var(--color-shadow-rgb);
+
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+.wrap-text {
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+p:empty {
+  display: none;
+}
+
+:first-child:is(p, h1, h2, h3, h4, h5, h6),
+:first-child:empty + :where(p, h1, h2, h3, h4, h5, h6) {
+  margin-block-start: 0;
+}
+
+/* Remove bottom margin from last text item, or previous to last if the last is empty */
+:last-child:is(p, h1, h2, h3, h4, h5, h6),
+:where(p, h1, h2, h3, h4, h5, h6):nth-child(2):has(+ :last-child:empty) {
+  margin-block-end: 0;
+}
+
+/* view transitions */
+@media (prefers-reduced-motion: no-preference) {
+  
+
+  /* Keep page interactive while view transitions are running */
+  :root {
+    view-transition-name: none;
+  }
+
+  /* Have the root transition during page navigation */
+  html:active-view-transition-type(page-navigation),
+  html:active-view-transition-type(product-image-transition) {
+    view-transition-name: root-custom;
+  }
+
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  html:active-view-transition-type(page-navigation) main[data-page-transition-enabled='true'] {
+    view-transition-name: main-content;
+  }
+
+  html:active-view-transition-type(page-navigation) main[data-product-transition='true'][data-template*='product'] {
+    view-transition-name: none;
+  }
+
+  ::view-transition-old(main-content) {
+    animation: var(--view-transition-old-main-content);
+  }
+
+  ::view-transition-new(main-content) {
+    animation: var(--view-transition-new-main-content);
+  }
+
+  html:active-view-transition-type(product-image-transition) {
+    [data-view-transition-type='product-image-transition'] {
+      view-transition-name: product-image-transition;
+    }
+
+    [data-view-transition-type='product-details'] {
+      view-transition-name: product-details;
+    }
+  }
+
+  ::view-transition-group(product-image-transition) {
+    z-index: 1;
+  }
+
+  ::view-transition-group(product-image-transition),
+  ::view-transition-group(product-details) {
+    animation-duration: var(--animation-speed);
+    animation-timing-function: var(--animation-easing);
+  }
+
+  ::view-transition-old(product-image-transition),
+  ::view-transition-new(product-image-transition) {
+    block-size: 100%;
+    overflow: hidden;
+    object-fit: cover;
+    animation-duration: 0.25s;
+    animation-timing-function: var(--animation-easing);
+  }
+
+  ::view-transition-new(product-details) {
+    animation: var(--view-transition-new-main-content);
+  }
+}
+
+/* Focus */
+*:focus-visible {
+  outline: var(--focus-outline-width) solid currentcolor;
+  outline-offset: var(--focus-outline-offset);
+}
+
+@supports not selector(:focus-visible) {
+  *:focus {
+    outline: var(--focus-outline-width) solid currentcolor;
+    outline-offset: var(--focus-outline-offset);
+  }
+}
+
+.focus-inset {
+  outline-offset: calc(var(--focus-outline-width) * -1);
+}
+
+/* Layout */
+.content-for-layout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.content-for-layout > .shopify-section:last-child {
+  flex-grow: 1;
+}
+
+
+/* Base text and heading styles */
+body,
+.paragraph:not(.button),
+.paragraph > *,
+.text-block.paragraph :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-paragraph--family);
+  font-style: var(--font-paragraph--style);
+  font-weight: var(--font-paragraph--weight);
+  font-size: var(--font-paragraph--size);
+  line-height: var(--font-paragraph--line-height);
+  text-transform: var(--font-paragraph--case);
+  -webkit-font-smoothing: antialiased;
+  color: var(--color, var(--color-foreground));
+}
+
+/* Ensure inputs with type presets maintain minimum 16px on mobile to prevent iOS zoom */
+@media screen and (max-width: 1200px) {
+  input.paragraph.paragraph,
+  input.paragraph.paragraph:not([type]),
+  textarea.paragraph.paragraph,
+  select.paragraph.paragraph {
+    font-size: max(1rem, var(--font-paragraph--size));
+  }
+}
+
+.paragraph > small {
+  font-size: smaller;
+}
+
+/* Typography presets */
+
+h1,
+.h1.h1,
+.text-block.h1 > *,
+.text-block.h1 :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-h1--family);
+  font-style: var(--font-h1--style);
+  font-weight: var(--font-h1--weight);
+  font-size: var(--font-h1--size);
+  line-height: var(--font-h1--line-height);
+  letter-spacing: var(--font-h1--letter-spacing);
+  text-transform: var(--font-h1--case);
+  color: var(--color, var(--font-h1-color));
+}
+
+@media screen and (max-width: 1200px) {
+  input.h1.h1,
+  textarea.h1.h1,
+  select.h1.h1 {
+    font-size: max(1rem, var(--font-h1--size));
+  }
+}
+
+h2,
+.h2.h2,
+.text-block.h2 > *,
+.text-block.h2 :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-h2--family);
+  font-style: var(--font-h2--style);
+  font-weight: var(--font-h2--weight);
+  font-size: var(--font-h2--size);
+  line-height: var(--font-h2--line-height);
+  letter-spacing: var(--font-h2--letter-spacing);
+  text-transform: var(--font-h2--case);
+  color: var(--color, var(--font-h2-color));
+}
+
+@media screen and (max-width: 1200px) {
+  input.h2.h2,
+  textarea.h2.h2,
+  select.h2.h2 {
+    font-size: max(1rem, var(--font-h2--size));
+  }
+}
+
+h3,
+.h3,
+.h3.h3,
+.text-block.h3 > *,
+.text-block.h3 :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-h3--family);
+  font-style: var(--font-h3--style);
+  font-weight: var(--font-h3--weight);
+  font-size: var(--font-h3--size);
+  line-height: var(--font-h3--line-height);
+  letter-spacing: var(--font-h3--letter-spacing);
+  text-transform: var(--font-h3--case);
+  color: var(--color, var(--font-h3-color));
+}
+
+@media screen and (max-width: 1200px) {
+  input.h3,
+  textarea.h3,
+  select.h3 {
+    font-size: max(1rem, var(--font-h3--size));
+  }
+}
+
+h4,
+.h4.h4,
+.text-block.h4 > *,
+.text-block.h4 :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-h4--family);
+  font-style: var(--font-h4--style);
+  font-weight: var(--font-h4--weight);
+  font-size: var(--font-h4--size);
+  line-height: var(--font-h4--line-height);
+  letter-spacing: var(--font-h4--letter-spacing);
+  text-transform: var(--font-h4--case);
+  color: var(--color, var(--font-h4-color));
+}
+
+@media screen and (max-width: 1200px) {
+  input.h4.h4,
+  textarea.h4.h4,
+  select.h4.h4 {
+    font-size: max(1rem, var(--font-h4--size));
+  }
+}
+
+h5,
+.h5.h5,
+.text-block.h5 > *,
+.text-block.h5 :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-h5--family);
+  font-style: var(--font-h5--style);
+  font-weight: var(--font-h5--weight);
+  font-size: var(--font-h5--size);
+  line-height: var(--font-h5--line-height);
+  letter-spacing: var(--font-h5--letter-spacing);
+  text-transform: var(--font-h5--case);
+  color: var(--color, var(--font-h5-color));
+}
+
+@media screen and (max-width: 1200px) {
+  input.h5.h5,
+  textarea.h5.h5,
+  select.h5.h5 {
+    font-size: max(1rem, var(--font-h5--size));
+  }
+}
+
+h6,
+.h6.h6,
+.text-block.h6 > *,
+.text-block.h6 :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-h6--family);
+  font-style: var(--font-h6--style);
+  font-weight: var(--font-h6--weight);
+  font-size: var(--font-h6--size);
+  line-height: var(--font-h6--line-height);
+  letter-spacing: var(--font-h6--letter-spacing);
+  text-transform: var(--font-h6--case);
+  color: var(--color, var(--font-h6-color));
+}
+
+@media screen and (max-width: 1200px) {
+  input.h6.h6,
+  textarea.h6.h6,
+  select.h6.h6 {
+    font-size: max(1rem, var(--font-h6--size));
+  }
+}
+
+:first-child:is(.h1, .h2, .h3, .h4, .h5, .h6) {
+  margin-block-start: 0;
+}
+
+:last-child:is(.h1, .h2, .h3, .h4, .h5, .h6) {
+  margin-block-end: 0;
+}
+
+/* Links */
+a {
+  --button-color: var(--color, var(--color-primary));
+
+  color: var(--button-color);
+  text-decoration-color: transparent;
+  text-decoration-thickness: 0.075em;
+  text-underline-offset: 0.125em;
+  transition: text-decoration-color var(--animation-speed) var(--animation-easing),
+    color var(--animation-speed) var(--animation-easing);
+}
+
+:is(h1, h2, h3, h4, h5, h6, p) > a:hover {
+  --button-color: var(--color, var(--color-primary-hover));
+}
+
+/* Add underline to text using our paragraph styles only. */
+p:not(.h1, .h2, .h3, .h4, .h5, .h6) a:where(:not(.button, .button-secondary)),
+.rte :is(p, ul, ol, table):not(.h1, .h2, .h3, .h4, .h5, .h6) a:where(:not(.button, .button-secondary)) {
+  text-decoration-color: currentcolor;
+
+  &:hover {
+    text-decoration-color: transparent;
+    color: var(--color-primary-hover);
+  }
+}
+
+.container-background-image {
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center center;
+}
+
+details[open] .summary-closed {
+  display: none;
+}
+
+details:not([open]) .summary-open {
+  display: none;
+}
+
+details[open] > summary .icon-animated > svg {
+  transform: rotate(180deg);
+}
+
+/* Global font rule of tmperfumehouse.com (Varela Round, bold) */
+body:not(.tm-originals-page),
+body:not(.tm-originals-page) button,
+body:not(.tm-originals-page) input,
+body:not(.tm-originals-page) textarea,
+body:not(.tm-originals-page) select,
+body:not(.tm-originals-page) h1,
+body:not(.tm-originals-page) h2,
+body:not(.tm-originals-page) h3,
+body:not(.tm-originals-page) h4,
+body:not(.tm-originals-page) h5,
+body:not(.tm-originals-page) p,
+body:not(.tm-originals-page) a,
+body:not(.tm-originals-page) li,
+body:not(.tm-originals-page) label,
+body:not(.tm-originals-page) small,
+body:not(.tm-originals-page) strong,
+body:not(.tm-originals-page) em,
+body:not(.tm-originals-page) blockquote {
+    font-family: 'Varela Round', sans-serif !important;
+    font-weight: 800 !important;
+}
+
+/* Price — everywhere EXCEPT /pages/originals */
+body:not(.tm-originals-page) .price,
+body:not(.tm-originals-page) .price *,
+body:not(.tm-originals-page) .price-item,
+body:not(.tm-originals-page) .price-item--regular,
+body:not(.tm-originals-page) .price-item--sale,
+body:not(.tm-originals-page) .price__regular,
+body:not(.tm-originals-page) .price__sale,
+body:not(.tm-originals-page) .money,
+body:not(.tm-originals-page) .money *,
+body:not(.tm-originals-page) span.price {
+    font-family: 'Varela Round', sans-serif !important;
+    font-weight: 200 !important;
+}
+.ftr, .ftr * { font-family: "Varela Round", sans-serif !important; }
+  font-family: 'Varela Round', sans-serif !important;
+}
+/* Universal inline fix for product description links */
+li a, 
+li span, 
+.product__description a, 
+.rte a {
+  display: inline-block !important;
+  vertical-align: baseline !important;
+  float: none !important;
+  clear: none !important;
+}
+
+/* Fix commas/punctuation getting pushed down */
+li {
+  word-break: keep-all !important;
+  white-space: normal !important;
+}
+
+
+/* Rules from the original header/theme stylesheet that also touch the home sections */
+.hd-wa { -webkit-tap-highlight-color: transparent; position: relative !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 auto !important; box-sizing: border-box !important; width: 28px !important; min-width: 28px !important; height: 28px !important; padding: 0px !important; margin: 0px !important; border-radius: 50% !important; background: radial-gradient(circle at 32% 26%, rgb(142, 240, 166), rgb(37, 211, 102) 42%, rgb(15, 122, 58)) !important; box-shadow: rgba(11, 69, 54, 0.45) 0px 3px 6px, rgba(0, 0, 0, 0.28) 0px -2px 4px inset, rgba(255, 255, 255, 0.45) 0px 2px 4px inset !important; color: rgb(255, 255, 255) !important; text-decoration: none !important; }
+@media (min-width: 990px) { .hd-wa { width: 38px !important; min-width: 38px !important; height: 38px !important; } }
+.divider { align-self: stretch; display: flex; align-items: center; justify-content: var(--divider-justify-content); }

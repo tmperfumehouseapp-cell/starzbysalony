@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E0E10">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="robots" content="noindex, nofollow">
+<title>Popup timing - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  /* One card per page type: "first popup after" and "next popup after closing", in seconds */
+  .pt-intro{color:var(--text-2);font-size:13.5px;margin:-4px 0 14px;max-width:720px;line-height:1.5}
+  .pt-list{display:grid;gap:12px;max-width:720px}
+  .pt-card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:14px 16px}
+  .pt-card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pt-tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--surface-2);color:var(--text-2)}
+  .pt-tag.on{background:color-mix(in srgb,#16a34a 14%,var(--surface));color:#15803d}
+  .pt-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .pt-f>span{display:block;font-size:12.5px;color:var(--text-2);font-weight:600;margin-bottom:4px}
+  .pt-in{display:flex;align-items:center;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);overflow:hidden}
+  .pt-in:focus-within{outline:2px solid var(--focus);outline-offset:1px}
+  .pt-in input{border:0;outline:0;background:transparent;font:inherit;font-size:18px;font-weight:600;padding:9px 10px;width:100%;min-width:0;color:inherit;font-variant-numeric:tabular-nums}
+  .pt-f>span.pt-in{display:flex;margin:0;font-size:inherit;font-weight:400;color:inherit}
+  .pt-in input::placeholder{color:var(--text-2);opacity:.55}
+  .pt-in em{font-style:normal;color:var(--text-2);padding:0 12px;font-size:13px}
+  .pt-f small{display:block;color:var(--text-2);font-size:12px;margin-top:4px}
+  .pt-flow{font-size:12.5px;color:var(--text-2);margin-top:10px;line-height:1.5}
+  @media (max-width:520px){.pt-row{grid-template-columns:1fr 1fr;gap:8px}.pt-in input{font-size:16px}}
+</style>
+</head>
+<body class="adm pending" data-nav="store.popups">
+<main class="adm-main">
+  <div class="adm-head"><h1>Popup timing</h1><button class="adm-btn primary" type="button" id="save" disabled>Save</button></div>
+  <p class="pt-intro">For each page: how many seconds after a customer arrives the first popup opens, and how many seconds after they close a popup the next one opens. Leave a box empty to keep the normal timing (shown in grey).</p>
+  <div class="adm-flash error" id="err" style="display:none;max-width:720px" role="alert"></div>
+  <div class="adm-flash success" id="ok" style="display:none;max-width:720px" role="status"></div>
+  <div class="pt-list" id="list"><div class="pt-card adm-muted">Loading…</div></div>
+  <section class="pt-card pt-staff" style="max-width:720px;margin-top:14px">
+    <h2>Sales team link: website without popups</h2>
+    <p class="pt-flow" style="margin-top:0">Send this link to a sales person. They open it once on their phone: from then on the website shows <b>no popups</b> on that phone (and their visits are not counted in Analytics). No login needed. Customers see the website as always.</p>
+    <div class="pt-in"><input type="text" id="staff-on" readonly aria-label="Sales team link"><em><button type="button" class="adm-btn sm" id="staff-copy">Copy link</button></em></div>
+    <p class="pt-flow">To see the popups again on that phone, open: <a id="staff-off" href="#" target="_blank" rel="noopener"></a></p>
+    <button type="button" class="adm-btn sm" id="staff-new">Make a new link</button> <small class="adm-muted">The old link then stops working for new phones.</small>
+  </section>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script>
+document.addEventListener('tm:ready', function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var pages = [], dirty = false;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function flash(msg, bad) {
+    $('err').style.display = bad ? 'block' : 'none'; $('ok').style.display = bad ? 'none' : 'block';
+    (bad ? $('err') : $('ok')).textContent = msg;
+  }
+  function val(id) { var v = $(id).value.trim(); return v === '' ? '' : v; }
+  function flow(p) {
+    var f = val('f-' + p.key) || p.default_first, a = val('a-' + p.key) || p.default_again;
+    return 'Customer arrives → popup after <b>' + esc(f) + ' s</b> → closes it → next popup after <b>' + esc(a) + ' s</b> → closes it → again after <b>' + esc(a) + ' s</b> …';
+  }
+  function paint(d) {
+    pages = d.pages;
+    $('list').innerHTML = pages.map(function (p) {
+      var t = d.times[p.key] || {}, custom = t.first != null || t.again != null;
+      return '<section class="pt-card"><h2>' + esc(p.label) + '<span class="pt-tag' + (custom ? ' on' : '') + '" id="tag-' + p.key + '">' + (custom ? 'Your timing' : 'Normal timing') + '</span></h2>' +
+        '<div class="pt-row">' +
+        '<label class="pt-f"><span>First popup after</span><span class="pt-in"><input id="f-' + p.key + '" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="' + p.default_first + '" value="' + (t.first != null ? t.first : '') + '"><em>sec</em></span><small>Normal: ' + p.default_first + ' s</small></label>' +
+        '<label class="pt-f"><span>Next popup after closing</span><span class="pt-in"><input id="a-' + p.key + '" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="' + p.default_again + '" value="' + (t.again != null ? t.again : '') + '"><em>sec</em></span><small>Normal: ' + p.default_again + ' s</small></label>' +
+        '</div><div class="pt-flow" id="flow-' + p.key + '"></div></section>';
+    }).join('');
+    pages.forEach(function (p) {
+      $('flow-' + p.key).innerHTML = flow(p);
+      ['f-', 'a-'].forEach(function (k) {
+        $(k + p.key).addEventListener('input', function () { dirty = true; $('save').disabled = false; $('flow-' + p.key).innerHTML = flow(p); });
+      });
+    });
+    $('save').disabled = true; dirty = false;
+  }
+  function staff(d) {
+    if (!d || !d.staff) { return; }
+    $('staff-on').value = d.staff.on; $('staff-off').textContent = d.staff.off; $('staff-off').href = d.staff.off;
+  }
+  $('staff-copy').addEventListener('click', function () { var i = $('staff-on'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } this.textContent = 'Copied ✓'; });
+  $('staff-new').addEventListener('click', function () {
+    if (!window.confirm('Make a new sales team link? The old link will stop working for new phones.')) { return; }
+    api.post('poptimes.newlink', {}).then(function (d) { staff(d); flash('New link made. Send the new one to the team.'); }, function (e) { flash(e.message, true); });
+  });
+  api.get('poptimes.get').then(function (d) { staff(d); return d; }).then(paint, function (e) { $('list').innerHTML = '<div class="pt-card adm-muted">' + esc(e.message) + '</div>'; });
+  $('save').addEventListener('click', function () {
+    var times = {}, b = this;
+    pages.forEach(function (p) { times[p.key] = { first: val('f-' + p.key), again: val('a-' + p.key) }; });
+    b.disabled = true; b.textContent = 'Saving…';
+    api.post('poptimes.save', { times: times }).then(function (d) {
+      paint(d); flash('Saved. The website uses the new timing now (open a page again to see it).');
+    }, function (e) { flash(e.message, true); b.disabled = false; }).then(function () { b.textContent = 'Save'; });
+  });
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+});
+</script>
+</body>
+</html>

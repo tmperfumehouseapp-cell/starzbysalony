@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("tm_admin_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF7A2F">
+<link rel="manifest" href="/admin/manifest.json">
+<link rel="apple-touch-icon" href="/admin/assets/app/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TM Admin">
+<meta name="robots" content="noindex, nofollow">
+<title>Themes - TM Admin</title>
+<link rel="stylesheet" href="../assets/admin.css?v=20261252">
+<style>
+  .th-live{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+  .th-shot{height:150px;border-radius:10px;border:1px solid var(--line-2);background:linear-gradient(color-mix(in srgb,#fff6ea var(--tint),var(--surface)) 0 22%,#f58220 22% 56%,var(--surface) 56%);position:relative;overflow:hidden}
+  .th-shot i{position:absolute;left:12px;top:9px;width:64px;height:8px;background:#e07a1f;border-radius:4px}
+  .th-name{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;word-break:break-word}
+  .th-meta{color:var(--text-2);font-size:13px;margin:4px 0 14px}
+  .th-acts{display:flex;gap:8px;flex-wrap:wrap}
+  .th-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .th-row:first-of-type{border-top:0}
+  .th-row .th-t{width:56px;height:40px;border-radius:6px;border:1px solid var(--line-2);background:linear-gradient(color-mix(in srgb,#fff6ea var(--tint),var(--surface)) 0 25%,#f9c18f 25% 60%,var(--surface) 60%);flex:none}
+  .th-row .th-i{flex:1;min-width:200px}
+  .th-row .th-i b{display:block;word-break:break-word}
+  .th-row .th-i small{color:var(--text-2)}
+  .th-acts .adm-btn[disabled]{opacity:.5;cursor:not-allowed}
+  .th-edit{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .th-edit input{min-width:240px}
+  .th-prog{margin-top:8px}
+  .th-err{color:color-mix(in srgb,#8a1f1f var(--tx),#fff);font-size:12px;margin-top:6px;white-space:pre-wrap}
+  @media (max-width:760px){.th-live{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="adm pending" data-nav="store.themes">
+<main class="adm-main">
+  <div class="adm-head"><h1>Themes</h1><span class="adm-sp"></span><button class="adm-btn primary" id="add-theme" type="button">Add theme</button></div>
+  <div class="adm-flash error" id="err" style="display:none" role="alert"></div>
+  <div class="adm-flash success" id="ok" style="display:none" role="status"></div>
+
+  <div class="adm-card" id="import-panel" style="display:none">
+    <h3>Add a theme from Shopify</h3>
+    <p class="adm-muted">This copies the theme's code and files into your own database. It only <b>reads</b> from Shopify and never changes your Shopify store. You can keep working in Shopify while it runs.</p>
+    <div id="sh-list" class="adm-muted">Loading your Shopify themes...</div>
+    <div class="th-prog" id="prog" style="display:none">
+      <div class="adm-imp-now"><b id="prog-label">Starting...</b> <span class="adm-muted" id="prog-detail"></span></div>
+      <div class="adm-bar"><i id="prog-bar" style="width:0%"></i></div>
+      <div class="th-err" id="prog-err"></div>
+    </div>
+  </div>
+
+  <div id="live"></div>
+  <div class="adm-card" id="library" style="display:none"><h3>Theme library</h3><div id="lib-rows"></div></div>
+  <div class="adm-card" id="empty" style="display:none">
+    <h3>No theme yet</h3>
+    <p class="adm-muted">Click <b>Add theme</b> and pick the theme your Shopify store uses now. It becomes your store's look and your editable code.</p>
+  </div>
+</main>
+<script src="../assets/api.js?v=20261108"></script>
+<script src="../assets/shell.js?v=20261293"></script>
+<script>
+document.addEventListener('tm:ready', function (ev) {
+  var $ = function (id) { return document.getElementById(id); };
+  var demo = !!ev.detail.demo, importing = false, themes = [];
+
+  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
+  function btn(label, cls, fn, title) {
+    var b = mk('button', 'adm-btn' + (cls ? ' ' + cls : ''), label); b.type = 'button';
+    if (fn) { b.addEventListener('click', function () { fn(b); }); } else { b.disabled = true; }
+    if (title) { b.title = title; }
+    return b;
+  }
+  function when(s) {
+    if (!s) { return ''; }
+    var d = new Date(String(s).replace(' ', 'T'));
+    return isNaN(d) ? '' : new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(d);
+  }
+  function showErr(msg) { var e = $('err'); e.textContent = msg || ''; e.style.display = msg ? 'block' : 'none'; if (msg) { $('ok').style.display = 'none'; } }
+  function showOk(msg) { var e = $('ok'); e.textContent = msg || ''; e.style.display = msg ? 'block' : 'none'; if (msg) { $('err').style.display = 'none'; } }
+
+  function run(b, p, okMsg) {
+    b.disabled = true; showErr('');
+    return p.then(function (r) { if (okMsg) { showOk(okMsg); } return load().then(function () { return r; }); },
+                  function (e) { b.disabled = false; showErr(e.message); });
+  }
+
+  // ---------- rename (inline, no pop-up) ----------
+  function renameBox(t, holder) {
+    holder.textContent = '';
+    var wrap = mk('div', 'th-edit'), inp = mk('input', 'adm-inp'); inp.value = t.name; inp.maxLength = 255; inp.setAttribute('aria-label', 'Theme name');
+    var save = btn('Save name', 'primary sm', function (b) {
+      var v = inp.value.trim(); if (!v) { return; }
+      run(b, api.post('themes.rename', { id: t.id, name: v }), 'Renamed.');
+    });
+    var cancel = btn('Cancel', 'sm', function () { draw(); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { save.click(); } else if (e.key === 'Escape') { draw(); } });
+    [inp, save, cancel].forEach(function (n) { wrap.appendChild(n); }); holder.appendChild(wrap); inp.focus(); inp.select();
+  }
+
+  function dupBtn(t) { return btn('Duplicate', null, function (b) { run(b, api.post('themes.duplicate', { id: t.id }), 'Copy created. You can edit it without touching the live theme.'); }); }
+
+  function delBtn(t) {
+    var armed = false;
+    return btn('Delete', null, function (b) {
+      if (!armed) { armed = true; b.textContent = 'Click again to delete'; b.style.color = '#b42318'; setTimeout(function () { armed = false; b.textContent = 'Delete'; b.style.color = ''; }, 4000); return; }
+      run(b, api.post('themes.delete', { id: t.id }), 'Theme deleted.');
+    });
+  }
+
+  function ready0(t) { return t && t.status === 'ready'; }
+
+  function draw() {
+    var live = themes.filter(function (t) { return t.live; })[0];
+    var others = themes.filter(function (t) { return !t.live; });
+    var L = $('live'); L.textContent = '';
+    if (live) {
+      var card = mk('div', 'adm-card'); var lab = mk('div', 'adm-muted', 'CURRENT THEME'); lab.style.cssText = 'font-size:12px;letter-spacing:.4px;margin-bottom:12px'; card.appendChild(lab);
+      var g = mk('div', 'th-live'); var shot = mk('div', 'th-shot'); shot.appendChild(mk('i'));
+      var info = mk('div'); var nm = mk('div', 'th-name'); var nmText = mk('span', null, live.name); nm.appendChild(nmText); nm.appendChild(mk('span', 'adm-badge ok', 'Live'));
+      info.appendChild(nm);
+      info.appendChild(mk('div', 'th-meta', live.files + ' files · ' + (live.source === 'shopify' ? 'Imported from Shopify' : 'Copy') + ' · last saved ' + when(live.savedAt)));
+      var acts = mk('div', 'th-acts');
+      acts.appendChild(btn('Customize', 'primary', null, 'Comes in a later step'));
+      acts.appendChild(btn('Edit code', null, ready0(live) ? function () { location.href = 'theme-editor.html?id=' + live.id; } : null, 'Open the code editor'));
+      acts.appendChild(btn('Preview', null, null, 'Comes in a later step'));
+      acts.appendChild(dupBtn(live));
+      acts.appendChild(btn('Rename', null, function () { renameBox(live, nm); }));
+      info.appendChild(acts); g.appendChild(shot); g.appendChild(info); card.appendChild(g); L.appendChild(card);
+    }
+    var lib = $('lib-rows'); lib.textContent = '';
+    others.forEach(function (t) {
+      var row = mk('div', 'th-row'); row.appendChild(mk('div', 'th-t'));
+      var i = mk('div', 'th-i'); var b = mk('b', null, t.name);
+      if (t.status === 'importing') { b.appendChild(document.createTextNode(' ')); b.appendChild(mk('span', 'adm-badge warn', 'Not fully imported')); }
+      else if (t.status === 'failed') { b.appendChild(document.createTextNode(' ')); b.appendChild(mk('span', 'adm-badge gray', 'Import failed')); }
+      i.appendChild(b); i.appendChild(mk('small', null, t.files + ' files · saved ' + when(t.savedAt)));
+      var a = mk('div', 'th-acts');
+      var ready = t.status === 'ready';
+      a.appendChild(btn('Publish', null, ready ? function (bt) { run(bt, api.post('themes.publish', { id: t.id }), '"' + t.name + '" is now the live theme.'); } : null, ready ? '' : 'Finish the import first'));
+      a.appendChild(btn('Edit code', null, ready ? function () { location.href = 'theme-editor.html?id=' + t.id; } : null, ready ? 'Open the code editor' : 'Finish the import first'));
+      if (ready) { a.appendChild(dupBtn(t)); }
+      a.appendChild(btn('Rename', null, function () { renameBox(t, i); }));
+      a.appendChild(delBtn(t));
+      row.appendChild(i); row.appendChild(a); lib.appendChild(row);
+    });
+    $('library').style.display = others.length ? '' : 'none';
+    $('empty').style.display = themes.length ? 'none' : '';
+  }
+
+  function load() {
+    if (demo) { return Promise.resolve(); }
+    return api.get('themes.list').then(function (d) { themes = d.themes; draw(); }, function (e) { showErr(e.message); });
+  }
+
+  // ---------- import from Shopify ----------
+  function openImport() {
+    var p = $('import-panel'); p.style.display = ''; p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var box = $('sh-list'); box.className = 'adm-muted'; box.textContent = 'Loading your Shopify themes...';
+    if (demo) { box.textContent = 'Preview only: open this page from your server to import.'; return; }
+    api.get('themes.shopify_list').then(function (d) {
+      box.className = ''; box.textContent = '';
+      d.themes.forEach(function (t) {
+        var row = mk('div', 'th-row'); var i = mk('div', 'th-i'); var b = mk('b', null, t.name);
+        if (t.role === 'MAIN') { b.appendChild(document.createTextNode(' ')); b.appendChild(mk('span', 'adm-badge ok', 'Live on Shopify')); }
+        i.appendChild(b);
+        var st = t.imported ? (t.imported.status === 'ready' ? 'Already imported' : 'Import not finished') : '';
+        if (st) { i.appendChild(mk('small', null, st + (t.imported.status === 'ready' ? ' - importing again replaces your edits (the old text stays in the history)' : ''))); }
+        var go = btn(t.imported ? (t.imported.status === 'ready' ? 'Import again' : 'Continue import') : 'Import', t.imported ? '' : 'primary', function () { startImport(t); });
+        row.appendChild(i); row.appendChild(go); box.appendChild(row);
+      });
+      if (!d.themes.length) { box.textContent = 'No themes found in your Shopify store.'; }
+    }, function (e) { box.className = 'adm-flash error'; box.textContent = e.message; });
+  }
+
+  function setProg(label, detail, pct) {
+    $('prog').style.display = ''; $('prog-label').textContent = label; $('prog-detail').textContent = detail || ''; $('prog-bar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+  }
+  function startImport(t) {
+    if (importing) { return; }
+    importing = true; showErr(''); $('prog-err').textContent = '';
+    document.querySelectorAll('#sh-list button').forEach(function (b) { b.disabled = true; });
+    setProg('Starting...', '', 2);
+    api.post('themes.import_start', { gid: t.gid, name: t.name, role: t.role }).then(function (r) { loop(r.id, t, 0); }, function (e) { fail(e); });
+  }
+  function fail(e, id, t) {
+    importing = false; setProg('Stopped', '', 0);
+    $('prog-err').textContent = e.message + '  - Click the Import / Continue button again to carry on.';
+    document.querySelectorAll('#sh-list button').forEach(function (b) { b.disabled = false; });
+    load();
+  }
+  function loop(id, t, tries) {
+    api.post('themes.import_step', { id: id }).then(function (s) {
+      var pct = s.phase === 'list' ? 4 : (s.total ? 5 + Math.round(90 * s.done / s.total) : 5);
+      setProg(s.finished ? 'Done' : (s.phase === 'list' ? 'Reading the file list...' : 'Copying files'), s.total ? Math.min(s.done, s.total) + ' of ' + s.total + ' files' : '', s.finished ? 100 : pct);
+      $('prog-err').textContent = s.errors.length ? s.errors.length + ' file(s) had a problem:\n' + s.errors.slice(-5).join('\n') : '';
+      if (s.finished) {
+        importing = false; showOk('"' + t.name + '" imported: ' + s.saved + ' code files and ' + s.assets + ' pictures/fonts' + (s.skipped ? ', ' + s.skipped + ' skipped' : '') + '.');
+        $('import-panel').style.display = 'none'; load(); return;
+      }
+      loop(id, t, 0);
+    }, function (e) {
+      if (tries < 3 && e.status !== 422 && e.status !== 404) { setTimeout(function () { loop(id, t, tries + 1); }, 2500); return; }   // try again a few times
+      fail(e);
+    });
+  }
+
+  $('add-theme').addEventListener('click', openImport);
+
+  if (demo) {
+    themes = [{ id: 1, name: 'savor new theme with product pop up (24-06-26)', live: true, source: 'shopify', status: 'ready', files: 312, savedAt: '2026-10-27 18:40:00' },
+              { id: 2, name: 'NEW CHANGE 05-06-2026', live: false, source: 'shopify', status: 'ready', files: 308, savedAt: '2026-06-05 11:00:00' }];
+    draw();
+  } else { load(); }
+});
+</script>
+</body>
+</html>

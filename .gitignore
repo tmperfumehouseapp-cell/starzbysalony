@@ -1,0 +1,11 @@
+# secrets and server-only data: never commit
+admin-app/backend/config/config.php
+admin-app/backend/storage/
+admin-app/uploads/
+admin-app/cdn/
+*.env
+.env
+*.pem
+*.key
+*.sql.gz
+*.dump
