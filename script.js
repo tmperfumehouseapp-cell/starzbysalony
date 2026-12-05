@@ -14,8 +14,8 @@ const PRODUCTS = [
 const LABEL = { perfume: "Perfume", attar: "Attar", gift: "Gift Set" };
 const wa = (t) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(t)}`;
 const bottleSVG = (i) => {
-  const c = ["#c9a45c", "#d9a0a0", "#8a5a2b", "#b8a36a", "#6b4a2b", "#c9a45c"][i % 6];
-  return `<svg viewBox="0 0 80 140"><rect x="30" y="4" width="20" height="16" rx="3" fill="#14110f"/><rect x="34" y="20" width="12" height="10" fill="#bbb"/><rect x="10" y="30" width="60" height="100" rx="14" fill="${c}" opacity=".9"/><rect x="16" y="38" width="10" height="84" rx="5" fill="#fff" opacity=".28"/><text x="40" y="86" text-anchor="middle" font-size="14" fill="#14110f" font-family="serif">✦</text></svg>`;
+  const c = ["#8d0b0b", "#c25b5b", "#5e1212", "#b87a62", "#a31616", "#8d0b0b"][i % 6];
+  return `<svg viewBox="0 0 80 140"><rect x="30" y="4" width="20" height="16" rx="3" fill="#2a0808"/><rect x="34" y="20" width="12" height="10" fill="#bbb"/><rect x="10" y="30" width="60" height="100" rx="14" fill="${c}" opacity=".9"/><rect x="16" y="38" width="10" height="84" rx="5" fill="#fff" opacity=".28"/><text x="40" y="86" text-anchor="middle" font-size="14" fill="#f0d4bd" font-family="serif">✦</text></svg>`;
 };
 
 const grid = document.getElementById("grid");

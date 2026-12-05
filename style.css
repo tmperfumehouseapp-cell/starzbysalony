@@ -95,3 +95,27 @@ footer .logo{color:#fff;margin-bottom:6px}
   .stats{gap:34px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* Brand theme: maroon + cream (matches logo) */
+:root{--gold:#f0d4bd;--ink:#2a0808;--cream:#e7e3dd;--tint:#ddd7ce;--maroon:#8d0b0b}
+.nav{background:rgba(231,227,221,.96)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo img{height:38px;width:auto}
+.logo span{color:var(--maroon)}
+.nav nav a:hover{color:var(--maroon)}
+.nav-cta:hover{background:var(--maroon);border-color:var(--maroon);color:#fff!important}
+.hero{background:radial-gradient(circle at 50% 25%,#5e1212,#2a0808 72%)}
+.cta{background:radial-gradient(circle at 50% 0,#5e1212,#2a0808 75%)}
+.btn{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.btn:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.hero .btn,.cta .btn{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.hero .btn:hover,.cta .btn:hover{background:#fff;border-color:#fff}
+.btn.ghost{background:transparent;color:#fff;border-color:var(--gold)}
+.btn.ghost:hover{background:var(--gold);color:var(--ink)}
+.eyebrow.dark{color:var(--maroon)}
+.price,.features b,summary::after{color:var(--maroon)}
+.chip{border-color:#c9bfb2}
+.card,figure,details{background:#f3f0eb}
+footer{background:#1a0505}
+footer .logo{justify-content:center;color:#fff}
+footer .logo span{color:var(--gold)}
