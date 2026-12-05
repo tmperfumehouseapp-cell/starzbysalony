@@ -26,8 +26,6 @@ echo "2/5 Copying the admin into $SITE_DIR ..."
 mkdir -p "$SITE_DIR"
 cp "$REPO_DIR/ops/deploy-admin.sh" "$HOME/deploy-admin.sh"; chmod 700 "$HOME/deploy-admin.sh"
 REPO_DIR="$REPO_DIR" SITE_DIR="$SITE_DIR" BRANCH="$BRANCH" "$HOME/deploy-admin.sh"
-rm -f "$HOME/.starz-admin-deployed"     # force the first real copy below if the script exited early
-REPO_DIR="$REPO_DIR" SITE_DIR="$SITE_DIR" BRANCH="$BRANCH" "$HOME/deploy-admin.sh"
 [ -f "$SITE_DIR/admin/login.html" ] || { echo "Copy failed: see ~/deploy-admin.log"; exit 1; }
 
 echo "3/5 Writing the private config (config.php, only this site can read it)..."
